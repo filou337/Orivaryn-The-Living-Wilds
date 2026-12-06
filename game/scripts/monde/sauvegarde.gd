@@ -33,6 +33,6 @@ static func effacer() -> void:
 static func nouvelle_partie(arbre: SceneTree) -> void:
 	effacer()
 	EtatJoueur.reinitialiser()
-	Temps.secondes = 0.0
+	Temps.secondes = Reglages.val("temps", "heure_depart_s")
 	Temps.total = 0.0
 	arbre.reload_current_scene()
