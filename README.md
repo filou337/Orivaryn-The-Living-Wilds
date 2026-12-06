@@ -1,4 +1,4 @@
-# Orivaryn — The Living Wilds
+# Orivaryn — Hushwild
 
 Une aventure de survie tranquille en pixel art. Un petit voyageur explore une région sauvage, des plaines
 aux grottes les plus sombres. Il doit boire, manger et rester en vie, mais surtout écouter son instinct :
@@ -8,6 +8,8 @@ quelque chose rôde, caché, et ne se montre qu'à ceux qui ne font pas attentio
 - **Instinct** : on sent la créature avant de la voir. Frapper le premier, rouler pour esquiver, ou grimper à un arbre.
 - **Récolter et fabriquer** : gourde, torche, outils, feu de camp.
 - **Bientôt** : une mise à jour en vue de côté pour les grottes, les intérieurs, les falaises et le monde sous l'eau.
+
+Facile, moyen ou difficile : on choisit ce qu'on risque de perdre à la mort.
 
 PC d'abord, puis Android (Play Store).
 

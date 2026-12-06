@@ -16,4 +16,12 @@ Une entrée par session ou par semaine : ce qui a été fait, ce qui a été dé
 - Vue de côté 1.1 : grottes, intérieurs, falaises, sous l'eau.
 - Inspirations : Minecraft, Eastward, Celeste.
 - Godot 4.7.2 installé (`~/.local/bin/godot`).
-- Question en cours : commencer par la vue de côté ? 2.5D ?
+
+### Décisions (suite)
+
+- Vue de dessus **en 3/4**, façon Eastward.
+- Titre : **Orivaryn — Hushwild** (Orivaryn = le monde).
+- Cheveux du héros : encre le jour, brun kraft la nuit, comme sur le portfolio.
+- Parades V1 : frapper, roulade, arbre-refuge ; la garde va dans `plus-tard.md`.
+- Mort selon la difficulté : facile (une partie gardée), moyen (tout tombe, récupérable), difficile (tout perdu, malus renforcé).
+- Biome V1 : forêt de lisière, ruines, grottes.

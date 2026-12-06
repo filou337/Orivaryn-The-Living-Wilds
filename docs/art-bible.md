@@ -2,6 +2,9 @@
 
 ## Règles
 
+- **Vue de dessus en 3/4** (comme Eastward) : on voit le dessus des objets et un peu leur face avant.
+  Les arbres, rochers et murs ont une face visible ; le héros passe devant ou derrière selon sa position (tri par Y).
+
 - Tuiles et personnages en **16 × 16 px**.
 - Uniquement les couleurs de la palette maîtresse : `art/palette/orivaryn.gpl`.
 - Contour sombre « encre » (#2A2620).
@@ -37,7 +40,8 @@
 
 - `art/export/personnages/heros/` : **bases du héros en 4 directions** (repos et marche, face `bas`,
   dos `haut`, profil `cote`). Face et dos sont des propositions générées à partir du profil, à retoucher.
-  Le profil et sa course viennent de la mascotte. `variante_cheveux_brun/` : même chose en cheveux brun kraft.
+  Le profil et sa course viennent de la mascotte. `jour/` : cheveux encre ; `nuit/` : cheveux brun kraft.
+  Toute retouche se fait dans les deux dossiers.
   `apercu_bases.png` : aperçu agrandi ×8.
 - `art/export/personnages/mascotte/` : la mascotte « mini-Philippe » (16 × 16, 5 couleurs,
   versions jour et nuit, 16 animations). Voir le `LISEZMOI.txt` du dossier.

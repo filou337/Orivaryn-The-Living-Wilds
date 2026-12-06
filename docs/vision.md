@@ -1,5 +1,11 @@
 # Vision
 
+**Titre : Orivaryn — Hushwild.** *Orivaryn* est le nom du monde ; *Hushwild*, « la nature qui se tait »,
+est le moment où la forêt devient silencieuse parce que quelque chose approche.
+
+*Piste de sens pour Orivaryn, à valider :* dans la langue ancienne des ruines, *ori* = l'orée, *varyn* =
+ceux qui veillent → « l'orée des veilleurs ».
+
 > Brouillon issu de l'étude de faisabilité v0.4. **À réécrire avec tes propres mots.**
 
 « Orivaryn est une aventure de survie en pixel art. Un petit voyageur encapuchonné explore une région
@@ -31,3 +37,8 @@ remonter avec une ressource rare qui ouvre une nouvelle zone.
 ## Le héros
 
 La mascotte « mini-Philippe » (16 × 16), photo de profil du porteur, est le héros du jeu.
+Comme sur le portfolio, ses cheveux changent avec l'heure : encre le jour, brun kraft la nuit.
+
+## Le monde (V1)
+
+Une forêt de lisière, parsemée de ruines anciennes, qui cache des grottes.

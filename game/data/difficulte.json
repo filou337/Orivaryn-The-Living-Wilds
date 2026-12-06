@@ -1,0 +1,21 @@
+{
+	"_aide": "Réglages de la mort selon la difficulté. part_gardee : part de l'inventaire conservée (0 à 1). recuperable : le reste reste-t-il sur le lieu de la mort ? malus_force : intensité du malus (1 = normal). malus_duree_s : durée en secondes pour qu'il s'estompe complètement.",
+	"facile": {
+		"part_gardee": 0.5,
+		"recuperable": true,
+		"malus_force": 1.0,
+		"malus_duree_s": 120
+	},
+	"moyen": {
+		"part_gardee": 0.0,
+		"recuperable": true,
+		"malus_force": 1.0,
+		"malus_duree_s": 180
+	},
+	"difficile": {
+		"part_gardee": 0.0,
+		"recuperable": false,
+		"malus_force": 2.0,
+		"malus_duree_s": 360
+	}
+}

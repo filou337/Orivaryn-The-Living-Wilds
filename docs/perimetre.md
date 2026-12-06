@@ -14,10 +14,21 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 
 ## Dans la V1
 
-- Vue de dessus uniquement, héros en 4 directions.
+- Vue de dessus **en 3/4** (comme Eastward), héros en 4 directions.
+- Un biome : **forêt de lisière, ruines anciennes et grottes**.
+- Cycle jour/nuit ; les cheveux du héros changent de couleur (encre le jour, brun kraft la nuit).
 - Vie, faim, soif + instinct.
 - Une seule espèce de créature cachée, 2 ou 3 comportements (voir ci-dessous).
-- Mort : retour au dernier feu de camp, perte d'objets et malus temporaire qui s'estompe petit à petit.
+- Mort : retour au dernier feu de camp, malus temporaire qui s'estompe petit à petit. Les objets perdus
+  restent **là où le héros est mort**, selon la difficulté :
+
+| Difficulté | Inventaire à la mort | Objets récupérables sur place | Malus |
+|---|---|---|---|
+| Facile | une partie est gardée | oui (le reste) | normal |
+| Moyen | tout tombe | oui | normal |
+| Difficile | tout est perdu | non | plus fort, s'estompe plus lentement |
+
+  Réglages dans `game/data/difficulte.json`.
 
 ## La créature cachée (décidé le 2026-12-06)
 

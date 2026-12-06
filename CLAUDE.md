@@ -1,4 +1,4 @@
-# Orivaryn — règles pour Claude
+# Orivaryn — Hushwild · règles pour Claude
 
 Jeu d'aventure et de survie tranquille en pixel art 16×16, moteur **Godot 4** (GDScript).
 Porteur : une seule personne, 2 à 10 h par semaine. A déjà codé et fait un jeu une fois, sans être développeur :
@@ -15,13 +15,16 @@ Cadrage complet : `docs/etude/Orivaryn_etude_faisabilite_v0.4.pdf`, `docs/vision
 
 ## Périmètre V1
 
-- **Vue de dessus uniquement.** La vue de côté est prévue pour la mise à jour 1.1 : ne pas l'implémenter,
+- **Vue de dessus en 3/4** (style Eastward) : tri par Y (`y_sort_enabled`) pour passer devant/derrière les décors. La vue de côté est prévue pour la mise à jour 1.1 : ne pas l'implémenter,
   mais ne rien faire qui l'empêche.
 - Survie : vie, faim, soif + **instinct** (jauge invisible qui monte près d'une créature cachée ;
   signaux visuels, sonores, vibration).
 - Une seule espèce de créature cachée (machine à états : rôder, soupçonner, traquer, perdre la trace).
   Elle surprend si on s'approche trop ; parades : frapper avant elle, roulade, grimper à un arbre-refuge.
-- Mort : retour au dernier feu de camp, perte d'objets, malus temporaire qui s'estompe.
+- Mort : retour au dernier feu de camp, malus temporaire qui s'estompe ; objets laissés sur le lieu de la mort,
+  selon la difficulté (facile / moyen / difficile, réglages dans `game/data/difficulte.json`).
+- Cycle jour/nuit : les sprites du héros existent en `jour/` (cheveux encre) et `nuit/` (cheveux brun kraft).
+- Biome V1 : forêt de lisière, ruines anciennes, grottes.
 
 ## Règles d'architecture
 
