@@ -1,20 +1,13 @@
 class_name Zone
 extends Node2D
 ## Construit une zone à partir d'une carte texte (game/data/zone_test.txt) :
-## sol et eau dessinés, arbres, rochers, animaux et héros placés.
+## sol composé par Sol (herbe, sous-bois, chemins, eau), arbres, rochers, animaux et héros placés.
 ##
 ## Tout ce qui doit passer devant / derrière (héros, arbres, animaux) est rangé dans `_monde`,
 ## dont les enfants sont triés par leur position Y (y_sort_enabled).
 
 const CASE := 16
 const CHEMIN := "res://data/zone_test.txt"
-
-const HERBE := Color("5D7052")   # sauge
-const EAU := Color("2E3A55")     # bleu nuit
-const BERGE := Color("6E4A38")   # brun kraft
-const TOUFFE := Color("4A5A41")  # sauge assombrie (forme provisoire)
-const FLEUR := Color("E3CD8B")   # sable
-const REFLET := Color("F9F6EF")  # papier
 
 ## Les lignes de la carte, une lettre par case.
 var carte: Array[String] = []
@@ -26,6 +19,9 @@ var _monde: Node2D
 
 func _ready() -> void:
 	_lire_carte()
+	var sol := Sol.new()
+	sol.construire(carte)
+	add_child(sol)
 	_monde = Node2D.new()
 	_monde.y_sort_enabled = true
 	add_child(_monde)
@@ -66,6 +62,12 @@ func _ready() -> void:
 					_placer(Rocher.new("silex"), pied)
 				"c":
 					_placer(Rocher.new("caillou"), pied)
+				"h":
+					_placer(HerbesHautes.new(), Vector2(x * CASE + 8, y * CASE + CASE))
+				"=":
+					_placer(Buche.new(false), pied + Vector2(8, 2))  # 2 cases : la lettre est la case de gauche
+				"&":
+					_placer(Buche.new(true), pied + Vector2(8, 2))
 				"L":
 					var lapin := Lapin.new()
 					lapin.zone = self
@@ -104,7 +106,9 @@ func lettre(position_px: Vector2) -> String:
 
 ## Un animal peut-il aller là ? (ni eau, ni arbre, ni rocher, ni bord)
 func est_praticable(position_px: Vector2) -> bool:
-	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X"]
+	if lettre(position_px - Vector2(CASE, 0)) in ["=", "&"]:
+		return false  # moitié droite d'une bûche
+	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&"]
 
 
 func _lire_carte() -> void:
@@ -126,26 +130,3 @@ func _ajouter_mur(murs: StaticBody2D, rect: Rect2) -> void:
 	forme.shape = rectangle
 	forme.position = rect.get_center()
 	murs.add_child(forme)
-
-
-## Dessine le sol : herbe, touffes, fleurs, eau et berges (formes provisoires).
-func _draw() -> void:
-	for y in carte.size():
-		for x in carte[y].length():
-			var coin := Vector2(x * CASE, y * CASE)
-			var hasard := absi(x * 92821 + y * 68917) % 97  # « hasard » fixe pour chaque case
-			if carte[y][x] == "~":
-				draw_rect(Rect2(coin, Vector2(CASE, CASE)), EAU)
-				if hasard % 5 == 0:
-					draw_rect(Rect2(coin + Vector2(3 + hasard % 8, 4 + hasard % 9), Vector2(4, 1)), Color(REFLET, 0.35))
-				if x > 0 and carte[y][x - 1] != "~":
-					draw_rect(Rect2(coin, Vector2(1, CASE)), BERGE)
-				if x < largeur() - 1 and carte[y][x + 1] != "~":
-					draw_rect(Rect2(coin + Vector2(CASE - 1, 0), Vector2(1, CASE)), BERGE)
-			else:
-				draw_rect(Rect2(coin, Vector2(CASE, CASE)), HERBE)
-				if hasard % 3 == 0:
-					draw_rect(Rect2(coin + Vector2(hasard % 13, hasard % 11), Vector2(1, 2)), TOUFFE)
-					draw_rect(Rect2(coin + Vector2(hasard % 13 + 2, hasard % 11 + 1), Vector2(1, 1)), TOUFFE)
-				if hasard % 23 == 0:
-					draw_rect(Rect2(coin + Vector2(hasard % 12 + 2, hasard % 10 + 3), Vector2(1, 1)), FLEUR)

@@ -1,0 +1,45 @@
+class_name HerbesHautes
+extends Node2D
+## Une case d'herbes hautes : elle cache le bas du corps du héros quand il est dedans,
+## et ondule (plus vite quand il bouge dedans).
+## Fiche : docs/fiches/sol.md
+##
+## L'origine est en bas de la case : le héros, dont les pieds sont plus haut dans la case,
+## est donc dessiné DERRIÈRE les herbes (tri par Y), ce qui cache ses jambes.
+
+const DUREE_IMAGE_CALME := 0.6   # secondes par image quand rien ne bouge
+const DUREE_IMAGE_FROLEE := 0.12 # secondes par image quand le héros marche dedans
+
+var _sprite: Sprite2D
+var _temps := 0.0
+var _image := 0
+
+
+func _ready() -> void:
+	_sprite = Sprite2D.new()
+	_sprite.texture = load("res://assets/sprites/decors/sol/herbes_hautes.png")
+	_sprite.hframes = 4
+	_sprite.centered = false
+	_sprite.offset = Vector2(-8, -16)
+	add_child(_sprite)
+	add_to_group("herbes_hautes")
+	_temps = randf() * DUREE_IMAGE_CALME  # chaque touffe ondule à son rythme
+
+
+func _process(delta: float) -> void:
+	var duree := DUREE_IMAGE_FROLEE if _heros_bouge_dedans() else DUREE_IMAGE_CALME
+	_temps += delta
+	if _temps >= duree:
+		_temps = 0.0
+		_image = (_image + 1) % 4
+		_sprite.frame = _image
+
+
+## Le héros est-il dans cette case ?
+func contient(point: Vector2) -> bool:
+	return Rect2(position + Vector2(-8, -16), Vector2(16, 16)).has_point(point)
+
+
+func _heros_bouge_dedans() -> bool:
+	var heros := get_tree().get_first_node_in_group("heros") as CharacterBody2D
+	return heros != null and contient(heros.position) and heros.velocity.length() > 1.0
