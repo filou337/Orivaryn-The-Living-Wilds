@@ -1,19 +1,34 @@
 extends Node
 ## Etat du joueur, independant des scenes.
+## Fiches : docs/fiches/jauges_survie.md, docs/fiches/recolte.md
 ##
-## Vie, faim, soif et sac (inventaire) vivent ici et non dans la scene du heros :
+## Vie, faim, soif, maladie et sac (inventaire) vivent ici et non dans la scene du heros :
 ## on peut changer de scene (surface, grotte, et plus tard vue de cote)
 ## sans rien perdre. Les scenes lisent et modifient cet etat ; elles ne le
 ## possedent pas. Accessible partout sous le nom EtatJoueur.
 
 signal jauges_changees
 signal inventaire_change
+## Un petit message à afficher au-dessus du heros (« +30 soif », « Malade ! »…).
+signal message(texte: String, couleur: Color)
+## La vie vient de tomber a 0.
+signal mort
+
+const ABRICOT := Color("F0BE86")
+const PAPIER := Color("F9F6EF")
+const VERT := Color("A7B067")
 
 const JAUGE_MAX := 100.0
 
 var vie := JAUGE_MAX
 var faim := JAUGE_MAX   # 100 = rassasie, 0 = affame
 var soif := JAUGE_MAX   # 100 = desaltere, 0 = assoiffe
+## Secondes de jeu de maladie restantes (0 = pas malade).
+var malade := 0.0
+## Le heros court-il en ce moment ? (donne par le heros : la course fait baisser faim et soif plus vite)
+var en_course := false
+## Faux pendant la mort (les jauges ne bougent plus jusqu'a la reapparition).
+var en_vie := true
 
 ## Le sac : une liste de places. Chaque place est vide ({}) ou contient {"id": "pierre", "quantite": 3}.
 ## Nombre de places : reglages.json, section "inventaire". Pile maximale par objet : objets.json.
@@ -23,6 +38,86 @@ var sac: Array[Dictionary] = []
 func _ready() -> void:
 	for i in int(Reglages.val("inventaire", "places")):
 		sac.append({})
+
+
+## Chaque image : faim et soif baissent ; la vie baisse si l'une est vide, remonte si les deux vont bien.
+func _process(_delta: float) -> void:
+	if not en_vie:
+		return
+	var dt := Temps.delta_jeu
+	var jour := Temps.duree_jour()
+	var vitesse := 1.0
+	if en_course:
+		vitesse *= _r("facteur_course")
+	if malade > 0.0:
+		vitesse *= _r("facteur_malade")
+		malade = maxf(malade - dt, 0.0)
+	var perte_vie := 0.0
+	if faim <= 0.0:
+		perte_vie += 1.0
+	if soif <= 0.0:
+		perte_vie += 1.0
+	var delta_vie := -perte_vie * JAUGE_MAX / (_r("vie_perte_jours") * jour) * dt
+	if faim > _r("seuil_soin") and soif > _r("seuil_soin"):
+		delta_vie = JAUGE_MAX / (_r("vie_soin_jours") * jour) * dt
+	modifier_jauges(delta_vie,
+		-JAUGE_MAX / (_r("faim_jours") * jour) * vitesse * dt,
+		-JAUGE_MAX / (_r("soif_jours") * jour) * vitesse * dt)
+	if vie <= 0.0:
+		en_vie = false
+		mort.emit()
+
+
+## Faim ou soif sous le seuil bas : le heros marche moins vite et ne peut plus courir.
+func est_affaibli() -> bool:
+	return faim < _r("seuil_bas") or soif < _r("seuil_bas")
+
+
+## Une gorgee d'eau de riviere. Petit risque de tomber malade (selon la difficulte).
+func boire() -> void:
+	if soif >= JAUGE_MAX:
+		message.emit("Plus soif", PAPIER)
+		return
+	var gorgee := _r("gorgee_soif")
+	modifier_jauges(0.0, 0.0, gorgee)
+	message.emit("+%d soif" % int(gorgee), PAPIER)
+	if randf() < Reglages.difficulte("risque_eau"):
+		tomber_malade()
+
+
+func tomber_malade() -> void:
+	malade = _r("malade_jours") * Temps.duree_jour()
+	message.emit("Malade !", VERT)
+	jauges_changees.emit()
+
+
+## Peut-on manger cet objet ?
+func est_mangeable(id: String) -> bool:
+	return Reglages.objet(id).has("nourrit")
+
+
+## Mange un objet du sac. Renvoie false s'il n'y en a pas, ou s'il ne se mange pas.
+func manger(id: String) -> bool:
+	if not est_mangeable(id) or not retirer_objet(id, 1):
+		return false
+	var nourrit: Dictionary = Reglages.objet(id).nourrit
+	modifier_jauges(0.0, float(nourrit.get("faim", 0)), float(nourrit.get("soif", 0)))
+	message.emit("+%d faim" % int(nourrit.get("faim", 0)), PAPIER)
+	return true
+
+
+## Reapparition (provisoire, en attendant le feu de camp) : jauges pleines, maladie effacee, sac garde.
+func reapparaitre() -> void:
+	vie = JAUGE_MAX
+	faim = JAUGE_MAX
+	soif = JAUGE_MAX
+	malade = 0.0
+	en_vie = true
+	jauges_changees.emit()
+
+
+func _r(cle: String) -> float:
+	return Reglages.val("survie", cle)
 
 
 func modifier_jauges(delta_vie := 0.0, delta_faim := 0.0, delta_soif := 0.0) -> void:

@@ -8,6 +8,21 @@
 		"avance_camera": 32,
 		"facteur_gue": 0.5
 	},
+	"survie": {
+		"_aide": "Jauges de 0 à 100. Durées en jours de jeu (1 jour = jour + crépuscule + nuit + aube). Fiche : docs/fiches/jauges_survie.md",
+		"difficulte": "moyen",
+		"soif_jours": 1,
+		"faim_jours": 2,
+		"facteur_course": 2,
+		"seuil_bas": 15,
+		"facteur_marche_affaibli": 0.75,
+		"vie_perte_jours": 0.5,
+		"seuil_soin": 50,
+		"vie_soin_jours": 1,
+		"gorgee_soif": 30,
+		"malade_jours": 0.5,
+		"facteur_malade": 2
+	},
 	"inventaire": {
 		"places": 8
 	},

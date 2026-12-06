@@ -15,6 +15,8 @@ var carte: Array[String] = []
 var points_oiseaux: Array[Vector2] = []
 
 var _monde: Node2D
+var _heros: Heros
+var _depart := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -70,6 +72,8 @@ func _ready() -> void:
 					_placer(Rocher.new("caillou"), pied)
 				",":
 					_placer(Brindilles.new(), pied)
+				"u":
+					_placer(Buisson.new(), pied)
 				"h":
 					_placer(HerbesHautes.new(), Vector2(x * CASE + 8, y * CASE + CASE))
 				"=":
@@ -94,10 +98,18 @@ func _ready() -> void:
 		_monde.add_child(groupe)
 
 	var heros := Heros.new()
+	_heros = heros
+	_depart = depart
 	heros.position = depart
 	heros.zone = self
 	_monde.add_child(heros)
 	heros.limiter_camera(taille())
+
+
+## Remet le héros au point de départ (réapparition provisoire, en attendant le feu de camp).
+func ramener_heros_au_depart() -> void:
+	_heros.position = _depart
+	_heros.velocity = Vector2.ZERO
 
 
 func largeur() -> int:
@@ -121,7 +133,7 @@ func lettre(position_px: Vector2) -> String:
 func est_praticable(position_px: Vector2) -> bool:
 	if lettre(position_px - Vector2(CASE, 0)) in ["=", "&"]:
 		return false  # moitié droite d'une bûche
-	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o"]
+	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u"]
 
 
 func _lire_carte() -> void:

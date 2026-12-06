@@ -22,7 +22,7 @@ et en 2 versions de cheveux (`jour/` encre, `nuit/` brun kraft).
 - [ ] `D` Frappe (une attaque)
 - [x] `D` Récolter : cueillir / ramasser
 - [ ] `D` Récolter : couper (hache), casser (pioche)
-- [ ] `D` Boire, manger
+- [x] `D` Boire, manger
 - [ ] `D` Tenir la torche (marche + repos avec torche)
 - [ ] `D` Grimper à l'arbre-refuge, rester perché, redescendre
 - [ ] `D` Touché (dégât), mort
@@ -100,8 +100,8 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 
 ## 6. Matières premières (ressources)
 
-- [ ] `P` Eau (rivière)
-- [ ] `P` Baies
+- [x] `P` Eau (rivière)
+- [x] `P` Baies
 - [ ] `P` Bois (branches au sol, puis arbre coupé à la hache)
 - [ ] `D` Pierre (rochers, cailloux au sol)
 - [ ] `D` Silex (pour le feu et les outils)
@@ -142,8 +142,8 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 - [ ] `P` Collisions, caméra qui suit, tri par Y (passer devant / derrière)
 - [ ] `P` Interagir (un seul bouton contextuel)
 - [x] `P` Ramasser, inventaire minimal
-- [ ] `P` Jauges vie, faim, soif qui baissent
-- [ ] `P` Boire, manger
+- [x] `P` Jauges vie, faim, soif qui baissent
+- [x] `P` Boire, manger
 - [ ] `P` Feu de camp, mort, réapparition
 - [ ] `P` Cycle jour / nuit simple
 
@@ -171,7 +171,7 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 
 ## 9. Interface
 
-- [ ] `P` Jauges vie / faim / soif (formes simples)
+- [x] `P` Jauges vie / faim / soif (formes simples)
 - [ ] `D` Jauges finales en pixel art
 - [ ] `D` Inventaire, fenêtre de fabrication
 - [x] `D` Icône « interagir » au-dessus des objets
@@ -200,7 +200,7 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 - [ ] `D` Instinct : battement de cœur, tension qui monte
 - [ ] `D` Créature : bruissements, souffle, cri
 - [ ] `D` Pas (herbe, pierre), récolte, coupe, cueillette
-- [ ] `D` Boire, manger, fabriquer, feu qui crépite
+- [x] `D` Boire, manger, fabriquer, feu qui crépite
 - [ ] `D` Frappe, roulade, dégât, mort
 - [ ] `D` Interface : clic, ouvrir l'inventaire, objet fabriqué
 - [ ] `V1` Musique du menu, musique de fin

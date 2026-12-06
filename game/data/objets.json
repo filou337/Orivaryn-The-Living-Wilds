@@ -1,16 +1,18 @@
 {
-	"_aide": "Objets du jeu et ce que donne chaque source à récolter. pile_max : combien d'objets identiques tiennent dans une place du sac. repousse_jours : délai avant que la source réapparaisse (1 jour de jeu = jour + crépuscule + nuit + aube, voir reglages.json). Fiche : docs/fiches/recolte.md",
+	"_aide": "Objets du jeu et ce que donne chaque source à récolter. nourrit : ce que l'objet rend quand on le mange (faim, soif). pile_max : combien d'objets identiques tiennent dans une place du sac. repousse_jours : délai avant que la source réapparaisse (1 jour de jeu = jour + crépuscule + nuit + aube, voir reglages.json). Fiche : docs/fiches/recolte.md",
 	"objets": {
 		"pierre": {"nom": "pierre", "pluriel": "pierres", "pile_max": 20},
 		"bois": {"nom": "bois", "pluriel": "bois", "pile_max": 20},
 		"fibres": {"nom": "fibres", "pluriel": "fibres", "pile_max": 20},
-		"champignon": {"nom": "champignon", "pluriel": "champignons", "pile_max": 20}
+		"champignon": {"nom": "champignon", "pluriel": "champignons", "pile_max": 20, "nourrit": {"faim": 15, "soif": 0}},
+		"baie": {"nom": "baie", "pluriel": "baies", "pile_max": 20, "nourrit": {"faim": 8, "soif": 3}}
 	},
 	"sources": {
 		"caillou": {"donne": "pierre", "quantite": 1, "repousse_jours": 2},
 		"brindilles": {"donne": "bois", "quantite": 1, "repousse_jours": 1},
 		"roseaux": {"donne": "fibres", "quantite": 2, "repousse_jours": 1},
 		"herbes_hautes": {"donne": "fibres", "quantite": 1, "repousse_jours": 1},
-		"champignons": {"donne": "champignon", "quantite": 2, "repousse_jours": 2}
+		"champignons": {"donne": "champignon", "quantite": 2, "repousse_jours": 2},
+		"buisson_baies": {"donne": "baie", "quantite": 3, "repousse_jours": 1}
 	}
 }
