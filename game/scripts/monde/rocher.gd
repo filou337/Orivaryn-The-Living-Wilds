@@ -50,6 +50,8 @@ func _ready() -> void:
 		forme.position = Vector2(0, -taille.y / 2)
 		add_child(forme)
 	set_process(reglages.cachette or reglages.get("remous", false))
+	if sorte == "caillou":
+		add_child(Recoltable.new("caillou", 6))  # les cailloux se ramassent à la main
 
 
 func _process(delta: float) -> void:
@@ -65,6 +67,15 @@ func _process(delta: float) -> void:
 		if zone.has_point(heros.position + Vector2(0, -6)):
 			cible = OPACITE_DERRIERE
 	_sprite.modulate.a = move_toward(_sprite.modulate.a, cible, 3.0 * delta)
+
+
+## Récolté (cailloux seulement) : il disparaît, puis repousse plus tard.
+func quand_recolte() -> void:
+	visible = false
+
+
+func quand_repousse() -> void:
+	visible = true
 
 
 ## Ombre au sol, sous le rocher.

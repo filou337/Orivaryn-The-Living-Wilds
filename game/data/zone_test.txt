@@ -3,7 +3,7 @@
 #   T  grand chêne  t  petit chêne  B  grand bouleau  b  petit bouleau
 #   P  grand pin    p  petit pin    S  grand saule    s  petit saule
 #   R  rocher moyen G  gros rocher (case en bas à gauche d'un bloc 2 × 2)
-#   X  silex        c  petits cailloux
+#   X  silex        c  petits cailloux    ,  brindilles (il y en a aussi au pied d'un arbre sur trois)
 #   :  chemin de terre  h  herbes hautes
 #   =  bûche (2 cases, lettre à gauche)  &  bûche avec champignons
 #   g  gué          r  roseaux      n  nénuphar (sur l'eau)   o  rocher dans l'eau

@@ -1,0 +1,92 @@
+class_name Inventaire
+extends Node2D
+## La fenêtre du sac : 2 rangées de places, chacune avec l'icône de l'objet et sa quantité.
+## S'ouvre et se ferme avec I / Tab (ou le bouton « sac » en tactile). Le jeu continue pendant ce temps.
+## Survoler ou toucher une place affiche le nom de l'objet. Le contenu vient de EtatJoueur.sac.
+## Fiche : docs/fiches/recolte.md
+
+const COLONNES := 4
+const CASE := 20        # taille d'une place, en pixels
+const ECART := 2
+const MARGE := 6
+const ENCRE := Color("2A2620")
+const PAPIER := Color("F9F6EF")
+const SABLE := Color("E3CD8B")
+const ABRICOT := Color("F0BE86")
+
+var ouvert := false
+
+var _choisie := -1      # place survolée ou touchée (-1 : aucune)
+var _icones := {}       # id d'objet → Texture2D
+
+
+func _ready() -> void:
+	visible = false
+	EtatJoueur.inventaire_change.connect(queue_redraw)
+
+
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("inventaire"):
+		ouvert = not ouvert
+		visible = ouvert
+		_choisie = -1
+	if ouvert:
+		# Collée au bord droit, sous l'horloge : le héros, au centre de l'écran, reste visible.
+		position = Vector2(get_viewport_rect().size.x - _taille().x - 6, 24).round()
+		queue_redraw()
+
+
+func _input(evenement: InputEvent) -> void:
+	if not ouvert:
+		return
+	if evenement is InputEventMouseMotion or (evenement is InputEventScreenTouch and evenement.pressed):
+		var place := _place_sous(evenement.position - position)
+		if place != -1 or evenement is InputEventMouseMotion:
+			_choisie = place
+
+
+func _rangees() -> int:
+	return ceili(EtatJoueur.sac.size() / float(COLONNES))
+
+
+func _taille() -> Vector2:
+	return Vector2(MARGE * 2 + COLONNES * CASE + (COLONNES - 1) * ECART,
+		MARGE * 2 + 9 + _rangees() * CASE + (_rangees() - 1) * ECART + 10)
+
+
+func _coin_place(i: int) -> Vector2:
+	return Vector2(MARGE + (i % COLONNES) * (CASE + ECART), MARGE + 9 + (i / COLONNES) * (CASE + ECART))
+
+
+func _place_sous(point: Vector2) -> int:
+	for i in EtatJoueur.sac.size():
+		if Rect2(_coin_place(i), Vector2(CASE, CASE)).has_point(point):
+			return i
+	return -1
+
+
+func _draw() -> void:
+	var taille := _taille()
+	draw_rect(Rect2(Vector2.ZERO, taille), Color(PAPIER, 0.95))
+	draw_rect(Rect2(Vector2(0.5, 0.5), taille - Vector2.ONE), ENCRE, false, 1.0)
+	Texte.dessiner(self, "Sac", Vector2(MARGE, MARGE - 1), ENCRE, false)
+	for i in EtatJoueur.sac.size():
+		var coin := _coin_place(i)
+		var place: Dictionary = EtatJoueur.sac[i]
+		draw_rect(Rect2(coin, Vector2(CASE, CASE)), Color(SABLE, 0.45))
+		draw_rect(Rect2(coin + Vector2(0.5, 0.5), Vector2(CASE - 1, CASE - 1)), ABRICOT if i == _choisie else ENCRE, false, 1.0)
+		if place.is_empty():
+			continue
+		draw_texture(_icone(place.id), coin + Vector2(2, 2))
+		var nombre := str(place.quantite)
+		Texte.dessiner(self, nombre, coin + Vector2(CASE - 1 - Texte.largeur(nombre), CASE - 7), PAPIER)
+	# Nom de l'objet choisi, sous la grille.
+	if _choisie != -1 and not EtatJoueur.sac[_choisie].is_empty():
+		var id: String = EtatJoueur.sac[_choisie].id
+		Texte.dessiner(self, Reglages.objet(id).get("nom", id), Vector2(MARGE, taille.y - MARGE - 6), ENCRE, false)
+
+
+func _icone(id: String) -> Texture2D:
+	if not _icones.has(id):
+		_icones[id] = load("res://assets/sprites/objets/icones/%s.png" % id)
+	return _icones[id]

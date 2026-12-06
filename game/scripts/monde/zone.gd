@@ -40,6 +40,9 @@ func _ready() -> void:
 			var bord := x == 0 or y == 0 or x == largeur() - 1 or y == carte.size() - 1
 			if bord or carte[y][x] in ["~", "n", "o"]:  # l'eau bloque ; le gué "g" se traverse
 				_ajouter_mur(murs, Rect2(x * CASE, y * CASE, CASE, CASE))
+			if not bord and carte[y][x] in ["T", "t", "B", "b", "P", "p", "S", "s"] and (x * 7 + y * 13) % 3 == 0:
+				# Brindilles au pied d'un arbre sur trois environ (toujours les mêmes arbres).
+				_placer(Brindilles.new(), pied + Vector2(9 if (x + y) % 2 == 0 else -9, 3))
 			match carte[y][x]:
 				"T":
 					_placer(Arbre.new("chene", "grand"), pied)
@@ -65,6 +68,8 @@ func _ready() -> void:
 					_placer(Rocher.new("silex"), pied)
 				"c":
 					_placer(Rocher.new("caillou"), pied)
+				",":
+					_placer(Brindilles.new(), pied)
 				"h":
 					_placer(HerbesHautes.new(), Vector2(x * CASE + 8, y * CASE + CASE))
 				"=":

@@ -20,7 +20,7 @@ et en 2 versions de cheveux (`jour/` encre, `nuit/` brun kraft).
 - [ ] `D` Course (marche + course)
 - [ ] `D` Roulade (esquive)
 - [ ] `D` Frappe (une attaque)
-- [ ] `D` Récolter : cueillir / ramasser
+- [x] `D` Récolter : cueillir / ramasser
 - [ ] `D` Récolter : couper (hache), casser (pioche)
 - [ ] `D` Boire, manger
 - [ ] `D` Tenir la torche (marche + repos avec torche)
@@ -141,7 +141,7 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 - [ ] `P` Déplacement 4 directions, clavier + joystick tactile
 - [ ] `P` Collisions, caméra qui suit, tri par Y (passer devant / derrière)
 - [ ] `P` Interagir (un seul bouton contextuel)
-- [ ] `P` Ramasser, inventaire minimal
+- [x] `P` Ramasser, inventaire minimal
 - [ ] `P` Jauges vie, faim, soif qui baissent
 - [ ] `P` Boire, manger
 - [ ] `P` Feu de camp, mort, réapparition
@@ -174,8 +174,8 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 - [ ] `P` Jauges vie / faim / soif (formes simples)
 - [ ] `D` Jauges finales en pixel art
 - [ ] `D` Inventaire, fenêtre de fabrication
-- [ ] `D` Icône « interagir » au-dessus des objets
-- [ ] `D` Message de ramassage (« +3 baies »)
+- [x] `D` Icône « interagir » au-dessus des objets
+- [x] `D` Message de ramassage (« +3 baies »)
 - [ ] `D` Indicateur de malus actif
 - [ ] `D` Écran de mort, écran de chargement
 - [ ] `D` Menu principal (titre Orivaryn · Hushwild), menu pause

@@ -14,6 +14,8 @@ func _ready() -> void:
 	_ajouter("gauche", [KEY_A, KEY_LEFT])
 	_ajouter("droite", [KEY_D, KEY_RIGHT])
 	_ajouter("courir", [KEY_SHIFT])
+	_ajouter("action", [KEY_E, KEY_SPACE])        # ramasser (et plus tard : boire, parler…)
+	_ajouter("inventaire", [KEY_I, KEY_TAB])      # ouvrir / fermer le sac
 	_ajouter("accelerer_temps", [KEY_T])  # outil de test
 
 

@@ -8,23 +8,40 @@ extends StaticBody2D
 
 var champignons := false
 
+var _sprite: Sprite2D
+
 
 func _init(avec_champignons := false) -> void:
 	champignons = avec_champignons
 
 
 func _ready() -> void:
-	var sprite := Sprite2D.new()
-	sprite.texture = load("res://assets/sprites/decors/sol/%s.png" % ("buche_champignons" if champignons else "buche"))
-	sprite.centered = false
-	sprite.offset = Vector2(-16, -16)
-	add_child(sprite)
+	_sprite = Sprite2D.new()
+	_sprite.centered = false
+	_sprite.offset = Vector2(-16, -16)
+	add_child(_sprite)
+	_montrer_champignons(champignons)
+	if champignons:
+		add_child(Recoltable.new("champignons", 14))  # on cueille les champignons
 	var forme := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = Vector2(28, 6)
 	forme.shape = rectangle
 	forme.position = Vector2(0, -4)
 	add_child(forme)
+
+
+## Champignons cueillis : la bûche redevient une bûche simple, jusqu'à la repousse.
+func quand_recolte() -> void:
+	_montrer_champignons(false)
+
+
+func quand_repousse() -> void:
+	_montrer_champignons(true)
+
+
+func _montrer_champignons(avec: bool) -> void:
+	_sprite.texture = load("res://assets/sprites/decors/sol/%s.png" % ("buche_champignons" if avec else "buche"))
 
 
 ## Ombre au sol.

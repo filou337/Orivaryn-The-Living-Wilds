@@ -1,7 +1,8 @@
 class_name Heros
 extends CharacterBody2D
-## Le héros : déplacement libre en 8 directions, marche et course, animations, cheveux jour/nuit.
-## Fiche : docs/fiches/deplacement_heros.md
+## Le héros : déplacement libre en 8 directions, marche et course, animations, cheveux jour/nuit,
+## récolte à la main (icône au-dessus de l'objet le plus proche, touche Action, message « +1 pierre »).
+## Fiches : docs/fiches/deplacement_heros.md, docs/fiches/recolte.md
 ##
 ## L'origine du héros (sa position) est à ses PIEDS : c'est ce qui permet de passer
 ## devant ou derrière les arbres (tri par Y).
@@ -14,7 +15,13 @@ enum Bruit { IMMOBILE, MARCHE, COURSE }
 const ANIMATIONS := {
 	"repos_bas": 0.5, "repos_haut": 0.5, "repos_cote": 0.5,
 	"marche_bas": 0.14, "marche_haut": 0.14, "marche_cote": 0.1,
+	"ramasse_bas": 0.5, "ramasse_haut": 0.5, "ramasse_cote": 0.5,
 }
+const PORTEE_RECOLTE := 18.0   # distance (pixels) jusqu'à laquelle on peut ramasser
+const DUREE_RAMASSE := 0.3     # le temps de se baisser
+const DUREE_MESSAGE := 1.2
+const PAPIER := Color("F9F6EF")
+const ABRICOT := Color("F0BE86")
 const VITESSE_ANIM_COURSE := 1.6  # en courant, les animations défilent plus vite
 const EAU_CLAIRE := Color("3F6663")
 const ECUME := Color("8FB0A4")
@@ -32,6 +39,11 @@ var _camera: Camera2D
 var _eau: Node2D                       # dessine l'eau sur ses pieds et les éclaboussures, dans le gué
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
 var _prochaine_eclaboussure := 0.0
+var _cible: Recoltable                 # l'objet qu'on ramasserait en appuyant sur Action
+var _ramasse := 0.0                    # temps restant accroupi
+var _indications: Node2D               # icône « main » et messages, dessinés par-dessus le monde
+var _messages: Array[Dictionary] = []  # { texte, pos, age, couleur }
+var _icone_main: Texture2D
 
 
 func _ready() -> void:
@@ -53,6 +65,13 @@ func _ready() -> void:
 	_eau = Node2D.new()
 	_eau.draw.connect(_dessiner_eau)
 	add_child(_eau)
+	# Indications : top_level = position indépendante du héros ; z_index élevé = toujours par-dessus.
+	_indications = Node2D.new()
+	_indications.top_level = true
+	_indications.z_index = 100
+	_indications.draw.connect(_dessiner_indications)
+	add_child(_indications)
+	_icone_main = load("res://assets/interface/main.png")
 	# Caméra lissée, qui regarde un peu devant le héros.
 	_camera = Camera2D.new()
 	_camera.position_smoothing_enabled = true
@@ -69,6 +88,14 @@ func limiter_camera(taille: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _ramasse > 0.0:
+		# Accroupi : on ne bouge pas le temps de ramasser.
+		_ramasse -= delta
+		velocity = Vector2.ZERO
+		bruit = Bruit.IMMOBILE
+		for sprite in [_sprite_jour, _sprite_nuit]:
+			sprite.play("ramasse_" + regard)
+		return
 	var entree := Commandes.direction()
 	dans_gue = zone != null and zone.lettre(position) == "g"
 	# Dans le gué : on ne peut pas courir, et on marche moins vite.
@@ -93,6 +120,10 @@ func _physics_process(delta: float) -> void:
 		bruit = Bruit.IMMOBILE
 	_animer(entree, bouge, court)
 
+	_cible = _chercher_recoltable()
+	if Input.is_action_just_pressed("action") and _cible:
+		_ramasser(_cible)
+
 	# La caméra s'avance dans la direction du mouvement.
 	var avance := Reglages.val("heros", "avance_camera")
 	_camera.offset = _camera.offset.lerp(velocity.normalized() * avance, 2.0 * delta)
@@ -101,6 +132,58 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_sprite_nuit.modulate.a = Temps.facteur_nuit
 	_animer_eclaboussures(delta)
+	for message in _messages:
+		message.age += delta
+	_messages = _messages.filter(func(m): return m.age < DUREE_MESSAGE)
+	_indications.queue_redraw()
+
+
+## L'objet récoltable disponible le plus proche, à portée ; ceux qui sont devant le héros passent en premier.
+func _chercher_recoltable() -> Recoltable:
+	var devant := {"bas": Vector2.DOWN, "haut": Vector2.UP, "cote": Vector2.LEFT if _sprite_jour.flip_h else Vector2.RIGHT}[regard] as Vector2
+	var meilleur: Recoltable = null
+	var meilleur_score := INF
+	for noeud in get_tree().get_nodes_in_group("recoltables"):
+		var objet := noeud as Recoltable
+		if not objet.disponible:
+			continue
+		var ecart := objet.global_position - global_position
+		if ecart.length() > PORTEE_RECOLTE:
+			continue
+		var score := ecart.length() - 6.0 * ecart.normalized().dot(devant)
+		if score < meilleur_score:
+			meilleur_score = score
+			meilleur = objet
+	return meilleur
+
+
+func _ramasser(objet: Recoltable) -> void:
+	var gain := objet.gain()
+	if objet.recolter():
+		_ramasse = DUREE_RAMASSE
+		var fiche := Reglages.objet(gain.donne)
+		var nom: String = fiche.get("nom", gain.donne) if int(gain.quantite) == 1 else fiche.get("pluriel", gain.donne)
+		_afficher_message("+%d %s" % [int(gain.quantite), nom], PAPIER)
+	else:
+		_afficher_message("Sac plein", ABRICOT)
+
+
+func _afficher_message(texte: String, couleur: Color) -> void:
+	_messages.append({"texte": texte, "pos": global_position + Vector2(0, -20), "age": 0.0, "couleur": couleur})
+
+
+## Icône « main » qui flotte au-dessus de l'objet à ramasser ; messages qui montent et s'effacent.
+func _dessiner_indications() -> void:
+	if _cible and _ramasse <= 0.0:
+		var flotte: float = round(sin(Time.get_ticks_msec() / 250.0))   # petit mouvement de haut en bas
+		var pos := _cible.global_position - Vector2(4, _cible.hauteur + 9 + flotte)
+		_indications.draw_texture(_icone_main, pos.round())
+	for message in _messages:
+		var avance: float = message.age / DUREE_MESSAGE
+		var opacite := clampf((DUREE_MESSAGE - message.age) / 0.4, 0.0, 1.0)
+		var largeur := Texte.largeur(message.texte)
+		var pos: Vector2 = message.pos + Vector2(-largeur / 2.0, -12.0 * avance)
+		Texte.dessiner(_indications, message.texte, pos, Color(message.couleur, opacite))
 
 
 ## Dans le gué, à chaque pas, quelques gouttes sautent et retombent.

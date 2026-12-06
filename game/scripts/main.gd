@@ -17,6 +17,7 @@ func _ready() -> void:
 	var interface := CanvasLayer.new()
 	add_child(interface)
 	interface.add_child(Horloge.new())
+	interface.add_child(Inventaire.new())
 	interface.add_child(ControlesTactiles.new())
 
 
