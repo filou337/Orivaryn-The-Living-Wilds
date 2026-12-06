@@ -64,3 +64,8 @@ Chaque zone met à l'épreuve une ressource différente : la Lisière apprend, l
 lumière et la peur, le Marais sur la soif.
 Alternative pour la zone 3 : **les Crêtes**, falaises venteuses, peu d'eau et de nourriture, grizzly, vue
 sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
+
+### Décisions (suite)
+
+- Zones validées : Lisière → Bois-Noir → Marais des Brumes.
+- Sanglier en V1, grizzly après. Chasse et pêche en V1.
