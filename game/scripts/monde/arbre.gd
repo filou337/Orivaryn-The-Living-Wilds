@@ -1,6 +1,6 @@
 class_name Arbre
 extends StaticBody2D
-## Un arbre : tronc + feuillage qui ondule au vent, feuilles qui tombent de temps en temps,
+## Un arbre : tronc + feuillage qui ondule au vent, feuilles (ou pommes de pin) qui tombent de temps en temps,
 ## feuillage à moitié transparent quand le héros passe derrière.
 ## Fiche : docs/fiches/arbre.md — images : assets/sprites/decors/arbres/<espece>_<taille>_*.png
 ##
@@ -8,17 +8,30 @@ extends StaticBody2D
 
 const DUREE_IMAGE_VENT := 0.45   # secondes par image d'ondulation
 const OPACITE_DERRIERE := 0.45   # opacité du feuillage quand le héros est derrière
-## Couleurs des feuilles qui tombent, par espèce.
-const FEUILLES := {
-	"chene": [Color("7E8F55"), Color("A7B067")],                   # vert tendre, vert lumière
-	"bouleau": [Color("A7B067"), Color("E3CD8B"), Color("7E8F55")],  # vert lumière, sable, vert tendre
-}
-## Hauteur du tronc visible sous le feuillage, en pixels (sert à savoir où commence le feuillage).
-const TRONC_VISIBLE := {"grand": 26, "petit": 16}
-## Taille de la collision (base du tronc), par espèce et par taille.
-const COLLISION := {
-	"chene": {"grand": Vector2(10, 4), "petit": Vector2(6, 3)},
-	"bouleau": {"grand": Vector2(6, 3), "petit": Vector2(4, 2)},
+## Réglages de chaque espèce :
+## - collision : taille de la base du tronc, par taille d'arbre
+## - tronc_visible : hauteur de tronc visible sous le feuillage (pixels), pour la transparence
+## - chute : ce qui tombe de l'arbre (feuilles ou pommes de pin) : couleurs, taille en pixels,
+##   délai entre deux chutes (min, max), balancement pendant la chute, durée au sol
+const ESPECES := {
+	"chene": {
+		"collision": {"grand": Vector2(10, 4), "petit": Vector2(6, 3)},
+		"tronc_visible": {"grand": 26, "petit": 16},
+		"chute": {"couleurs": [Color("7E8F55"), Color("A7B067")], "taille": Vector2(2, 1),
+			"delai": Vector2(5, 14), "balancement": 10.0, "duree": 9.0},
+	},
+	"bouleau": {
+		"collision": {"grand": Vector2(6, 3), "petit": Vector2(4, 2)},
+		"tronc_visible": {"grand": 26, "petit": 17},
+		"chute": {"couleurs": [Color("A7B067"), Color("E3CD8B"), Color("7E8F55")], "taille": Vector2(2, 1),
+			"delai": Vector2(5, 14), "balancement": 10.0, "duree": 9.0},
+	},
+	"pin": {
+		"collision": {"grand": Vector2(8, 4), "petit": Vector2(4, 3)},
+		"tronc_visible": {"grand": 12, "petit": 7},
+		"chute": {"couleurs": [Color("6E4A38"), Color("8F6243")], "taille": Vector2(2, 2),
+			"delai": Vector2(20, 45), "balancement": 0.0, "duree": 25.0},
+	},
 }
 
 var espece := "chene"
@@ -49,7 +62,7 @@ func _ready() -> void:
 	add_child(_couche_feuilles)
 	var forme := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
-	rectangle.size = COLLISION[espece][taille]
+	rectangle.size = ESPECES[espece].collision[taille]
 	forme.shape = rectangle
 	forme.position = Vector2(0, -rectangle.size.y / 2)
 	add_child(forme)
@@ -70,32 +83,34 @@ func _regler_transparence(delta: float) -> void:
 	if heros and heros.position.y < position.y:
 		var largeur := _feuillage.texture.get_width() / 4.0
 		var hauteur := float(_feuillage.texture.get_height())
-		var zone := Rect2(position + Vector2(-largeur / 2, -hauteur), Vector2(largeur, hauteur - TRONC_VISIBLE[taille]))
+		var zone := Rect2(position + Vector2(-largeur / 2, -hauteur), Vector2(largeur, hauteur - ESPECES[espece].tronc_visible[taille]))
 		if zone.has_point(heros.position + Vector2(0, -8)):
 			cible = OPACITE_DERRIERE
 	_feuillage.modulate.a = move_toward(_feuillage.modulate.a, cible, 3.0 * delta)
 
 
 func _faire_tomber_feuilles(delta: float) -> void:
+	var chute: Dictionary = ESPECES[espece].chute
 	_prochaine_feuille -= delta
 	if _prochaine_feuille <= 0.0:
-		_prochaine_feuille = randf_range(5.0, 14.0)
+		_prochaine_feuille = randf_range(chute.delai.x, chute.delai.y)
 		var largeur := _feuillage.texture.get_width() / 4.0
 		_feuilles.append({
-			"pos": Vector2(randf_range(-largeur * 0.35, largeur * 0.35), -TRONC_VISIBLE[taille] - randf_range(0, 8)),
-			"age": 0.0, "sol": randf_range(-2.0, 5.0), "couleur": FEUILLES[espece].pick_random()})
+			"pos": Vector2(randf_range(-largeur * 0.35, largeur * 0.35), -ESPECES[espece].tronc_visible[taille] - randf_range(0, 8)),
+			"age": 0.0, "sol": randf_range(-2.0, 5.0), "couleur": chute.couleurs.pick_random()})
 	for feuille in _feuilles:
 		feuille.age += delta
 		if feuille.pos.y < feuille.sol:
-			feuille.pos += Vector2(sin(feuille.age * 3.0) * 10.0, 14.0) * delta
-	_feuilles = _feuilles.filter(func(f): return f.age < 9.0)  # elle disparaît après un moment au sol
+			feuille.pos += Vector2(sin(feuille.age * 3.0) * chute.balancement, 14.0 + 30.0 * float(chute.balancement == 0.0)) * delta
+	_feuilles = _feuilles.filter(func(f): return f.age < chute.duree)  # disparaît après un moment au sol
 	_couche_feuilles.queue_redraw()
 
 
 func _dessiner_feuilles() -> void:
+	var chute: Dictionary = ESPECES[espece].chute
 	for feuille in _feuilles:
-		var opacite := clampf(9.0 - feuille.age, 0.0, 1.0)
-		_couche_feuilles.draw_rect(Rect2(feuille.pos.round(), Vector2(2, 1)), Color(feuille.couleur, opacite))
+		var opacite := clampf(chute.duree - feuille.age, 0.0, 1.0)
+		_couche_feuilles.draw_rect(Rect2(feuille.pos.round(), chute.taille), Color(feuille.couleur, opacite))
 
 
 ## Ombre au sol (dessinée sous le tronc et le feuillage).
