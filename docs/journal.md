@@ -82,3 +82,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - Vérifié par test automatique : vitesses 56 / 96 px/s, arrêt < 0,1 s, eau bloquante, lapin alerté à 4 cases en
   marchant, faune absente la nuit. Captures jour / crépuscule / nuit contrôlées.
 - Exports PC (Linux) et Android (APK debug signé) réussis. Reste : tester sur le téléphone.
+- 2026-12-06 : sol de la Lisière (herbe, sous-bois automatique, chemins, détails, herbes hautes, bûches), mauve ajouté à la palette.
