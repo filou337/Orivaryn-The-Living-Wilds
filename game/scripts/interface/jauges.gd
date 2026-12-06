@@ -19,6 +19,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	scale = Vector2.ONE * Parametres.echelle_interface()   # « Taille de l'interface : Grande » : × 2
 	queue_redraw()
 
 

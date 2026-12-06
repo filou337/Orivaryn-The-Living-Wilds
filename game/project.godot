@@ -17,6 +17,7 @@ Reglages="*res://scripts/autoload/reglages.gd"
 Commandes="*res://scripts/autoload/commandes.gd"
 Temps="*res://scripts/autoload/temps.gd"
 EtatJoueur="*res://scripts/autoload/etat_joueur.gd"
+Parametres="*res://scripts/autoload/parametres.gd"
 
 [display]
 

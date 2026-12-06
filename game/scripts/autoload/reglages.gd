@@ -19,8 +19,12 @@ func _ready() -> void:
 
 ## Un réglage de la difficulté choisie (reglages.json, survie → difficulte). Exemple : difficulte("risque_eau")
 func difficulte(cle: String) -> float:
-	var choisie: String = donnees.get("survie", {}).get("difficulte", "moyen")
-	return float(difficultes.get(choisie, {}).get(cle, 0.0))
+	return float(difficultes.get(EtatJoueur.difficulte, {}).get(cle, 0.0))
+
+
+## Difficulté d'une nouvelle partie (reglages.json, survie.difficulte).
+func difficulte_depart() -> String:
+	return donnees.get("survie", {}).get("difficulte", "moyen")
 
 
 func _lire(chemin: String) -> Dictionary:

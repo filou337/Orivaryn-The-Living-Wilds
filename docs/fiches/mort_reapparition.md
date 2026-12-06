@@ -32,7 +32,7 @@ sur le lieu de sa mort, à reprendre avant de mourir à nouveau.
 - Contient : sac, jauges, maladie, malus, heure du jour, feux (allumés, combustible), dernier feu, objets récoltés
   (et leurs délais de repousse), baluchon.
 - **Au lancement**, si une sauvegarde existe, la partie **reprend automatiquement** au dernier feu.
-- **F9** (outil de test), ou **Nouvelle partie** en bas du sac (toucher deux fois) : efface la sauvegarde et relance
+- **F9** (outil de test), ou **Nouvelle partie** dans les Paramètres (toucher deux fois) : efface la sauvegarde et relance
   une nouvelle partie. Provisoire, en attendant le menu.
 - Le menu « Continuer / Nouvelle partie » viendra plus tard.
 

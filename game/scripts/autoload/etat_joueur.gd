@@ -27,6 +27,8 @@ var soif := JAUGE_MAX   # 100 = desaltere, 0 = assoiffe
 var malade := 0.0
 ## Le heros court-il en ce moment ? (donne par le heros : la course fait baisser faim et soif plus vite)
 var en_course := false
+## "facile", "moyen" ou "difficile" (difficulte.json). Modifiable a tout moment dans les parametres.
+var difficulte := "moyen"
 ## Faux pendant la mort (les jauges ne bougent plus jusqu'a la reapparition).
 var en_vie := true
 ## Le heros est-il dans le cercle d'un feu allume ? (donne par le heros : la vie y remonte plus vite)
@@ -45,6 +47,7 @@ var sac: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	difficulte = Reglages.difficulte_depart()
 	for i in int(Reglages.val("inventaire", "places")):
 		sac.append({})
 
@@ -158,6 +161,7 @@ func reapparaitre() -> void:
 
 ## Nouvelle partie : tout est remis a zero.
 func reinitialiser() -> void:
+	difficulte = Reglages.difficulte_depart()
 	vie = JAUGE_MAX
 	faim = JAUGE_MAX
 	soif = JAUGE_MAX
@@ -173,7 +177,7 @@ func reinitialiser() -> void:
 
 ## Pour la sauvegarde.
 func vers_dict() -> Dictionary:
-	return {"vie": vie, "faim": faim, "soif": soif, "malade": malade, "sac": sac, "dernier_feu": dernier_feu,
+	return {"difficulte": difficulte, "vie": vie, "faim": faim, "soif": soif, "malade": malade, "sac": sac, "dernier_feu": dernier_feu,
 		"vie_max": vie_max, "malus_reste": malus_reste, "malus_duree": malus_duree, "malus_vie_depart": malus_vie_depart}
 
 
@@ -183,6 +187,7 @@ func depuis_dict(donnees: Dictionary) -> void:
 	soif = float(donnees.get("soif", JAUGE_MAX))
 	malade = float(donnees.get("malade", 0.0))
 	dernier_feu = donnees.get("dernier_feu", "")
+	difficulte = donnees.get("difficulte", Reglages.difficulte_depart())
 	vie_max = float(donnees.get("vie_max", JAUGE_MAX))
 	malus_reste = float(donnees.get("malus_reste", 0.0))
 	malus_duree = float(donnees.get("malus_duree", 0.0))

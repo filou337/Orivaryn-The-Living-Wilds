@@ -166,7 +166,7 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 - [ ] `V1` Repousse des ressources (arbres, buissons)
 - [ ] `V1` Carte et boussole
 - [ ] `V1` Fin du jeu, générique
-- [ ] `V1` Options : volume, vibration, taille de l'interface, commandes
+- [ ] `V1` Options : volume, vibration, taille de l'interface, commandes — fait (menu Paramètres) sauf le volume
 - [ ] `V1` Équilibrage dans les fichiers de données
 
 ## 9. Interface

@@ -18,6 +18,17 @@ static func ecrire(donnees: Dictionary) -> void:
 	fichier.store_string(JSON.stringify(donnees, "\t"))
 
 
+## Change seulement la difficulté dans la sauvegarde existante (sans sauvegarder le reste de la partie :
+## sinon, changer la difficulté permettrait de sauvegarder n'importe où).
+static func ecrire_difficulte(difficulte: String) -> void:
+	if not existe():
+		return
+	var donnees := lire()
+	if donnees.has("joueur"):
+		donnees.joueur["difficulte"] = difficulte
+		ecrire(donnees)
+
+
 static func lire() -> Dictionary:
 	var lu = JSON.parse_string(FileAccess.get_file_as_string(CHEMIN))
 	return lu if lu is Dictionary else {}

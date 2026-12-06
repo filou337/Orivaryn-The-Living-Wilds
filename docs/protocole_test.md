@@ -6,7 +6,7 @@ pendant 5 minutes** pour 3 personnes extérieures.
 ## Avant la séance
 - **PC** : `builds/linux/orivaryn.sh`. **Téléphone** : copier `builds/android/orivaryn_debug.apk` sur le téléphone,
   l'ouvrir, autoriser « installer des applis inconnues » quand Android le demande.
-- Partie neuve pour chaque testeur : ouvrir le sac → **Nouvelle partie**, toucher deux fois (ou **F9** au PC).
+- Partie neuve pour chaque testeur : engrenage en haut à droite (ou Échap) → **Nouvelle partie**, toucher deux fois (ou **F9** au PC).
 - Préparer un papier pour noter. Ne pas expliquer le jeu : dire seulement « tu es seul dans la forêt, essaie de survivre ».
 
 ## Pendant (5 à 10 min) — on regarde, on n'aide pas
@@ -30,7 +30,8 @@ N'aider qu'au bout de 2 minutes de blocage, et noter **où** il était bloqué.
 ## À noter soi-même
 - Temps de démarrage sur le téléphone, saccades éventuelles, bugs (avec ce qui s'est passé juste avant).
 - **Sauvegarde sur téléphone** (pas encore vérifiée) : allumer un feu, fermer complètement l'appli, la rouvrir :
-  la partie reprend-elle au feu ? Puis **Nouvelle partie** (deux touches) : repart-on de zéro ?
+  la partie reprend-elle au feu ? Puis **Nouvelle partie** (deux touches, dans les Paramètres) : repart-on de zéro ?
+- **Paramètres** : le jeu se met-il bien en pause ? Le mode gaucher et la taille des boutons sont-ils utiles ?
 
 ## Le GIF (semaine 4)
 Au PC, enregistrer 10 à 20 s : allumer le feu à la tombée de la nuit (halo qui apparaît). Outil simple :
