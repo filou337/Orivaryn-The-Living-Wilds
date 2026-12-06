@@ -18,7 +18,10 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 - Un biome : **forêt de lisière, ruines anciennes et grottes**.
 - Cycle jour/nuit ; les cheveux du héros changent de couleur (encre le jour, brun kraft la nuit).
 - Vie, faim, soif + instinct.
-- Une seule espèce de créature cachée, 2 ou 3 comportements (voir ci-dessous).
+- Créature cachée qui craint la lumière (signature du jeu) ; animaux dangereux : nombre d'espèces à décider.
+- Faune paisible (lapins, cerfs, oiseaux…), personnages secondaires (survivant, marchand).
+- Ressources qui repoussent, champignons toxiques, torche qui s'use, dormir au feu, carte et boussole,
+  inventaire qui s'agrandit, météo (pluie, brouillard), marche + course, herbes hautes comme cachette.
 - Mort : retour au dernier feu de camp, malus temporaire qui s'estompe petit à petit. Les objets perdus
   restent **là où le héros est mort**, selon la difficulté :
 
