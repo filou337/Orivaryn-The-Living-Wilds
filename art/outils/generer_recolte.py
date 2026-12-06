@@ -7,6 +7,7 @@ Sorties :
   art/export/interface/main.png            icône « interagir » (9 × 9) au-dessus des objets
   art/export/interface/sac.png             icône du sac (14 × 14) pour le bouton tactile
   art/export/interface/police_3x5.png      police pixel maison (majuscules 3 × 5, voir CARACTERES)
+                                           (« --police » : ne refait QUE la police, sans écraser le reste)
   art/export/personnages/heros/<jour|nuit>/heros_ramasse_<direction>.png   héros accroupi
       (remplacé depuis par art/outils/generer_jambes_heros.py : relancer celui-ci APRÈS ce générateur)
   art/export/objets/apercu_recolte.png     aperçu agrandi
@@ -14,6 +15,8 @@ Sorties :
 Style du héros : aplats, contour encre. Attention : relancer ÉCRASE les PNG, y compris les retouches à la main.
 """
 import os
+import shutil
+import sys
 
 from PIL import Image
 
@@ -127,7 +130,7 @@ SAC = [
 
 # Police : chaque caractère fait 3 pixels de large et 7 de haut :
 # ligne 0 = accent, lignes 1 à 5 = la lettre, ligne 6 = ce qui descend (virgule, cédille).
-CARACTERES = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.,!?:'ÉÈÊÀÂÇÔÛÎÙ×/"
+CARACTERES = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.,!?:'ÉÈÊÀÂÇÔÛÎÙ×/<>()"
 LETTRES = {
     "A": ".#.|#.#|###|#.#|#.#", "B": "##.|#.#|##.|#.#|##.", "C": ".##|#..|#..|#..|.##",
     "D": "##.|#.#|#.#|#.#|##.", "E": "###|#..|##.|#..|###", "F": "###|#..|##.|#..|#..",
@@ -146,6 +149,8 @@ LETTRES = {
     ",": "...|...|...|...|.#.", "!": ".#.|.#.|.#.|...|.#.", "?": "##.|..#|.#.|...|.#.",
     ":": "...|.#.|...|.#.|...", "'": ".#.|.#.|...|...|...", "×": "...|#.#|.#.|#.#|...",
     "/": "..#|..#|.#.|#..|#..", " ": "...|...|...|...|...",
+    "<": "..#|.#.|#..|.#.|..#", ">": "#..|.#.|..#|.#.|#..",
+    "(": ".#.|#..|#..|#..|.#.", ")": ".#.|..#|..#|..#|.#.",
 }
 ACCENTS = {"É": ("E", "..#"), "È": ("E", "#.."), "Ê": ("E", ".#."), "À": ("A", "#.."), "Â": ("A", ".#."),
            "Ç": ("C", None), "Ô": ("O", ".#."), "Û": ("U", ".#."), "Î": ("I", ".#."), "Ù": ("U", "#..")}
@@ -253,5 +258,15 @@ def main():
     apercu.resize((apercu.width * 6, apercu.height * 6), Image.NEAREST).save(os.path.join(EXPORT, "objets", "apercu_recolte.png"))
 
 
+def seulement_police():
+    """Ne refait que la police (l'image accroupie du héros vient maintenant de generer_jambes_heros.py)."""
+    chemin = os.path.join(EXPORT, "interface", "police_3x5.png")
+    police().save(chemin)
+    shutil.copy(chemin, os.path.join(RACINE, "game", "assets", "polices", "police_3x5.png"))
+
+
 if __name__ == "__main__":
-    main()
+    if "--police" in sys.argv:
+        seulement_police()
+    else:
+        main()
