@@ -92,3 +92,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-06 : préparation des tests — checklist à jour, bouton « Nouvelle partie » dans le sac, icône main au bord de l'eau corrigée, builds n°2 PC et Android, protocole de test ; une partie neuve commence 2 min avant le soir.
 - 2026-12-06 : jambes du héros redessinées (16 × 18, pantalon kraft, chaussures encre, genoux qui plient) ; builds refaits.
 - 2026-12-06 : menu Paramètres (engrenage, Échap/P, pause) : difficulté, gaucher, boutons tactiles, plein écran, taille d'interface, horloge, vibrations, nouvelle partie.
+- 2026-12-06 : police : symboles < > ( ) ajoutés ; menu Paramètres avec flèches < valeur >.

@@ -4,7 +4,7 @@ class_name Texte
 ## Les minuscules sont écrites en majuscules ; un caractère inconnu devient « ? ».
 ## Pour ajouter un caractère : le dessiner dans art/outils/generer_recolte.py ET l'ajouter ici, au même rang.
 
-const CARACTERES := " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.,!?:'ÉÈÊÀÂÇÔÛÎÙ×/"
+const CARACTERES := " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.,!?:'ÉÈÊÀÂÇÔÛÎÙ×/<>()"
 const LARGEUR := 4   # 3 pixels de lettre + 1 d'espace
 const HAUTEUR := 7   # 1 ligne d'accent + 5 de lettre + 1 qui descend
 const ENCRE := Color("2A2620")

@@ -22,7 +22,7 @@ const LIGNES := [
 	{"cle": "taille_boutons", "nom": "Taille des boutons"},
 	{"cle": "boutons_visibles", "nom": "Boutons visibles"},
 	{"cle": "tactile_pc", "nom": "Boutons tactiles", "pc": true},
-	{"cle": "plein_ecran", "nom": "Plein écran - F11", "pc": true},
+	{"cle": "plein_ecran", "nom": "Plein écran (F11)", "pc": true},
 	{"cle": "taille_interface", "nom": "Taille interface"},
 	{"cle": "horloge", "nom": "Horloge"},
 	{"cle": "vibrations", "nom": "Vibrations"},
@@ -167,7 +167,7 @@ func _draw() -> void:
 			draw_rect(rect, Color(SABLE, 0.6))
 		Texte.dessiner(self, ligne.nom, rect.position + Vector2(2, 2), ENCRE, false)
 		var valeur: Variant = EtatJoueur.difficulte if ligne.cle == "difficulte" else Parametres.val(ligne.cle)
-		var texte: String = TEXTES.get(valeur, str(valeur))
+		var texte := "< %s >" % TEXTES.get(valeur, str(valeur))
 		Texte.dessiner(self, texte, rect.position + Vector2(rect.size.x - 2 - Texte.largeur(texte), 2), ENCRE, false)
 
 
