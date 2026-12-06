@@ -105,7 +105,7 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 - [ ] `P` Bois (branches au sol, puis arbre coupé à la hache)
 - [ ] `D` Pierre (rochers, cailloux au sol)
 - [ ] `D` Silex (pour le feu et les outils)
-- [ ] `D` Fibres / herbes (cordes, bandages)
+- [ ] `D` Fibres : herbes et branches souples de saule (osier) → cordes, bandages, paniers, sacs
 - [ ] `D` Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre)
 - [ ] `D` Champignons comestibles et champignons toxiques (à apprendre à reconnaître)
 - [ ] `V1` Résine de pin (torches qui durent plus longtemps)

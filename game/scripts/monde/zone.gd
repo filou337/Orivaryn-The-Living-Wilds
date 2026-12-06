@@ -54,6 +54,10 @@ func _ready() -> void:
 					_placer(Arbre.new("pin", "grand"), pied)
 				"p":
 					_placer(Arbre.new("pin", "petit"), pied)
+				"S":
+					_placer(Arbre.new("saule", "grand"), pied)
+				"s":
+					_placer(Arbre.new("saule", "petit"), pied)
 				"R":
 					_placer(Decor.new("rocher"), pied)
 				"L":
@@ -94,7 +98,7 @@ func lettre(position_px: Vector2) -> String:
 
 ## Un animal peut-il aller là ? (ni eau, ni arbre, ni rocher, ni bord)
 func est_praticable(position_px: Vector2) -> bool:
-	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "R"]
+	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R"]
 
 
 func _lire_carte() -> void:
