@@ -1,8 +1,9 @@
 {
-	"_aide": "Réglages selon la difficulté. risque_eau : chance (0 à 1) de tomber malade à chaque gorgée d'eau non bouillie. part_gardee : part de l'inventaire conservée (0 à 1). recuperable : le reste reste-t-il sur le lieu de la mort ? malus_force : intensité du malus (1 = normal). malus_duree_s : durée en secondes pour qu'il s'estompe complètement.",
+	"_aide": "Réglages selon la difficulté. risque_eau : chance (0 à 1) de tomber malade à chaque gorgée d'eau non bouillie. part_gardee : part de l'inventaire conservée (0 à 1). recuperable : le reste reste-t-il sur le lieu de la mort ? vie_max_apres_mort : vie maximale juste après la mort (elle remonte à 100 pendant malus_duree_s secondes). malus_force : intensité du malus (1 = normal, pour les malus à venir).",
 	"facile": {
 		"risque_eau": 0.0,
 		"part_gardee": 0.5,
+		"vie_max_apres_mort": 70,
 		"recuperable": true,
 		"malus_force": 1.0,
 		"malus_duree_s": 120
@@ -10,6 +11,7 @@
 	"moyen": {
 		"risque_eau": 0.05,
 		"part_gardee": 0.0,
+		"vie_max_apres_mort": 70,
 		"recuperable": true,
 		"malus_force": 1.0,
 		"malus_duree_s": 180
@@ -17,6 +19,7 @@
 	"difficile": {
 		"risque_eau": 0.1,
 		"part_gardee": 0.0,
+		"vie_max_apres_mort": 40,
 		"recuperable": false,
 		"malus_force": 2.0,
 		"malus_duree_s": 360

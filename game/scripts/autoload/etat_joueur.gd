@@ -1,6 +1,6 @@
 extends Node
 ## Etat du joueur, independant des scenes.
-## Fiches : docs/fiches/jauges_survie.md, docs/fiches/recolte.md
+## Fiches : docs/fiches/jauges_survie.md, docs/fiches/recolte.md, docs/fiches/mort_reapparition.md
 ##
 ## Vie, faim, soif, maladie et sac (inventaire) vivent ici et non dans la scene du heros :
 ## on peut changer de scene (surface, grotte, et plus tard vue de cote)
@@ -29,6 +29,15 @@ var malade := 0.0
 var en_course := false
 ## Faux pendant la mort (les jauges ne bougent plus jusqu'a la reapparition).
 var en_vie := true
+## Le heros est-il dans le cercle d'un feu allume ? (donne par le heros : la vie y remonte plus vite)
+var pres_du_feu := false
+## Identifiant du dernier feu allume ou nourri : on y reapparait. "" : aucun (on reapparait au depart).
+var dernier_feu := ""
+## Malus apres la mort : la vie maximale est reduite, puis remonte a 100 pendant malus_duree secondes.
+var vie_max := JAUGE_MAX
+var malus_reste := 0.0
+var malus_duree := 0.0
+var malus_vie_depart := JAUGE_MAX
 
 ## Le sac : une liste de places. Chaque place est vide ({}) ou contient {"id": "pierre", "quantite": 3}.
 ## Nombre de places : reglages.json, section "inventaire". Pile maximale par objet : objets.json.
@@ -41,9 +50,12 @@ func _ready() -> void:
 
 
 ## Chaque image : faim et soif baissent ; la vie baisse si l'une est vide, remonte si les deux vont bien.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not en_vie:
 		return
+	if malus_reste > 0.0:
+		malus_reste = maxf(malus_reste - delta, 0.0)
+		vie_max = lerpf(JAUGE_MAX, malus_vie_depart, malus_reste / malus_duree)
 	var dt := Temps.delta_jeu
 	var jour := Temps.duree_jour()
 	var vitesse := 1.0
@@ -60,6 +72,8 @@ func _process(_delta: float) -> void:
 	var delta_vie := -perte_vie * JAUGE_MAX / (_r("vie_perte_jours") * jour) * dt
 	if faim > _r("seuil_soin") and soif > _r("seuil_soin"):
 		delta_vie = JAUGE_MAX / (_r("vie_soin_jours") * jour) * dt
+		if pres_du_feu:
+			delta_vie *= Reglages.val("feu", "facteur_soin")
 	modifier_jauges(delta_vie,
 		-JAUGE_MAX / (_r("faim_jours") * jour) * vitesse * dt,
 		-JAUGE_MAX / (_r("soif_jours") * jour) * vitesse * dt)
@@ -106,13 +120,80 @@ func manger(id: String) -> bool:
 	return true
 
 
-## Reapparition (provisoire, en attendant le feu de camp) : jauges pleines, maladie effacee, sac garde.
+## A la mort : retire du sac ce qui est perdu, selon la difficulte (facile : on garde la moitie de chaque
+## pile, arrondie au-dessus). Renvoie ce qui va dans le baluchon ([] si tout est perdu, en difficile).
+func vider_sac_a_la_mort() -> Array:
+	var part := Reglages.difficulte("part_gardee")
+	var recuperable := Reglages.difficulte("recuperable") > 0.0
+	var laisse := []
+	for i in sac.size():
+		var place := sac[i]
+		if place.is_empty():
+			continue
+		var garde := ceili(int(place.quantite) * part)
+		var perdu := int(place.quantite) - garde
+		if perdu > 0 and recuperable:
+			laisse.append({"id": place.id, "quantite": perdu})
+		if garde == 0:
+			sac[i] = {}
+		else:
+			place.quantite = garde
+	inventaire_change.emit()
+	return laisse
+
+
+## Reapparition au feu : faim et soif pleines, maladie effacee, vie maximale reduite (malus qui s'estompe).
 func reapparaitre() -> void:
-	vie = JAUGE_MAX
+	malus_vie_depart = Reglages.difficulte("vie_max_apres_mort")
+	malus_duree = maxf(Reglages.difficulte("malus_duree_s"), 1.0)
+	malus_reste = malus_duree
+	vie_max = malus_vie_depart
+	vie = vie_max
 	faim = JAUGE_MAX
 	soif = JAUGE_MAX
 	malade = 0.0
 	en_vie = true
+	jauges_changees.emit()
+
+
+## Nouvelle partie : tout est remis a zero.
+func reinitialiser() -> void:
+	vie = JAUGE_MAX
+	faim = JAUGE_MAX
+	soif = JAUGE_MAX
+	malade = 0.0
+	vie_max = JAUGE_MAX
+	malus_reste = 0.0
+	dernier_feu = ""
+	en_vie = true
+	for i in sac.size():
+		sac[i] = {}
+	inventaire_change.emit()
+
+
+## Pour la sauvegarde.
+func vers_dict() -> Dictionary:
+	return {"vie": vie, "faim": faim, "soif": soif, "malade": malade, "sac": sac, "dernier_feu": dernier_feu,
+		"vie_max": vie_max, "malus_reste": malus_reste, "malus_duree": malus_duree, "malus_vie_depart": malus_vie_depart}
+
+
+func depuis_dict(donnees: Dictionary) -> void:
+	vie = float(donnees.get("vie", JAUGE_MAX))
+	faim = float(donnees.get("faim", JAUGE_MAX))
+	soif = float(donnees.get("soif", JAUGE_MAX))
+	malade = float(donnees.get("malade", 0.0))
+	dernier_feu = donnees.get("dernier_feu", "")
+	vie_max = float(donnees.get("vie_max", JAUGE_MAX))
+	malus_reste = float(donnees.get("malus_reste", 0.0))
+	malus_duree = float(donnees.get("malus_duree", 0.0))
+	malus_vie_depart = float(donnees.get("malus_vie_depart", JAUGE_MAX))
+	var places: Array = donnees.get("sac", [])
+	for i in sac.size():
+		sac[i] = {}
+		if i < places.size() and not places[i].is_empty():
+			sac[i] = {"id": places[i].id, "quantite": int(places[i].quantite)}   # le JSON rend des décimaux
+	en_vie = true
+	inventaire_change.emit()
 	jauges_changees.emit()
 
 
@@ -121,7 +202,7 @@ func _r(cle: String) -> float:
 
 
 func modifier_jauges(delta_vie := 0.0, delta_faim := 0.0, delta_soif := 0.0) -> void:
-	vie = clampf(vie + delta_vie, 0.0, JAUGE_MAX)
+	vie = clampf(vie + delta_vie, 0.0, vie_max)
 	faim = clampf(faim + delta_faim, 0.0, JAUGE_MAX)
 	soif = clampf(soif + delta_soif, 0.0, JAUGE_MAX)
 	jauges_changees.emit()

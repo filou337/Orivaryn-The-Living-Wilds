@@ -23,6 +23,15 @@
 		"malade_jours": 0.5,
 		"facteur_malade": 2
 	},
+	"feu": {
+		"_aide": "Feu de camp. Durées en jours de jeu, portées en cases. Fiche : docs/fiches/feu_de_camp.md",
+		"cout_allumage": 3,
+		"duree_jours": 1,
+		"bois_ajout_jours": 0.5,
+		"portee_max": 4,
+		"portee_min": 2,
+		"facteur_soin": 2
+	},
 	"inventaire": {
 		"places": 8
 	},

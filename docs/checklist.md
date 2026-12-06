@@ -118,7 +118,7 @@ Pour chaque ressource : sprite dans le monde + icône d'inventaire 16 × 16 + en
 
 ## 7. Objets fabriqués (10 à 15 recettes en V1)
 
-- [ ] `P` Feu de camp (point de réapparition)
+- [x] `P` Feu de camp (point de réapparition)
 - [ ] `D` Gourde (transporter de l'eau)
 - [ ] `D` Torche (lumière, éloigne les créatures, s'use)
 - [ ] `D` Hache (couper le bois)
@@ -144,7 +144,7 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 - [x] `P` Ramasser, inventaire minimal
 - [x] `P` Jauges vie, faim, soif qui baissent
 - [x] `P` Boire, manger
-- [ ] `P` Feu de camp, mort, réapparition
+- [x] `P` Feu de camp, mort, réapparition
 - [ ] `P` Cycle jour / nuit simple
 
 **Démo**
@@ -156,9 +156,9 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 - [ ] `D` IA de la créature (machine à états)
 - [ ] `D` Instinct : jauge invisible + signaux (bord d'écran, battement, son, vibration)
 - [ ] `D` Frappe, roulade (invulnérable pendant la roulade), grimper à l'arbre-refuge
-- [ ] `D` Mort selon la difficulté : objets gardés / laissés sur place / perdus, sac à récupérer
+- [x] `D` Mort selon la difficulté : objets gardés / laissés sur place / perdus, sac à récupérer
 - [ ] `D` Malus temporaire qui s'estompe
-- [ ] `D` Sauvegarde et chargement (+ sauvegarde auto quand le téléphone interrompt)
+- [ ] `D` Sauvegarde et chargement (+ sauvegarde auto quand le téléphone interrompt) — fait : au feu et à la mort ; reste : quand le téléphone interrompt
 - [ ] `D` Menu principal, pause, choix de la difficulté
 
 **V1**
@@ -189,7 +189,7 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 - [ ] `D` Halo de la torche et du feu, nuit teintée
 - [ ] `D` Particules : feu, éclaboussures, poussière de roulade, feuilles
 - [ ] `D` Impact de frappe, flash quand on est touché
-- [ ] `D` Sac d'objets au sol après la mort
+- [x] `D` Sac d'objets au sol après la mort
 - [ ] `V1` Transitions (fondu entre zones)
 - [ ] `V1` Météo : pluie, brouillard (le brouillard réduit la vue : l'instinct compte encore plus)
 

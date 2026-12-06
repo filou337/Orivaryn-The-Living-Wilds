@@ -46,6 +46,24 @@ func recolter() -> bool:
 	return true
 
 
+## Nom unique (d'après la source et la position), pour la sauvegarde.
+func identifiant() -> String:
+	return "%s@%d,%d" % [source, global_position.x, global_position.y]
+
+
+## Pour la sauvegarde : récolté ou non, et quand il repoussera.
+func etat() -> Dictionary:
+	return {"disponible": disponible, "repousse_a": _repousse_a}
+
+
+func restaurer(donnees: Dictionary) -> void:
+	_repousse_a = float(donnees.get("repousse_a", 0.0))
+	if not donnees.get("disponible", true) and disponible:
+		disponible = false
+		get_parent().quand_recolte()
+		set_process(true)
+
+
 func _process(_delta: float) -> void:
 	if Temps.total < _repousse_a:
 		return

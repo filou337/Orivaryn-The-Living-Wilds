@@ -17,6 +17,7 @@ func _ready() -> void:
 	_ajouter("action", [KEY_E, KEY_SPACE])        # ramasser (et plus tard : boire, parler…)
 	_ajouter("inventaire", [KEY_I, KEY_TAB])      # ouvrir / fermer le sac
 	_ajouter("accelerer_temps", [KEY_T])  # outil de test
+	_ajouter("effacer_sauvegarde", [KEY_F9])  # outil de test : nouvelle partie
 
 
 ## Direction voulue par le joueur, clavier ou tactile (longueur de 0 à 1).
