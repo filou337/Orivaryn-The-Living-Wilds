@@ -1,6 +1,6 @@
 """Génère les arbres d'une espèce (petit et grand) : un tronc + une bande de 4 images de feuillage (vent).
 
-Usage : python3 art/outils/generer_arbres.py <espece>      (chene, bouleau)
+Usage : python3 art/outils/generer_arbres.py <espece>      (chene, bouleau, pin)
 Sorties : art/export/decors/arbres/<espece>_{petit,grand}_{tronc,feuillage}.png
           art/export/decors/arbres/apercu_<espece>.png (aperçu agrandi, avec le héros pour l'échelle)
 
@@ -71,6 +71,26 @@ ESPECES = {
             },
         },
     },
+    "pin": {
+        "forme": "sapin",
+        "rampe": [VERT_NUIT, VERT_PROFOND, VERT_MOUSSE, SAUGE],
+        "contour": VERT_NUIT,
+        "vent": 0.3,   # seule la pointe bouge
+        "ecorce": {"couleurs": (BOIS, KRAFT, ECORCE, ECORCE), "strie": ECORCE, "stries": "verticales"},
+        "modeles": {
+            "grand": {
+                "taille": (48, 80),
+                # étages : (haut, bas, demi-largeur en bas), de la pointe vers le sol
+                "etages": [(2, 16, 7), (10, 28, 11), (20, 40, 15), (32, 53, 19), (45, 66, 22)],
+                "tronc": {"x": 21, "largeur": 6, "haut": 58, "evase": 2},
+            },
+            "petit": {
+                "taille": (32, 48),
+                "etages": [(3, 13, 5), (9, 22, 8), (17, 31, 11), (25, 39, 14)],
+                "tronc": {"x": 14, "largeur": 4, "haut": 34, "evase": 1},
+            },
+        },
+    },
 }
 
 
@@ -134,6 +154,67 @@ def feuillage(espece, modele, graine):
     return image, haut_feuillage, bas_feuillage
 
 
+def feuillage_sapin(espece, modele, graine):
+    """Conifère : des étages en triangle, aux bords bas dentelés ; chaque étage fait de l'ombre à celui du dessous."""
+    rampe = espece["rampe"]
+    largeur, hauteur = modele["taille"]
+    centre = largeur // 2
+    hasard = random.Random(graine)
+    etages = modele["etages"]
+    proprio = {}
+    # Du bas vers le haut : les étages du haut recouvrent le sommet des étages du dessous.
+    for i in reversed(range(len(etages))):
+        haut, bas, demi_bas = etages[i]
+        demi_haut = 0 if i == 0 else max(1, demi_bas * 0.3)
+        for x in range(centre - demi_bas - 1, centre + demi_bas + 2):
+            rel_bas = abs(x - centre) / demi_bas
+            if rel_bas > 1.05:
+                continue
+            fond = bas + round(2.5 * rel_bas)            # les branches retombent vers l'extérieur
+            for y in range(haut, fond + 1):
+                t = min(1.0, (y - haut) / max(1, bas - haut))
+                demi = demi_haut + (demi_bas - demi_haut) * t
+                if abs(x - centre) > demi + 0.5:
+                    continue
+                if y == fond and (x // 2 + i) % 2 == 0:
+                    continue                             # pointes des branches
+                proprio[(x, y)] = i
+    # Aiguilles : petits traits en diagonale, clairs à gauche, sombres à droite.
+    traits = {}
+    cases = list(proprio)
+    for _ in range(len(cases) // 9):
+        x, y = hasard.choice(cases)
+        sens = -1 if x < centre else 1
+        teinte = 1 if (x < centre) == (hasard.random() < 0.8) else -1
+        for k in range(hasard.randint(2, 3)):
+            traits[(x + sens * k, y + k)] = teinte
+    haut_feuillage = min(y for _, y in proprio)
+    bas_feuillage = max(y for _, y in proprio)
+    image = Image.new("RGBA", (largeur, hauteur))
+    for (x, y), i in proprio.items():
+        haut, bas, demi_bas = etages[i]
+        demi = max(1.0, demi_bas * min(1.0, (y - haut) / max(1, bas - haut)))
+        rel = (x - centre) / demi                        # -1 à gauche, +1 à droite
+        ton = 2 if i < len(etages) / 2 else 1           # les étages du haut, plus éclairés
+        niveau = ton
+        if rel < -0.3:
+            niveau = ton + 1                             # côté lumière (gauche)
+        elif rel > 0.55:
+            niveau = ton - 1                             # côté ombre (droite)
+        niveau += traits.get((x, y), 0)
+        # Ombre portée par l'étage du dessus.
+        au_dessus = proprio.get((x, y - 1))
+        au_dessus2 = proprio.get((x, y - 2))
+        if (au_dessus is not None and au_dessus < i) or (au_dessus2 is not None and au_dessus2 < i and (x + y) % 2):
+            niveau = 0
+        couleur = rampe[max(0, min(len(rampe) - 1, niveau))]
+        voisins = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+        if any(p not in proprio for p in voisins):
+            couleur = espece["contour"]
+        image.putpixel((x, y), couleur)
+    return image, haut_feuillage, bas_feuillage
+
+
 def tronc(espece, modele, bas_feuillage, graine):
     largeur, hauteur = modele["taille"]
     t = modele["tronc"]
@@ -166,13 +247,13 @@ def tronc(espece, modele, bas_feuillage, graine):
     return image
 
 
-def vent(image, haut, bas):
-    """4 images : la partie haute du feuillage se décale de 0, 1, 0, -1 pixel."""
+def vent(image, haut, bas, part=0.55):
+    """4 images : la partie haute du feuillage (part = fraction de la hauteur) se décale de 0, 1, 0, -1 pixel."""
     largeur, hauteur = image.size
     bande = Image.new("RGBA", (largeur * 4, hauteur))
     for n, decalage in enumerate([0, 1, 0, -1]):
         cadre = Image.new("RGBA", (largeur, hauteur))
-        limite = haut + (bas - haut) * 0.55
+        limite = haut + (bas - haut) * part
         for y in range(hauteur):
             d = decalage if y < limite else 0
             for x in range(largeur):
@@ -189,9 +270,10 @@ def generer(nom_espece):
     apercu = Image.new("RGBA", (130, 96), H("5D7052"))
     x_apercu = 6
     for nom, modele in espece["modeles"].items():
-        image_feuillage, haut, bas = feuillage(espece, modele, graine=len(nom))
+        creer_feuillage = feuillage_sapin if espece.get("forme") == "sapin" else feuillage
+        image_feuillage, haut, bas = creer_feuillage(espece, modele, graine=len(nom))
         image_tronc = tronc(espece, modele, bas, graine=len(nom) + 1)
-        vent(image_feuillage, haut, bas).save(os.path.join(SORTIE, f"{nom_espece}_{nom}_feuillage.png"))
+        vent(image_feuillage, haut, bas, espece.get("vent", 0.55)).save(os.path.join(SORTIE, f"{nom_espece}_{nom}_feuillage.png"))
         image_tronc.save(os.path.join(SORTIE, f"{nom_espece}_{nom}_tronc.png"))
         largeur, hauteur = modele["taille"]
         y = 90 - hauteur

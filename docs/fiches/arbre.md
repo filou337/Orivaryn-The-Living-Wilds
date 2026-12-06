@@ -26,6 +26,14 @@ transparent quand le héros passe dessous.
 - Tronc **blanc** : papier côté lumière, pierre claire côté ombre, **stries encre** horizontales.
 - **Écorce récoltable** sans abattre l'arbre : excellent allume-feu (feu de camp, torches).
 
+## Pin / sapin (décidé le 2026-12-06)
+- Silhouette de **sapin en pointe**, faite de 4 à 5 **étages** de branches qui retombent.
+- Aiguilles **vert sombre et froid** (vert nuit, vert profond, vert mousse, petits reflets sauge) : l'arbre le
+  plus sombre ; plus il y en a, plus le Bois-Noir est proche.
+- **Vent** : seule la pointe oscille ; pas de feuilles qui tombent, mais de temps en temps une **pomme de pin**
+  tombe au pied.
+- **Résine** récoltable (torches qui durent plus longtemps) ; **pommes de pin** à ramasser (petit combustible).
+
 ## Comportement
 - **Vent** : la couronne ondule doucement (4 images très lentes, décalées d'un arbre à l'autre) ;
   une feuille tombe de temps en temps.
@@ -44,10 +52,11 @@ transparent quand le héros passe dessous.
 |---|---|
 | Chêne petit, chêne grand | D (en cours) |
 | Bouleau petit, bouleau grand | D (en cours) |
-| Pin, saule (petit + grand) | D |
+| Pin petit, pin grand | D (en cours) |
+| Saule (petit + grand) | D |
 | Arbre-refuge (chêne) | D |
 | Souche, pousse, branches au sol | V1 (avec la récolte) |
 | Feuille qui tombe | D |
 
 ## Carte texte
-`T` grand chêne, `t` petit chêne, `B` grand bouleau, `b` petit bouleau.
+`T` grand chêne, `t` petit chêne, `B` grand bouleau, `b` petit bouleau, `P` grand pin, `p` petit pin.
