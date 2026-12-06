@@ -8,6 +8,7 @@ Sorties :
   art/export/interface/sac.png             icône du sac (14 × 14) pour le bouton tactile
   art/export/interface/police_3x5.png      police pixel maison (majuscules 3 × 5, voir CARACTERES)
   art/export/personnages/heros/<jour|nuit>/heros_ramasse_<direction>.png   héros accroupi
+      (remplacé depuis par art/outils/generer_jambes_heros.py : relancer celui-ci APRÈS ce générateur)
   art/export/objets/apercu_recolte.png     aperçu agrandi
 
 Style du héros : aplats, contour encre. Attention : relancer ÉCRASE les PNG, y compris les retouches à la main.

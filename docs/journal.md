@@ -90,3 +90,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-06 : jauges de survie (vie, faim, soif), boire à la rivière avec risque de maladie, manger depuis le sac, buisson à baies, mort provisoire.
 - 2026-12-06 : feu de camp (allumer, nourrir, lumière, soin), mort selon la difficulté (baluchon, malus de vie max), sauvegarde et chargement automatiques.
 - 2026-12-06 : préparation des tests — checklist à jour, bouton « Nouvelle partie » dans le sac, icône main au bord de l'eau corrigée, builds n°2 PC et Android, protocole de test ; une partie neuve commence 2 min avant le soir.
+- 2026-12-06 : jambes du héros redessinées (16 × 18, pantalon kraft, chaussures encre, genoux qui plient) ; builds refaits.
