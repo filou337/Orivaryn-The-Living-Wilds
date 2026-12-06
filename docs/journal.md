@@ -69,3 +69,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 
 - Zones validées : Lisière → Bois-Noir → Marais des Brumes.
 - Sanglier en V1, grizzly après. Chasse et pêche en V1.
+- Créature cachée : dans la démo en version simple (rôder, attaque surprise, fuir la lumière), complexifiée ensuite par étapes.

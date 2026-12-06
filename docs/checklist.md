@@ -40,11 +40,12 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 - [ ] `D` Concept : apparence, habitat, ce qu'elle cherche
 - [ ] `D` Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces au sol, silence des oiseaux
 - [ ] `D` Animations : cachée, rôde, soupçonne (s'arrête, écoute), traque, attaque surprise, touchée, fuit, perd la trace
-- [ ] `D` Comportements : rôder → soupçonner → traquer → attaquer → perdre la trace
+- [ ] `D` Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière
+- [ ] `V1` Version complète (mises à jour 1.0.x) : soupçonner, traquer, perdre la trace
 - [ ] `D` Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge
 - [ ] `D` Fuit la lumière (torche, feu, lanterne)
 - [ ] `D` Sons : bruissements, souffle, cri d'attaque
-- [ ] `D` Ne repère pas le héros caché dans les herbes hautes, sauf s'il l'avait déjà vu
+- [ ] `V1` Ne repère pas le héros caché dans les herbes hautes, sauf s'il l'avait déjà vu
 
 **Animaux dangereux (chaque espèce : concept, ~6 animations, comportement, sons)**
 - [ ] `V1` Sanglier (Bois-Noir) : charge en ligne droite, on l'esquive par une roulade
@@ -231,7 +232,7 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 
 ## Questions ouvertes (❓)
 
-1. À quelle version arrive la créature cachée ? (réponse « V1.00.03 » à préciser)
+Aucune pour l'instant.
 
 ## Décisions déjà prises
 
