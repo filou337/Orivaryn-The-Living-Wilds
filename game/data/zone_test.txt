@@ -2,7 +2,8 @@
 #   .  herbe        ~  eau (infranchissable)
 #   T  grand chêne  t  petit chêne  B  grand bouleau  b  petit bouleau
 #   P  grand pin    p  petit pin    S  grand saule    s  petit saule
-#   R  rocher
+#   R  rocher moyen G  gros rocher (case en bas à gauche d'un bloc 2 × 2)
+#   X  silex        c  petits cailloux
 #   L  lapin        O  endroit où des oiseaux peuvent se poser
 #   @  départ du héros
 # Les lignes qui commencent par # sont ignorées. Toutes les lignes de carte doivent avoir la même longueur.
@@ -10,21 +11,21 @@ TTtTtTtTtTtTtTtTtTtTtTtTtTtTt~~~TpPpPpPP
 T...........t..........R.....~~~.......P
 T..O....T.........B..........~~~...P...P
 T.....R........L.........p..S~~~.......P
-T..t.......................T..~~~..P...P
-T.........t.....O.............~~~....R.P
-T....T............R........P..~~~......P
+T..t.................X.....T..~~~..P...P
+T...c.....t.....O.............~~~....R.P
+T....T........G...R........P..~~~......P
 T...........@......b..........~~~S.....P
-T..R....................p...T.~~~......P
-T......t.........L.............~~~p....P
+T..R.....c..............p...T.~~~......P
+T......t.........L.......X.....~~~p....P
 T...........B..........b......s~~~..P..P
-T..L.....................O.....~~~.....P
+T..L............c........O.....~~~.....P
 T.......R..........B......P....~~~.....P
 T...T.................R.......S~~~.R...P
 T..........O......b.........T..~~~...P.P
-T......t.......R..............~~~......P
-T.........................L...~~~....P.P
+T......t.......R.....c........~~~......P
+T....G....................L...~~~....P.P
 T..R.....t.......T.........p..~~~......P
-T.......................t....~~~...p...P
+T..........c............t....~~~...p...P
 T.............T.....O.......s~~~.......P
 T............................~~~.......P
 TtTtTtTtTtTtTtTtTtTtTtTtTtTtT~~~tPpPpPpP
