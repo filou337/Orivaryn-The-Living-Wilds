@@ -1,6 +1,6 @@
 """Génère les arbres d'une espèce (petit et grand) : un tronc + une bande de 4 images de feuillage (vent).
 
-Usage : python3 art/outils/generer_arbres.py <espece>      (chene, bouleau, pin)
+Usage : python3 art/outils/generer_arbres.py <espece>      (chene, bouleau, pin, saule)
 Sorties : art/export/decors/arbres/<espece>_{petit,grand}_{tronc,feuillage}.png
           art/export/decors/arbres/apercu_<espece>.png (aperçu agrandi, avec le héros pour l'échelle)
 
@@ -22,7 +22,7 @@ ENCRE, PAPIER, SABLE = H("2A2620"), H("F9F6EF"), H("E3CD8B")
 VERT_NUIT, VERT_PROFOND, VERT_MOUSSE = H("233026"), H("34472F"), H("4A5E3C")
 SAUGE, VERT_TENDRE, VERT_LUMIERE = H("5D7052"), H("7E8F55"), H("A7B067")
 ECORCE, KRAFT, BOIS = H("3B2A22"), H("6E4A38"), H("8F6243")
-PIERRE_SOMBRE, GRIS, PIERRE_CLAIRE = H("4A4640"), H("8A8378"), H("B3AC9E")
+PIERRE_SOMBRE, GRIS, PIERRE_CLAIRE, TAUPE = H("4A4640"), H("8A8378"), H("B3AC9E"), H("6A645A")
 LUMIERE = (-0.6, -0.8)  # la lumière vient d'en haut à gauche
 
 ESPECES = {
@@ -88,6 +88,29 @@ ESPECES = {
                 "taille": (32, 48),
                 "etages": [(3, 13, 5), (9, 22, 8), (17, 31, 11), (25, 39, 14)],
                 "tronc": {"x": 14, "largeur": 4, "haut": 34, "evase": 1},
+            },
+        },
+    },
+    "saule": {
+        "forme": "pleureur",
+        "rampe": [VERT_PROFOND, VERT_MOUSSE, SAUGE, VERT_TENDRE, PIERRE_CLAIRE],
+        "contour": VERT_PROFOND,
+        "trou": VERT_PROFOND,
+        "bosse": 0.6,
+        "vent_mode": "rideaux",   # ce sont les rideaux (le bas) qui ondulent
+        "ecorce": {"couleurs": (GRIS, TAUPE, PIERRE_SOMBRE, ECORCE), "strie": ECORCE, "stries": "verticales"},
+        "modeles": {
+            "grand": {
+                "taille": (48, 80),
+                "touffes": [(24, 12, 10), (14, 17, 9), (34, 17, 9), (8, 24, 7), (40, 24, 7), (24, 21, 10), (17, 26, 7), (31, 26, 7)],
+                "rideaux": {"de": 3, "a": 45, "fin": (60, 76), "ouverture": 5},
+                "tronc": {"x": 20, "largeur": 8, "haut": 30, "evase": 2},
+            },
+            "petit": {
+                "taille": (32, 48),
+                "touffes": [(16, 8, 7), (9, 12, 6), (23, 12, 6), (16, 14, 7)],
+                "rideaux": {"de": 3, "a": 29, "fin": (36, 45), "ouverture": 3},
+                "tronc": {"x": 13, "largeur": 6, "haut": 18, "evase": 1},
             },
         },
     },
@@ -215,6 +238,59 @@ def feuillage_sapin(espece, modele, graine):
     return image, haut_feuillage, bas_feuillage
 
 
+def feuillage_pleureur(espece, modele, graine):
+    """Saule pleureur : un dôme de touffes, puis une « jupe » dense de rideaux qui pendent.
+    Un rideau par colonne de pixels ; bord bas effiloché ; ouverture au milieu sur le pied du tronc."""
+    modele_dome = dict(modele, branches=[])
+    image, haut, bas_dome = feuillage(espece, modele_dome, graine)
+    largeur, hauteur = modele["taille"]
+    centre = largeur // 2
+    rampe = espece["rampe"]
+    contour = espece["contour"]
+    hasard = random.Random(graine + 7)
+    rideaux = modele["rideaux"]
+    rideau = Image.new("RGBA", (largeur, hauteur))
+    bas = bas_dome
+    for x0 in range(rideaux["de"], rideaux["a"] + 1):
+        colonne = [y for y in range(hauteur) if image.getpixel((x0, y))[3]]
+        if not colonne:
+            continue
+        depart = max(colonne) - 3
+        au_centre = abs(x0 - centre) < rideaux["ouverture"]
+        if au_centre:
+            fin = rideaux["fin"][0] - hasard.randint(0, 4)    # ouverture : on voit le pied du tronc
+        else:
+            fin = hasard.randint(*rideaux["fin"])
+        cote = -1 if x0 < centre else 1
+        courbure = 0 if au_centre else 3                      # les rideaux du centre tombent droit
+        for y in range(depart, fin + 1):
+            t = (y - depart) / max(1, fin - depart)
+            x = x0 + round(cote * courbure * t * t)           # les rideaux s'arrondissent vers l'extérieur
+            if not 0 <= x < largeur:
+                continue
+            niveau = 2 if cote < 0 else 1                     # côté lumière à gauche
+            if x0 % 2:
+                niveau -= 1                                   # un rideau sur deux, plus sombre : on voit les brins
+            if hasard.random() < 0.22:
+                niveau += 1                                   # petites feuilles plus claires
+            if y >= fin - 1:
+                niveau -= 1                                   # bout des branches
+            if hasard.random() < 0.03:
+                niveau = len(rampe) - 1                       # reflet argenté
+            rideau.putpixel((x, y), rampe[max(0, min(len(rampe) - 1, niveau))])
+            bas = max(bas, y)
+    # Contour doux autour de la jupe (seulement sur les côtés et en bas).
+    for (x, y) in [(x, y) for x in range(largeur) for y in range(hauteur) if rideau.getpixel((x, y))[3]]:
+        bords = [(x - 1, y), (x + 1, y), (x, y + 1)]
+        if any(not (0 <= bx < largeur and 0 <= by < hauteur) or not rideau.getpixel((bx, by))[3] and not image.getpixel((bx, by))[3]
+               for bx, by in bords):
+            if y > bas_dome:
+                rideau.putpixel((x, y), contour)
+    # Le dôme passe devant le haut des rideaux.
+    rideau.alpha_composite(image)
+    return rideau, haut, bas
+
+
 def tronc(espece, modele, bas_feuillage, graine):
     largeur, hauteur = modele["taille"]
     t = modele["tronc"]
@@ -247,15 +323,19 @@ def tronc(espece, modele, bas_feuillage, graine):
     return image
 
 
-def vent(image, haut, bas, part=0.55):
-    """4 images : la partie haute du feuillage (part = fraction de la hauteur) se décale de 0, 1, 0, -1 pixel."""
+def vent(image, haut, bas, part=0.55, mode="haut"):
+    """4 images : la partie haute du feuillage (part = fraction de la hauteur) se décale de 0, 1, 0, -1 pixel.
+    En mode « rideaux », c'est au contraire le bas qui bouge, de plus en plus vers le sol (jusqu'à 2 pixels)."""
     largeur, hauteur = image.size
     bande = Image.new("RGBA", (largeur * 4, hauteur))
     for n, decalage in enumerate([0, 1, 0, -1]):
         cadre = Image.new("RGBA", (largeur, hauteur))
         limite = haut + (bas - haut) * part
         for y in range(hauteur):
-            d = decalage if y < limite else 0
+            if mode == "rideaux":
+                d = round(decalage * 2 * max(0.0, (y - limite) / max(1, bas - limite)))
+            else:
+                d = decalage if y < limite else 0
             for x in range(largeur):
                 p = image.getpixel((x, y))
                 if p[3] and 0 <= x + d < largeur:
@@ -270,10 +350,13 @@ def generer(nom_espece):
     apercu = Image.new("RGBA", (130, 96), H("5D7052"))
     x_apercu = 6
     for nom, modele in espece["modeles"].items():
-        creer_feuillage = feuillage_sapin if espece.get("forme") == "sapin" else feuillage
+        forme = espece.get("forme")
+        creer_feuillage = {"sapin": feuillage_sapin, "pleureur": feuillage_pleureur}.get(forme, feuillage)
         image_feuillage, haut, bas = creer_feuillage(espece, modele, graine=len(nom))
-        image_tronc = tronc(espece, modele, bas, graine=len(nom) + 1)
-        vent(image_feuillage, haut, bas, espece.get("vent", 0.55)).save(os.path.join(SORTIE, f"{nom_espece}_{nom}_feuillage.png"))
+        bas_ombre = modele["tronc"]["haut"] if forme == "pleureur" else bas   # ombre du dôme sur le tronc
+        image_tronc = tronc(espece, modele, bas_ombre, graine=len(nom) + 1)
+        part = 0.45 if forme == "pleureur" else espece.get("vent", 0.55)
+        vent(image_feuillage, haut, bas, part, espece.get("vent_mode", "haut")).save(os.path.join(SORTIE, f"{nom_espece}_{nom}_feuillage.png"))
         image_tronc.save(os.path.join(SORTIE, f"{nom_espece}_{nom}_tronc.png"))
         largeur, hauteur = modele["taille"]
         y = 90 - hauteur

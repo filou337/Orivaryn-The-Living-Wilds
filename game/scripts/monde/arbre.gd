@@ -32,6 +32,12 @@ const ESPECES := {
 		"chute": {"couleurs": [Color("6E4A38"), Color("8F6243")], "taille": Vector2(2, 2),
 			"delai": Vector2(20, 45), "balancement": 0.0, "duree": 25.0},
 	},
+	"saule": {
+		"collision": {"grand": Vector2(8, 4), "petit": Vector2(6, 3)},
+		"tronc_visible": {"grand": 6, "petit": 4},  # les rideaux descendent presque jusqu'au sol
+		"chute": {"couleurs": [Color("5D7052"), Color("B3AC9E"), Color("7E8F55")], "taille": Vector2(1, 2),
+			"delai": Vector2(6, 14), "balancement": 8.0, "duree": 9.0},
+	},
 }
 
 var espece := "chene"

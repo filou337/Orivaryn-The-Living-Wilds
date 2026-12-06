@@ -34,6 +34,14 @@ transparent quand le héros passe dessous.
   tombe au pied.
 - **Résine** récoltable (torches qui durent plus longtemps) ; **pommes de pin** à ramasser (petit combustible).
 
+## Saule (décidé le 2026-12-06)
+- **Saule pleureur** : couronne en dôme d'où tombent de longs **rideaux** de branches fines, presque jusqu'au sol.
+  Seulement au bord de l'eau.
+- Feuillage **vert argenté** et doux (sauge, vert tendre, reflets pierre claire).
+- **Vent** : les rideaux ondulent plus que le chêne (plus en bas qu'en haut) ; ils deviennent transparents quand
+  le héros passe dessous, comme un rideau qu'on traverse.
+- **Branches souples (osier)** récoltables : fibres pour cordes, paniers et sacs.
+
 ## Comportement
 - **Vent** : la couronne ondule doucement (4 images très lentes, décalées d'un arbre à l'autre) ;
   une feuille tombe de temps en temps.
@@ -53,10 +61,10 @@ transparent quand le héros passe dessous.
 | Chêne petit, chêne grand | D (en cours) |
 | Bouleau petit, bouleau grand | D (en cours) |
 | Pin petit, pin grand | D (en cours) |
-| Saule (petit + grand) | D |
+| Saule petit, saule grand | D (en cours) |
 | Arbre-refuge (chêne) | D |
 | Souche, pousse, branches au sol | V1 (avec la récolte) |
 | Feuille qui tombe | D |
 
 ## Carte texte
-`T` grand chêne, `t` petit chêne, `B` grand bouleau, `b` petit bouleau, `P` grand pin, `p` petit pin.
+`T` grand chêne, `t` petit chêne, `B` grand bouleau, `b` petit bouleau, `P` grand pin, `p` petit pin, `S` grand saule, `s` petit saule.
