@@ -8,10 +8,14 @@ config_version=5
 config/name="Orivaryn — Hushwild"
 config/description="Aventure et survie tranquille en pixel art."
 run/main_scene="res://scenes/main.tscn"
+config/icon="res://assets/icone.png"
 config/features=PackedStringArray("4.7")
 
 [autoload]
 
+Reglages="*res://scripts/autoload/reglages.gd"
+Commandes="*res://scripts/autoload/commandes.gd"
+Temps="*res://scripts/autoload/temps.gd"
 EtatJoueur="*res://scripts/autoload/etat_joueur.gd"
 
 [display]
@@ -34,5 +38,6 @@ pointing/emulate_touch_from_mouse=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true

@@ -22,6 +22,20 @@ Mise en place. Prochaine étape : le prototype (déplacement, faim, soif, feu de
 1. Installer [Godot 4.7](https://godotengine.org/download) (version standard, pas .NET).
 2. Dans Godot : **Importer** → choisir `game/project.godot`.
 
+## Jouer au prototype
+
+- Depuis le terminal : `godot --path game`
+- Ou dans l'éditeur Godot : ouvrir `game/project.godot`, puis F5.
+
+| Action | Clavier | Mobile |
+|---|---|---|
+| Se déplacer | ZQSD ou flèches | joystick (pouce gauche, n'importe où sur la moitié gauche) |
+| Courir | Maj (maintenir) | bouton en bas à droite (maintenir) |
+| Accélérer le temps (test) | T (maintenir) | — |
+
+Réglages (vitesses, durée du jour, distances d'alerte des animaux) : `game/data/reglages.json`.
+Carte de test : `game/data/zone_test.txt`.
+
 ## Organisation
 
 | Dossier | Contenu |

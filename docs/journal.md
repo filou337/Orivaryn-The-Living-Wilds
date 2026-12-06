@@ -70,3 +70,15 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - Zones validées : Lisière → Bois-Noir → Marais des Brumes.
 - Sanglier en V1, grizzly après. Chasse et pêche en V1.
 - Créature cachée : dans la démo en version simple (rôder, attaque surprise, fuir la lumière), complexifiée ensuite par étapes.
+
+## 2026-12-06 (suite) — build n°1 du prototype
+
+- Fiches validées : déplacement du héros, cycle jour/nuit, lapin, oiseau, build n°1. Bleu nuit #2E3A55 ajouté à la palette.
+- Code : héros libre 8 directions avec élan, marche/course, caméra lissée en avance ; zone de test lue depuis
+  `game/data/zone_test.txt` ; arbres et rochers (formes provisoires) avec passage devant/derrière ; rivière
+  infranchissable ; cycle jour/nuit de 20 min (T pour accélérer) avec fondu des cheveux et icône soleil/lune ;
+  lapins qui fuient et reviennent ; oiseaux qui s'envolent ; joystick flottant et bouton course.
+- Tous les réglages dans `game/data/reglages.json`.
+- Vérifié par test automatique : vitesses 56 / 96 px/s, arrêt < 0,1 s, eau bloquante, lapin alerté à 4 cases en
+  marchant, faune absente la nuit. Captures jour / crépuscule / nuit contrôlées.
+- Exports PC (Linux) et Android (APK debug signé) réussis. Reste : tester sur le téléphone.

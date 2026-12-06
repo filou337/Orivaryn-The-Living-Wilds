@@ -1,6 +1,6 @@
 # Fiche : déplacement du héros
 
-**Type** : système · **Statut** : **à valider** · **Étape** : P (build n°1)
+**Type** : système · **Statut** : validée (2026-12-06) — les valeurs chiffrées sont des réglages de départ, dans `game/data/reglages.json` · **Étape** : P (build n°1)
 
 ## En une phrase
 Le héros se déplace librement dans 8 directions, avec un léger élan ; il marche ou court, au clavier comme au tactile.
@@ -34,9 +34,10 @@ Tri par la position des pieds (Y) : le héros passe derrière un arbre quand il 
 Repos et marche (bases existantes), course : marche accélérée en attendant une vraie animation.
 
 ## Questions ouvertes
-- Les vitesses te conviennent-elles ? (on les ajustera manette en main, elles seront dans `game/data/`)
-- La course doit-elle faire **plus de bruit** et donc alerter plus tôt les animaux et, plus tard, la créature ? (proposé : oui)
+Aucune.
 
 ## Décisions
 - 2026-12-06 : libre 8 directions, élan léger, course = Maj/bouton et coûte faim/soif, ZQSD + flèches,
   joystick flottant, caméra lissée en avance, 320 × 180.
+- 2026-12-06 : vitesses de départ validées ; courir fait plus de bruit (animaux alertés de plus loin).
+- Le coût de la course en faim/soif arrive avec les jauges (semaine 3).
