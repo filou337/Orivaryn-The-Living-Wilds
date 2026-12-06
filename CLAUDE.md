@@ -47,7 +47,7 @@ Cadrage complet : `docs/etude/Orivaryn_etude_faisabilite_v0.4.pdf`, `docs/vision
 ## Arborescence
 
 ```
-docs/           vision, périmètre, art-bible, journal, kanban, plus-tard, étude
+docs/           vision, périmètre, checklist, art-bible, journal, kanban, plus-tard, étude
 art/source/     fichiers .aseprite
 art/export/     PNG exportés (planches)
 art/palette/    palettes .gpl (orivaryn.gpl = palette maîtresse)
