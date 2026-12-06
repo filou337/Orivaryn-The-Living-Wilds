@@ -1,0 +1,43 @@
+# Bible artistique
+
+## Règles
+
+- Tuiles et personnages en **16 × 16 px**.
+- Uniquement les couleurs de la palette maîtresse : `art/palette/orivaryn.gpl`.
+- Contour sombre « encre » (#2A2620).
+- Personnages dessinés tournés vers la droite quand l'animation est symétrique (le jeu les retourne).
+- Pieds sur la dernière ligne de la case (ligne du sol).
+
+## Palette (v0)
+
+| Nom | Hex | Usage |
+|---|---|---|
+| Encre | #2A2620 | contours, ombres profondes |
+| Papier | #F9F6EF | lumières, yeux |
+| Abricot | #F0BE86 | col du héros, peau |
+| Brun kraft | #6E4A38 | cheveux (variante), bois |
+| Caramel | #C18845 | |
+| Sable | #E3CD8B | |
+| Sauge | #5D7052 | végétation |
+| Gris | #8A8378 | ombre douce |
+| Taupe | #6A645A | |
+| Fond | #DBC8B0 | fond des planches |
+
+**Manque** : 1–2 tons froids (eau, grotte, nuit), un vert plus vif (végétation), un rouge d'accent (danger, vie).
+
+## Nommage et pipeline
+
+1. Source dans `art/source/` (`.aseprite`).
+2. Animations nommées `perso_action_direction` : `heros_marche_bas`, `heros_marche_cote`…
+3. Export en planche PNG horizontale (cases de 16 × 16) dans `art/export/`, puis copie dans `game/assets/sprites/`.
+4. Godot : filtrage désactivé (déjà réglé dans le projet).
+5. Vérification en jeu à taille réelle.
+
+## Existant
+
+- `art/export/personnages/heros/` : **bases du héros en 4 directions** (repos et marche, face `bas`,
+  dos `haut`, profil `cote`). Face et dos sont des propositions générées à partir du profil, à retoucher.
+  Le profil et sa course viennent de la mascotte. `variante_cheveux_brun/` : même chose en cheveux brun kraft.
+  `apercu_bases.png` : aperçu agrandi ×8.
+- `art/export/personnages/mascotte/` : la mascotte « mini-Philippe » (16 × 16, 5 couleurs,
+  versions jour et nuit, 16 animations). Voir le `LISEZMOI.txt` du dossier.

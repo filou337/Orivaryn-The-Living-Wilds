@@ -1,0 +1,33 @@
+Mascotte du portfolio : « mini-Philippe », 16 x 16 px, 5 couleurs + transparence.
+
+Fichiers (version retenue : ombre grise + col abricot)
+  mascotte_jour_debout.png  mode jour, cheveux encre
+  mascotte_jour_assis.png   mode jour, assis (bord de l'en-tête)
+  mascotte_nuit_debout.png  mode nuit, cheveux brun kraft
+  mascotte_nuit_assis.png   mode nuit, assis
+  mascotte_planche.png      les 4 côte à côte (64 x 16), une case de 16 x 16 chacune
+  apercu_jour_nuit.png      aperçu agrandi sur les deux fonds
+  palette_mascotte.gpl      palette à charger dans Aseprite / LibreSprite
+  variantes_gris.png, variantes_cheveux.png, variantes_ligne_cheveux.png : planches des essais, pour mémoire
+
+Retoucher dans Aseprite / LibreSprite
+  1. Ouvrir un PNG (Fichier > Ouvrir). Il s'ouvre en 16 x 16, zoome à 800 % ou plus.
+  2. Palette : menu de la palette > Charger la palette > palette_mascotte.gpl.
+  3. Outil crayon (B), 1 px. Clic gauche = encre, la gomme rend transparent.
+  4. N'utiliser que les couleurs de la palette (encre, papier, gris, abricot, brun kraft) et le transparent.
+     En mode nuit, le liseré clair autour du personnage est ajouté par le site : ne pas le dessiner.
+  5. Enregistrer en PNG sous le même nom (Fichier > Exporter, pas d'agrandissement).
+
+Règles pour que les animations suivent
+  - Rester en 16 x 16, personnage tourné vers la droite (le site le retourne pour aller à gauche).
+  - Garder les pieds sur la dernière ligne (debout) : c'est la ligne du « sol ».
+  - En pose assise, la ligne des cuisses (avant-dernière bande) est celle qui repose sur le bord.
+
+Animations (dossier animations/)
+  apercu_animations.html   à ouvrir dans le navigateur : toutes les animations en boucle, jour puis nuit
+  {jour,nuit}_{nom}.png    une bande par animation, cases de 16 x 16 de gauche à droite
+  planche_{jour,nuit}.png  toutes les animations, une ligne par animation
+  planche.json             nombre d'images et durée par image (ms) de chaque animation
+  Dans Aseprite : Fichier > Importer une planche de sprites (Import Sprite Sheet), type
+  « Par lignes » / « Horizontal strip », taille de case 16 x 16 ; chaque case devient une image.
+  Pour réexporter : Fichier > Exporter la planche, « Horizontal strip », même nom.

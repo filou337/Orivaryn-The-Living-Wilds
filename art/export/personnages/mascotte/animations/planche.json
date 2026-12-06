@@ -1,0 +1,82 @@
+{
+ "respire": {
+  "ligne": 0,
+  "images": 4,
+  "ms": 160
+ },
+ "cligne": {
+  "ligne": 1,
+  "images": 3,
+  "ms": 80
+ },
+ "assis": {
+  "ligne": 2,
+  "images": 6,
+  "ms": 140
+ },
+ "se_lever": {
+  "ligne": 3,
+  "images": 5,
+  "ms": 70
+ },
+ "saut": {
+  "ligne": 4,
+  "images": 9,
+  "ms": 70
+ },
+ "course": {
+  "ligne": 5,
+  "images": 6,
+  "ms": 70
+ },
+ "regarde": {
+  "ligne": 6,
+  "images": 6,
+  "ms": 220
+ },
+ "coucou": {
+  "ligne": 7,
+  "images": 6,
+  "ms": 110
+ },
+ "bonjour": {
+  "ligne": 8,
+  "images": 6,
+  "ms": 100
+ },
+ "bonsoir": {
+  "ligne": 9,
+  "images": 6,
+  "ms": 130
+ },
+ "baille": {
+  "ligne": 10,
+  "images": 6,
+  "ms": 140
+ },
+ "dort": {
+  "ligne": 11,
+  "images": 4,
+  "ms": 400
+ },
+ "applaudit": {
+  "ligne": 12,
+  "images": 4,
+  "ms": 90
+ },
+ "rappel": {
+  "ligne": 13,
+  "images": 3,
+  "ms": 110
+ },
+ "jetpack": {
+  "ligne": 14,
+  "images": 4,
+  "ms": 60
+ },
+ "porte": {
+  "ligne": 15,
+  "images": 4,
+  "ms": 120
+ }
+}
