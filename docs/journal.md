@@ -25,3 +25,4 @@ Une entrée par session ou par semaine : ce qui a été fait, ce qui a été dé
 - Parades V1 : frapper, roulade, arbre-refuge ; la garde va dans `plus-tard.md`.
 - Mort selon la difficulté : facile (une partie gardée), moyen (tout tombe, récupérable), difficile (tout perdu, malus renforcé).
 - Biome V1 : forêt de lisière, ruines, grottes.
+- Chaîne Android prête : modèles d'export Godot 4.7.2, SDK Android (~/Android/Sdk, plateforme 36), Java 17, keystore de debug.
