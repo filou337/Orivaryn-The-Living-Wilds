@@ -41,6 +41,10 @@
 | Pierre sombre | #4A4640 | ombre des rochers |
 | Pierre claire | #B3AC9E | lumière des rochers |
 | Mauve | #8E6F8C | fleurs sauvages (bruyère, digitale) — ajouté le 2026-12-06 |
+| Eau profonde | #1F3340 | milieu de la rivière — ajouté le 2026-12-06 |
+| Eau | #2C4B52 | eau courante |
+| Eau peu profonde | #3F6663 | bords, gué |
+| Écume | #8FB0A4 | courant, reflets, éclaboussures |
 
 **Manque** : un bleu clair (eau), un vert plus vif (végétation), un rouge d'accent (danger, vie).
 

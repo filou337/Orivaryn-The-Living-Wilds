@@ -3,7 +3,8 @@ extends Sprite2D
 ## Compose l'image du sol d'une zone, une seule fois au chargement :
 ## - herbe partout, qui s'assombrit en sous-bois là où les arbres sont nombreux (fondu par petites taches) ;
 ## - chemins de terre (lettre ":") aux bords irréguliers, grignotés par l'herbe ;
-## - eau (provisoire, sera refaite à l'étape « eau ») ;
+## - eau : plus claire près des bords, profonde au milieu ; gué (lettre "g") ; nénuphars (lettre "n") ;
+## - berges : bande irrégulière de terre humide et de galets entre l'herbe et l'eau (automatique) ;
 ## - détails posés automatiquement : touffes partout, fleurs dans les clairières,
 ##   feuilles mortes et brindilles sous les arbres.
 ## Fiche : docs/fiches/sol.md — textures : assets/sprites/decors/sol/
@@ -11,9 +12,18 @@ extends Sprite2D
 const CASE := 16
 const DOSSIER := "res://assets/sprites/decors/sol/"
 const ARBRES := "TtBbPpSs"
-const EAU := Color("2E3A55")
-const BERGE := Color("6E4A38")
-const REFLET := Color(0.976, 0.965, 0.937, 0.35)
+const DOSSIER_EAU := "res://assets/sprites/decors/eau/"
+## Cases d'eau (infranchissables) ; le gué "g" est de l'eau peu profonde qu'on traverse.
+const EAUX := ["~", "n", "o"]
+const MOUILLE := ["~", "n", "o", "g"]
+const EAU_PROFONDE := Color("1F3340")
+const EAU := Color("2C4B52")
+const EAU_CLAIRE := Color("3F6663")
+const ECUME := Color("8FB0A4")
+const TERRE_HUMIDE := Color("6E4A38")  # brun kraft
+const TERRE_MOUILLEE := Color("3B2A22") # écorce sombre, au ras de l'eau
+const GALET := Color("8A8378")
+const GALET_CLAIR := Color("B3AC9E")
 
 var _carte: Array[String]
 var _densite: Array = []  # densité d'arbres de chaque case, de 0 (clairière) à 1 (sous-bois)
@@ -26,6 +36,10 @@ func construire(carte: Array[String]) -> void:
 			"terre_1", "terre_2", "terre_3", "touffe_1", "touffe_2", "fleur_mauve", "fleur_sable",
 			"fleur_papier", "fleur_abricot", "feuilles_1", "feuilles_2", "feuilles_3", "brindille"]:
 		var image: Image = load(DOSSIER + nom + ".png").get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		_textures[nom] = image
+	for nom in ["nenuphar_1", "nenuphar_2"]:
+		var image: Image = load(DOSSIER_EAU + nom + ".png").get_image()
 		image.convert(Image.FORMAT_RGBA8)
 		_textures[nom] = image
 	_calculer_densite()
@@ -58,15 +72,16 @@ func _calculer_densite() -> void:
 func _peindre_case(image: Image, x: int, y: int) -> void:
 	var coin := Vector2i(x * CASE, y * CASE)
 	var lettre := _lettre(x, y)
-	if lettre == "~":
+	if lettre in MOUILLE:
 		_peindre_eau(image, x, y)
 		return
 	var herbe: Image = _textures["herbe_%d" % (_hasard(x, y, 1) % 4 + 1)]
 	var sous_bois: Image = _textures["sous_bois_%d" % (_hasard(x, y, 2) % 3 + 1)]
 	var terre: Image = _textures["terre_%d" % (_hasard(x, y, 3) % 3 + 1)]
 	var pres_chemin := lettre == ":"
+	var pres_eau := _distance_mouille(coin.x + 8, coin.y + 8) < 24.0
 	var uniforme := _densite_voisins_egale(x, y)
-	if not pres_chemin and uniforme:
+	if not pres_chemin and not pres_eau and uniforme:
 		# Case entièrement en herbe ou entièrement en sous-bois : copie rapide.
 		image.blit_rect(sous_bois if _densite[y][x] > 0.5 else herbe, Rect2i(0, 0, CASE, CASE), coin)
 		return
@@ -75,7 +90,16 @@ func _peindre_case(image: Image, x: int, y: int) -> void:
 			var gx := coin.x + px
 			var gy := coin.y + py
 			var couleur: Color
-			if _est_terre(x, y, px, py):
+			var berge := _distance_mouille(gx, gy) if pres_eau else 99.0
+			if berge < 3.0 + 4.0 * _bruit(float(gx + gy) / 6.0, 7):
+				# Berge : terre humide, plus sombre au ras de l'eau, quelques galets.
+				couleur = TERRE_MOUILLEE if berge < 1.0 else TERRE_HUMIDE
+				var h := _hasard(gx, gy, 9) % 100
+				if h < 8:
+					couleur = GALET
+				elif h < 11:
+					couleur = GALET_CLAIR
+			elif _est_terre(x, y, px, py):
 				couleur = terre.get_pixel(px, py)
 			elif _densite_pixel(gx, gy) * 16.0 > _hasard(gx / 2, gy / 2, 8) % 16:  # taches de 2 × 2 pixels
 				couleur = sous_bois.get_pixel(px, py)
@@ -98,22 +122,70 @@ func _est_terre(x: int, y: int, px: int, py: int) -> bool:
 	return false
 
 
+## Eau : la couleur dépend de la distance à la rive (claire au bord, profonde au milieu).
+## Le gué est peu profond partout, avec des galets.
 func _peindre_eau(image: Image, x: int, y: int) -> void:
-	var coin := Vector2i(x * CASE, y * CASE)
-	image.fill_rect(Rect2i(coin, Vector2i(CASE, CASE)), EAU)
-	var h := _hasard(x, y, 4)
-	if h % 5 == 0:
-		image.fill_rect(Rect2i(coin + Vector2i(3 + h % 8, 4 + h % 9), Vector2i(4, 1)), EAU.lerp(Color.WHITE, 0.3))
-	if _lettre(x - 1, y) not in ["~", "#"]:
-		image.fill_rect(Rect2i(coin, Vector2i(1, CASE)), BERGE)
-	if _lettre(x + 1, y) not in ["~", "#"]:
-		image.fill_rect(Rect2i(coin + Vector2i(CASE - 1, 0), Vector2i(1, CASE)), BERGE)
+	var gue := _lettre(x, y) == "g"
+	for py in CASE:
+		for px in CASE:
+			var gx := x * CASE + px
+			var gy := y * CASE + py
+			var couleur := EAU_CLAIRE
+			var h := _hasard(gx, gy, 11) % 100
+			if gue:
+				if h < 12:
+					couleur = GALET if h < 8 else GALET_CLAIR
+				elif h < 30:
+					couleur = EAU
+			else:
+				var rive := _distance_rive(gx, gy) + (h % 3) * 0.8   # un peu de hasard : bord irrégulier
+				if rive < 1.0:
+					couleur = ECUME if h < 25 else EAU_CLAIRE
+				elif rive < 4.5:
+					couleur = EAU_CLAIRE
+				elif rive < 9.0:
+					couleur = EAU
+				else:
+					couleur = EAU_PROFONDE
+			image.set_pixel(gx, gy, couleur)
+	if _lettre(x, y) == "n":
+		var nenuphar: Image = _textures["nenuphar_%d" % (_hasard(x, y, 12) % 2 + 1)]
+		var position_nenuphar := Vector2i(x * CASE + 2 + _hasard(x, y, 13) % 6, y * CASE + 2 + _hasard(x, y, 14) % 6)
+		image.blend_rect(nenuphar, Rect2i(0, 0, 8, 8), position_nenuphar)
+
+
+## Distance (en pixels) entre un pixel et la case « mouillée » (eau ou gué) la plus proche.
+func _distance_mouille(gx: int, gy: int) -> float:
+	return _distance_cases(gx, gy, func(lettre: String) -> bool: return lettre in MOUILLE)
+
+
+## Distance (en pixels) entre un pixel d'eau et la rive la plus proche (terre ou gué).
+func _distance_rive(gx: int, gy: int) -> float:
+	return _distance_cases(gx, gy, func(lettre: String) -> bool: return not lettre in EAUX)
+
+
+## Distance d'un pixel à la case la plus proche (dans un rayon de 2 cases) qui vérifie `condition`.
+## Hors de la carte, on prolonge la case du bord (la rivière continue au-delà).
+func _distance_cases(gx: int, gy: int, condition: Callable) -> float:
+	var cx := gx / CASE
+	var cy := gy / CASE
+	var meilleure := 99.0
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var xx := clampi(cx + dx, 0, _carte[0].length() - 1)
+			var yy := clampi(cy + dy, 0, _carte.size() - 1)
+			if not condition.call(_carte[yy][xx]):
+				continue
+			var ecart_x := maxf(maxf((cx + dx) * CASE - (gx + 0.5), 0.0), (gx + 0.5) - (cx + dx + 1) * CASE)
+			var ecart_y := maxf(maxf((cy + dy) * CASE - (gy + 0.5), 0.0), (gy + 0.5) - (cy + dy + 1) * CASE)
+			meilleure = minf(meilleure, Vector2(ecart_x, ecart_y).length())
+	return meilleure
 
 
 ## Détails posés automatiquement selon l'endroit.
 func _poser_details(image: Image, x: int, y: int) -> void:
 	var lettre := _lettre(x, y)
-	if lettre in ["~", ":"]:
+	if lettre in MOUILLE or lettre == ":" or _distance_mouille(x * CASE + 8, y * CASE + 8) < 10.0:
 		return
 	var densite: float = _densite[y][x]
 	var tirages := [
