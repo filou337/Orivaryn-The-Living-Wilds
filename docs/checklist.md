@@ -15,9 +15,9 @@ Règle : dans le prototype, tout est en **formes simples** (carrés de couleur).
 Chaque animation existe en 4 directions (bas, haut, côté ; le côté gauche est retourné par le jeu)
 et en 2 versions de cheveux (`jour/` encre, `nuit/` brun kraft).
 
-- [ ] `P` Repos (respiration)
-- [ ] `P` Marche
-- [ ] `D` Course (marche + course)
+- [x] `P` Repos (respiration)
+- [x] `P` Marche
+- [x] `D` Course (marche + course)
 - [ ] `D` Roulade (esquive)
 - [ ] `D` Frappe (une attaque)
 - [x] `D` Récolter : cueillir / ramasser
@@ -62,7 +62,7 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 ## 4. Décors (tilesets 16 × 16, vue 3/4)
 
 **Surface : forêt de lisière**
-- [ ] `P` Herbe, terre, chemin (formes simples)
+- [x] `P` Herbe, terre, chemin (formes simples)
 - [ ] `D` Herbe (2–3 variantes), terre, chemin, transitions entre eux
 - [ ] `D` Rivière / étang : eau animée, berges, gué ou pierres de passage
 - [ ] `D` Falaises et dénivelés vus en 3/4 (bords, angles, escaliers naturels)
@@ -89,11 +89,11 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 
 ## 5. Arbres et végétation
 
-- [ ] `P` Arbre (forme simple), buisson à baies
+- [x] `P` Arbre (forme simple), buisson à baies
 - [ ] `D` Arbre feuillu (2 tailles), conifère, arbre mort
 - [ ] `D` **Arbre-refuge** (on peut y grimper) : reconnaissable sans être trop évident
 - [ ] `D` Souche (arbre coupé), jeune pousse, arbre qui repousse
-- [ ] `D` Buisson à baies : plein, vide, qui repousse
+- [x] `D` Buisson à baies : plein, vide, qui repousse
 - [ ] `D` Herbes hautes : cachette (efficace seulement si la créature n'a pas déjà vu le héros)
 - [ ] `D` Buissons, fougères, fleurs, champignons, roseaux au bord de l'eau
 - [ ] `V1` Lianes, racines, arbres géants près des ruines
@@ -102,8 +102,8 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 
 - [x] `P` Eau (rivière)
 - [x] `P` Baies
-- [ ] `P` Bois (branches au sol, puis arbre coupé à la hache)
-- [ ] `D` Pierre (rochers, cailloux au sol)
+- [x] `P` Bois (branches au sol, puis arbre coupé à la hache)
+- [x] `D` Pierre (rochers, cailloux au sol)
 - [ ] `D` Silex (pour le feu et les outils)
 - [ ] `D` Fibres : herbes et branches souples de saule (osier) → cordes, bandages, paniers, sacs
 - [ ] `D` Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre)
@@ -138,14 +138,14 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 ## 8. Systèmes de jeu (code)
 
 **Prototype**
-- [ ] `P` Déplacement 4 directions, clavier + joystick tactile
-- [ ] `P` Collisions, caméra qui suit, tri par Y (passer devant / derrière)
-- [ ] `P` Interagir (un seul bouton contextuel)
+- [x] `P` Déplacement 4 directions, clavier + joystick tactile
+- [x] `P` Collisions, caméra qui suit, tri par Y (passer devant / derrière)
+- [x] `P` Interagir (un seul bouton contextuel)
 - [x] `P` Ramasser, inventaire minimal
 - [x] `P` Jauges vie, faim, soif qui baissent
 - [x] `P` Boire, manger
 - [x] `P` Feu de camp, mort, réapparition
-- [ ] `P` Cycle jour / nuit simple
+- [x] `P` Cycle jour / nuit simple
 
 **Démo**
 - [ ] `D` Fabrication (recettes lues depuis les données)
@@ -207,7 +207,7 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 
 ## 12. Monde, niveaux et histoire
 
-- [ ] `P` Une petite zone de test : rivière, buissons, arbres, un feu
+- [x] `P` Une petite zone de test : rivière, buissons, arbres, un feu
 - [ ] `D` Zone 1 : la Lisière (tutoriel discret : boire, manger, fabriquer)
 - [ ] `D` Grotte 1 : **la Gueule**, sombre, torche indispensable
 - [ ] `V1` Zone 2 : le Bois-Noir ; intérieur 2 : **le Sanctuaire des Veilleurs**
