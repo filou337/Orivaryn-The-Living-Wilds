@@ -11,8 +11,8 @@ Une seule tâche par session, choisie la veille.
 - [ ] Suivre un tutoriel Godot de base avec Claude
 
 **Semaine 2**
-- [ ] Héros en vue de dessus qui se déplace dans 4 directions (clavier + joystick tactile)
-- [ ] Build n°1 sur PC et sur téléphone
+- [ ] Installer le build n°1 sur le téléphone et tester le tactile
+- [ ] Jouer 2 minutes, noter ce qui ne va pas (vitesses, caméra, distances des animaux)
 
 **Semaine 3**
 - [ ] Boire à une rivière, cueillir des baies, jauges de faim et de soif
@@ -23,9 +23,13 @@ Une seule tâche par session, choisie la veille.
 
 ## En cours
 
+- [ ] Build n°1 du prototype : à tester sur PC et téléphone
+
 ## Fait
 
 - [x] Étude de faisabilité v0.4
 - [x] Mise en place du dépôt
 - [x] Installer Godot 4.7.2
 - [x] Bases du héros en 4 directions (à retoucher)
+- [x] Fiches validées : déplacement, cycle jour/nuit, lapin, oiseau, build n°1
+- [x] Build n°1 codé : héros 8 directions (marche, course), arbres, rochers, rivière, jour/nuit, lapins, oiseaux, joystick tactile

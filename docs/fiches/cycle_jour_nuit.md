@@ -1,6 +1,6 @@
 # Fiche : cycle jour / nuit
 
-**Type** : système · **Statut** : **à valider** · **Étape** : P (build n°1)
+**Type** : système · **Statut** : validée (2026-12-06) — les valeurs chiffrées sont des réglages de départ, dans `game/data/reglages.json` · **Étape** : P (build n°1)
 
 ## En une phrase
 Une journée complète dure 20 minutes ; la nuit assombrit le monde et les cheveux du héros passent au brun.
@@ -19,12 +19,11 @@ Une journée complète dure 20 minutes ; la nuit assombrit le monde et les cheve
 ## Rendu
 - Le jour : couleurs normales.
 - Crépuscule : teinte chaude (abricot / caramel).
-- Nuit : le monde s'assombrit et bleuit. ❓ La palette n'a pas encore de ton froid : je propose d'ajouter
-  un **bleu nuit #2E3A55** (à valider, il servira aussi à l'eau et aux grottes).
+- Nuit : le monde s'assombrit et bleuit vers le **bleu nuit #2E3A55** (ajouté à la palette ; servira aussi à l'eau et aux grottes).
 - Cheveux du héros : fondu de l'encre (jour) vers le brun kraft (nuit) pendant le crépuscule, et l'inverse à l'aube.
 
 ## Effets sur le jeu (plus tard, rappel)
 Créatures plus actives la nuit, dormir au feu pour passer la nuit, lucioles, oiseaux absents.
 
-## Questions ouvertes
-- Une petite horloge ou un soleil/lune à l'écran pour savoir l'heure ? ❓
+## Interface
+- Une petite icône soleil / lune en haut à droite indique le moment de la journée.

@@ -1,0 +1,34 @@
+{
+	"_aide": "Réglages du jeu. Les distances sont en cases (1 case = 16 pixels), les vitesses en pixels par seconde, les durées en secondes. Modifie une valeur, relance le jeu : pas besoin de toucher au code.",
+	"heros": {
+		"vitesse_marche": 56,
+		"vitesse_course": 96,
+		"temps_acceleration": 0.1,
+		"temps_arret": 0.08,
+		"avance_camera": 32
+	},
+	"temps": {
+		"jour_s": 780,
+		"crepuscule_s": 60,
+		"nuit_s": 300,
+		"aube_s": 60,
+		"acceleration_debug": 20
+	},
+	"lapin": {
+		"alerte_immobile": 2,
+		"alerte_marche": 4,
+		"alerte_course": 6,
+		"vitesse_fuite": 110,
+		"retour_min_s": 20,
+		"retour_max_s": 40
+	},
+	"oiseaux": {
+		"alerte_immobile": 1.5,
+		"alerte_marche": 3,
+		"alerte_course": 5,
+		"retour_min_s": 30,
+		"retour_max_s": 60,
+		"taille_groupe_min": 2,
+		"taille_groupe_max": 4
+	}
+}

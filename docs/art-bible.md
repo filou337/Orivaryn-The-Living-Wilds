@@ -25,8 +25,9 @@
 | Gris | #8A8378 | ombre douce |
 | Taupe | #6A645A | |
 | Fond | #DBC8B0 | fond des planches |
+| Bleu nuit | #2E3A55 | nuit, eau profonde, grottes (ajouté le 2026-12-06) |
 
-**Manque** : 1–2 tons froids (eau, grotte, nuit), un vert plus vif (végétation), un rouge d'accent (danger, vie).
+**Manque** : un bleu clair (eau), un vert plus vif (végétation), un rouge d'accent (danger, vie).
 
 ## Nommage et pipeline
 

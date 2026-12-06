@@ -1,6 +1,6 @@
 # Fiche : build n°1 du prototype
 
-**Type** : jalon · **Statut** : **à valider** · **Étape** : P (semaine 2)
+**Type** : jalon · **Statut** : validée (2026-12-06) · **Étape** : P (semaine 2)
 
 ## Contenu
 - Le héros avec ses sprites de base (face, dos, côté), qui marche et court → `deplacement_heros.md`
