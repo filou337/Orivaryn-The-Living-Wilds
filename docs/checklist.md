@@ -241,4 +241,5 @@ Aucune pour l'instant.
 Marche + course · faune non dangereuse et personnages secondaires en V1 · ressources qui repoussent ·
 herbes hautes = cachette si la créature ne l'a pas vu · champignons toxiques · torche qui s'use ·
 dormir au feu de camp · carte et boussole · inventaire qui s'agrandit · météo en V1 · chasse et pêche ·
-sanglier en V1, grizzly après · zones : Lisière → Bois-Noir → Marais des Brumes.
+sanglier en V1, grizzly après · zones : Lisière → Bois-Noir → Marais des Brumes ·
+identifiant Android `com.orivaryn.hushwild` (validé le 2026-12-06, définitif une fois publié).
