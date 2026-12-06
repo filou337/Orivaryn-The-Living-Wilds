@@ -12,7 +12,7 @@ extends CharacterBody2D
 enum Bruit { IMMOBILE, MARCHE, COURSE }
 
 ## Animations : nom → durée d'une image en secondes. Les images viennent de
-## assets/sprites/heros/<jour|nuit>/heros_<nom>.png (bandes de cases 16 × 16).
+## assets/sprites/heros/<jour|nuit>/heros_<nom>.png (bandes de cases 16 × 18 ; fiche docs/fiches/jambes_heros.md).
 const ANIMATIONS := {
 	"repos_bas": 0.5, "repos_haut": 0.5, "repos_cote": 0.5,
 	"marche_bas": 0.14, "marche_haut": 0.14, "marche_cote": 0.1,
@@ -293,11 +293,11 @@ func _creer_sprite(variante: String) -> AnimatedSprite2D:
 		for i in planche.get_width() / 16:
 			var case := AtlasTexture.new()
 			case.atlas = planche
-			case.region = Rect2(i * 16, 0, 16, 16)
+			case.region = Rect2(i * 16, 0, 16, planche.get_height())
 			images.add_frame(nom, case)
 	var sprite := AnimatedSprite2D.new()
 	sprite.sprite_frames = images
-	sprite.offset = Vector2(0, -8)  # les pieds (bas de la case) sur l'origine
+	sprite.offset = Vector2(0, -9)  # les pieds (bas de la case de 18 px) sur l'origine
 	sprite.play("repos_bas")
 	return sprite
 
