@@ -44,11 +44,7 @@ func _mourir() -> void:
 ## F9 (outil de test) : efface la sauvegarde et recommence une partie neuve.
 func _unhandled_input(evenement: InputEvent) -> void:
 	if evenement.is_action_pressed("effacer_sauvegarde"):
-		Sauvegarde.effacer()
-		EtatJoueur.reinitialiser()
-		Temps.secondes = 0.0
-		Temps.total = 0.0
-		get_tree().reload_current_scene()
+		Sauvegarde.nouvelle_partie(get_tree())
 
 
 func _process(_delta: float) -> void:

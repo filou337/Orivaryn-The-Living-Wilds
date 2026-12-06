@@ -225,7 +225,11 @@ func _dessiner_indications() -> void:
 		var pos := _cible.global_position - Vector2(4, float(_cible.get("hauteur")) + 9 + flotte)
 		_indications.draw_texture(_icone_main, pos.round())
 	elif _point_eau != Vector2.INF and _ramasse <= 0.0:
-		_indications.draw_texture(_icone_main, (_point_eau - Vector2(4, 12 + flotte)).round())
+		# Au-dessus de la tête dans le gué ; sinon, poussée un peu plus loin vers l'eau pour ne pas cacher le héros.
+		var pos := global_position - Vector2(4, 30 + flotte)
+		if _point_eau != global_position:
+			pos = _point_eau + (_point_eau - global_position).normalized() * 6.0 - Vector2(4, 12 + flotte)
+		_indications.draw_texture(_icone_main, pos.round())
 	for message in _messages:
 		var avance: float = message.age / DUREE_MESSAGE
 		var opacite := clampf((DUREE_MESSAGE - message.age) / 0.4, 0.0, 1.0)

@@ -23,7 +23,7 @@ Une seule tâche par session, choisie la veille.
 
 ## En cours
 
-- [ ] Build n°1 du prototype : à tester sur PC et téléphone
+- [ ] Build n°2 du prototype (survie complète) : à tester sur PC et téléphone, avec `docs/protocole_test.md`
 
 ## Fait
 

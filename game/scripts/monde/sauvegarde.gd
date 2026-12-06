@@ -26,3 +26,13 @@ static func lire() -> Dictionary:
 static func effacer() -> void:
 	if existe():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(CHEMIN))
+
+
+## Nouvelle partie : efface la sauvegarde, remet le joueur et l'heure à zéro, puis relance la scène.
+## Appelée par F9 (main.gd) et par le bouton « Nouvelle partie » du sac (inventaire.gd).
+static func nouvelle_partie(arbre: SceneTree) -> void:
+	effacer()
+	EtatJoueur.reinitialiser()
+	Temps.secondes = 0.0
+	Temps.total = 0.0
+	arbre.reload_current_scene()
