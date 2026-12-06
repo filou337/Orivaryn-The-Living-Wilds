@@ -2,6 +2,11 @@
 
 ## Règles
 
+- **Deux styles** (décidé le 2026-12-06) : les **décors** sont riches, façon Eastward (nuances, tramage,
+  petits détails, contour doux de la couleur la plus sombre de leur rampe) ; les **personnages et animaux**
+  gardent le style simple du héros (contour encre, 3 à 5 couleurs) pour ressortir du décor.
+- Lumière qui vient d'en haut à gauche.
+
 - **Vue de dessus en 3/4** (comme Eastward) : on voit le dessus des objets et un peu leur face avant.
   Les arbres, rochers et murs ont une face visible ; le héros passe devant ou derrière selon sa position (tri par Y).
 
@@ -26,6 +31,15 @@
 | Taupe | #6A645A | |
 | Fond | #DBC8B0 | fond des planches |
 | Bleu nuit | #2E3A55 | nuit, eau profonde, grottes (ajouté le 2026-12-06) |
+| Vert nuit | #233026 | contour et ombres profondes du feuillage |
+| Vert profond | #34472F | ombre du feuillage |
+| Vert mousse | #4A5E3C | feuillage, mousse |
+| Vert tendre | #7E8F55 | feuillage éclairé, herbe claire |
+| Vert lumière | #A7B067 | reflets du feuillage |
+| Écorce sombre | #3B2A22 | contour et ombre du bois |
+| Bois | #8F6243 | bois éclairé |
+| Pierre sombre | #4A4640 | ombre des rochers |
+| Pierre claire | #B3AC9E | lumière des rochers |
 
 **Manque** : un bleu clair (eau), un vert plus vif (végétation), un rouge d'accent (danger, vie).
 

@@ -1,28 +1,29 @@
 # Carte de la zone de test (prototype). Une lettre = une case de 16 x 16 pixels.
 #   .  herbe        ~  eau (infranchissable)
-#   T  arbre        R  rocher
+#   T  grand chêne  t  petit chêne
+#   R  rocher
 #   L  lapin        O  endroit où des oiseaux peuvent se poser
 #   @  départ du héros
 # Les lignes qui commencent par # sont ignorées. Toutes les lignes de carte doivent avoir la même longueur.
-TTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTTTTTT
-T...........T..........R.....~~~.......T
-T..O....T.........T..........~~~...T...T
+TTtTtTtTtTtTtTtTtTtTtTtTtTtTt~~~TtTtTtTT
+T...........t..........R.....~~~.......T
+T..O....T.........t..........~~~...T...T
 T.....R........L.............~~~.......T
-T..T.......................T..~~~......T
-T.........T.....O.............~~~....R.T
+T..t.......................T..~~~......T
+T.........t.....O.............~~~....R.T
 T....T............R...........~~~......T
-T...........@......T..........~~~......T
+T...........@......t..........~~~......T
 T..R........................T.~~~......T
-T......T.........L.............~~~.....T
-T...........T..........T.......~~~..T..T
+T......t.........L.............~~~.....T
+T...........T..........t.......~~~..T..T
 T..L.....................O.....~~~.....T
-T.......R..........T...........~~~.....T
+T.......R..........t...........~~~.....T
 T...T.................R........~~~.R...T
-T..........O......T.........T..~~~.....T
-T......T.......R..............~~~......T
+T..........O......t.........T..~~~.....T
+T......t.......R..............~~~......T
 T.........................L...~~~....T.T
-T..R.....T.......T............~~~......T
-T.......................T....~~~.......T
+T..R.....t.......T............~~~......T
+T.......................t....~~~.......T
 T.............T.....O........~~~.......T
 T............................~~~.......T
-TTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTTTTTT
+TtTtTtTtTtTtTtTtTtTtTtTtTtTtT~~~tTtTtTtT
