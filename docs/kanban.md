@@ -15,7 +15,7 @@ Une seule tâche par session, choisie la veille.
 - [ ] Jouer 2 minutes, noter ce qui ne va pas (vitesses, caméra, distances des animaux)
 
 **Semaine 3**
-- [ ] Boire à une rivière, cueillir des baies, jauges de faim et de soif
+- [x] Boire à une rivière, cueillir des baies, jauges de faim et de soif
 
 **Semaine 4**
 - [ ] Barre de vie, feu de camp, réapparition

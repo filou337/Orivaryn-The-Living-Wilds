@@ -2,8 +2,9 @@ class_name Inventaire
 extends Node2D
 ## La fenêtre du sac : 2 rangées de places, chacune avec l'icône de l'objet et sa quantité.
 ## S'ouvre et se ferme avec I / Tab (ou le bouton « sac » en tactile). Le jeu continue pendant ce temps.
-## Survoler ou toucher une place affiche le nom de l'objet. Le contenu vient de EtatJoueur.sac.
-## Fiche : docs/fiches/recolte.md
+## Survoler ou toucher une place (ou touches 1 à 8) la choisit et affiche le nom de l'objet.
+## Un objet qui se mange : Action (E / Espace / bouton main) ou le bouton « Manger » sous la grille.
+## Le contenu vient de EtatJoueur.sac. Fiches : docs/fiches/recolte.md, docs/fiches/jauges_survie.md
 
 const COLONNES := 4
 const CASE := 20        # taille d'une place, en pixels
@@ -22,6 +23,7 @@ var _icones := {}       # id d'objet → Texture2D
 
 func _ready() -> void:
 	visible = false
+	add_to_group("inventaire")
 	EtatJoueur.inventaire_change.connect(queue_redraw)
 
 
@@ -30,6 +32,8 @@ func _process(_delta: float) -> void:
 		ouvert = not ouvert
 		visible = ouvert
 		_choisie = -1
+	if veut_action() and Input.is_action_just_pressed("action"):
+		EtatJoueur.manger(EtatJoueur.sac[_choisie].id)
 	if ouvert:
 		# Collée au bord droit, sous l'horloge : le héros, au centre de l'écran, reste visible.
 		position = Vector2(get_viewport_rect().size.x - _taille().x - 6, 24).round()
@@ -39,10 +43,30 @@ func _process(_delta: float) -> void:
 func _input(evenement: InputEvent) -> void:
 	if not ouvert:
 		return
+	if evenement is InputEventKey and evenement.pressed and not evenement.echo:
+		var chiffre: int = evenement.physical_keycode - KEY_1   # touches 1 à 8 (rangée du haut)
+		if chiffre >= 0 and chiffre < EtatJoueur.sac.size():
+			_choisie = chiffre
+	if evenement is InputEventScreenTouch and evenement.pressed and veut_action() \
+			and _rect_bouton_manger().has_point(evenement.position - position):
+		EtatJoueur.manger(EtatJoueur.sac[_choisie].id)
+		return
 	if evenement is InputEventMouseMotion or (evenement is InputEventScreenTouch and evenement.pressed):
 		var place := _place_sous(evenement.position - position)
-		if place != -1 or evenement is InputEventMouseMotion:
+		if place != -1:
 			_choisie = place
+
+
+## Le sac est ouvert et la place choisie contient quelque chose qui se mange.
+func veut_action() -> bool:
+	return ouvert and _choisie != -1 and not EtatJoueur.sac[_choisie].is_empty() \
+		and EtatJoueur.est_mangeable(EtatJoueur.sac[_choisie].id)
+
+
+func _rect_bouton_manger() -> Rect2:
+	var taille := _taille()
+	var largeur := Texte.largeur("Manger") + 6
+	return Rect2(taille.x - MARGE - largeur, taille.y - MARGE - 8, largeur, 10)
 
 
 func _rangees() -> int:
@@ -84,6 +108,11 @@ func _draw() -> void:
 	if _choisie != -1 and not EtatJoueur.sac[_choisie].is_empty():
 		var id: String = EtatJoueur.sac[_choisie].id
 		Texte.dessiner(self, Reglages.objet(id).get("nom", id), Vector2(MARGE, taille.y - MARGE - 6), ENCRE, false)
+	if veut_action():
+		var bouton := _rect_bouton_manger()
+		draw_rect(bouton, ABRICOT)
+		draw_rect(Rect2(bouton.position + Vector2(0.5, 0.5), bouton.size - Vector2.ONE), ENCRE, false, 1.0)
+		Texte.dessiner(self, "Manger", bouton.position + Vector2(3, 2), ENCRE, false)
 
 
 func _icone(id: String) -> Texture2D:

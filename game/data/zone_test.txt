@@ -7,28 +7,29 @@
 #   :  chemin de terre  h  herbes hautes
 #   =  bûche (2 cases, lettre à gauche)  &  bûche avec champignons
 #   g  gué          r  roseaux      n  nénuphar (sur l'eau)   o  rocher dans l'eau
+#   u  buisson à baies
 #   L  lapin        O  endroit où des oiseaux peuvent se poser
 #   @  départ du héros
 # Les lignes qui commencent par # sont ignorées. Toutes les lignes de carte doivent avoir la même longueur.
 TTtTtTtTtTtTtTtTtTtTtTtTtTtTt~~~TpPpPpPP
 T...........t..........R.....~~~.......P
 T..O....T.........B.........r~~~...P...P
-T.....R.hhh....L.........p..S~~~r......P
+T.....R.hhh....L....u....p..S~~~r......P
 T..t.....hh..........X.....T..n~~..P...P
 T...c.....t.....O....=.......r~~~r...R.P
 T....T........G...R........P.r~~~......P
 T...........@......b..........~o~S.....P
-T..R.....c..............p...Tr~~~......P
-T......t.........L.......X....r~~~p....P
+T..R.....c..............p...Tr~~~...u..P
+T......t......u..L.......X....r~~~p....P
 T...........B...c......b.O....s~~~..P..P
 T..L..:::::::::::::::::::::::::ggg::::.P
 T.....::R...::::::.B......P....ggg.....P
 T...T.::..............R.......S~~~.R&..P
-T.=...::...O......b.........T..~~~r..P.P
+T.=...::.u.O......b.........T..~~~r..P.P
 T.....:t.......R.....c........~o~hh....P
 T..G..:.............hhh...L...~~n.h..P.P
 T..R..:..t.....&.T..hhhh...p.r~~~......P
 T.....:....c.........hh.t...r~~~...p...P
-T.....:.......T.....O.......s~~~r......P
+T.....:.......T.....O...u...s~~~r......P
 T.....:......................n~~r......P
 TtTtTtTtTtTtTtTtTtTtTtTtTtTtT~~~tPpPpPpP

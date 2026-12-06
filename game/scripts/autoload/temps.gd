@@ -7,6 +7,8 @@ extends Node
 var secondes := 0.0
 ## Secondes de jeu écoulées depuis le début de la partie (sert aux délais de repousse).
 var total := 0.0
+## Secondes de jeu écoulées pendant cette image (plus grand quand on accélère le temps avec T).
+var delta_jeu := 0.0
 ## "jour", "crepuscule", "nuit" ou "aube".
 var phase := "jour"
 ## 0 = plein jour, 1 = pleine nuit (passe progressivement au crépuscule et à l'aube).
@@ -25,6 +27,7 @@ func _process(delta: float) -> void:
 	var aube := Reglages.val("temps", "aube_s")
 	secondes = fmod(secondes + delta * vitesse, jour + crepuscule + nuit + aube)
 	total += delta * vitesse
+	delta_jeu = delta * vitesse
 
 	var t := secondes
 	if t < jour:

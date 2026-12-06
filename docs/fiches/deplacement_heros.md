@@ -40,4 +40,4 @@ Aucune.
 - 2026-12-06 : libre 8 directions, élan léger, course = Maj/bouton et coûte faim/soif, ZQSD + flèches,
   joystick flottant, caméra lissée en avance, 320 × 180.
 - 2026-12-06 : vitesses de départ validées ; courir fait plus de bruit (animaux alertés de plus loin).
-- Le coût de la course en faim/soif arrive avec les jauges (semaine 3).
+- Le coût de la course en faim/soif est en place depuis le 2026-12-06 (fiche jauges_survie.md).

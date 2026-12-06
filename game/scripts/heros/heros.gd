@@ -1,8 +1,9 @@
 class_name Heros
 extends CharacterBody2D
 ## Le héros : déplacement libre en 8 directions, marche et course, animations, cheveux jour/nuit,
-## récolte à la main (icône au-dessus de l'objet le plus proche, touche Action, message « +1 pierre »).
-## Fiches : docs/fiches/deplacement_heros.md, docs/fiches/recolte.md
+## récolte à la main (icône au-dessus de l'objet le plus proche, touche Action, message « +1 pierre »),
+## boire au bord de l'eau, affaiblissement quand la faim ou la soif sont basses.
+## Fiches : docs/fiches/deplacement_heros.md, docs/fiches/recolte.md, docs/fiches/jauges_survie.md
 ##
 ## L'origine du héros (sa position) est à ses PIEDS : c'est ce qui permet de passer
 ## devant ou derrière les arbres (tri par Y).
@@ -40,6 +41,7 @@ var _eau: Node2D                       # dessine l'eau sur ses pieds et les écl
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
 var _prochaine_eclaboussure := 0.0
 var _cible: Recoltable                 # l'objet qu'on ramasserait en appuyant sur Action
+var _point_eau := Vector2.INF          # point d'eau où l'on boirait (Vector2.INF : pas d'eau à portée)
 var _ramasse := 0.0                    # temps restant accroupi
 var _indications: Node2D               # icône « main » et messages, dessinés par-dessus le monde
 var _messages: Array[Dictionary] = []  # { texte, pos, age, couleur }
@@ -72,6 +74,7 @@ func _ready() -> void:
 	_indications.draw.connect(_dessiner_indications)
 	add_child(_indications)
 	_icone_main = load("res://assets/interface/main.png")
+	EtatJoueur.message.connect(_afficher_message)
 	# Caméra lissée, qui regarde un peu devant le héros.
 	_camera = Camera2D.new()
 	_camera.position_smoothing_enabled = true
@@ -88,6 +91,10 @@ func limiter_camera(taille: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not EtatJoueur.en_vie:
+		velocity = Vector2.ZERO
+		EtatJoueur.en_course = false
+		return
 	if _ramasse > 0.0:
 		# Accroupi : on ne bouge pas le temps de ramasser.
 		_ramasse -= delta
@@ -99,10 +106,14 @@ func _physics_process(delta: float) -> void:
 	var entree := Commandes.direction()
 	dans_gue = zone != null and zone.lettre(position) == "g"
 	# Dans le gué : on ne peut pas courir, et on marche moins vite.
-	var court := Input.is_action_pressed("courir") and entree != Vector2.ZERO and not dans_gue
+	# Affaibli (faim ou soif basses) : on marche moins vite et on ne peut plus courir.
+	var affaibli := EtatJoueur.est_affaibli()
+	var court := Input.is_action_pressed("courir") and entree != Vector2.ZERO and not dans_gue and not affaibli
 	var marche := Reglages.val("heros", "vitesse_marche")
 	if dans_gue:
 		marche *= Reglages.val("heros", "facteur_gue")
+	if affaibli:
+		marche *= Reglages.val("survie", "facteur_marche_affaibli")
 	var course := Reglages.val("heros", "vitesse_course")
 
 	# Élan : la vitesse rejoint la vitesse voulue en douceur.
@@ -114,6 +125,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	var bouge := velocity.length() > 4.0
+	EtatJoueur.en_course = court and bouge
 	if bouge:
 		bruit = Bruit.COURSE if court else Bruit.MARCHE
 	else:
@@ -121,8 +133,15 @@ func _physics_process(delta: float) -> void:
 	_animer(entree, bouge, court)
 
 	_cible = _chercher_recoltable()
-	if Input.is_action_just_pressed("action") and _cible:
-		_ramasser(_cible)
+	_point_eau = _chercher_eau() if _cible == null else Vector2.INF
+	var inventaire := get_tree().get_first_node_in_group("inventaire")
+	var sac_prend_l_action: bool = inventaire != null and inventaire.veut_action()   # manger depuis le sac
+	if Input.is_action_just_pressed("action") and not sac_prend_l_action:
+		if _cible:
+			_ramasser(_cible)
+		elif _point_eau != Vector2.INF:
+			_ramasse = DUREE_RAMASSE   # on se baisse pour boire
+			EtatJoueur.boire()
 
 	# La caméra s'avance dans la direction du mouvement.
 	var avance := Reglages.val("heros", "avance_camera")
@@ -157,6 +176,20 @@ func _chercher_recoltable() -> Recoltable:
 	return meilleur
 
 
+## Un point d'eau à portée : devant le héros d'abord, puis sur les côtés ; dans le gué, à ses pieds.
+func _chercher_eau() -> Vector2:
+	if zone == null:
+		return Vector2.INF
+	if dans_gue:
+		return global_position
+	var devant := {"bas": Vector2.DOWN, "haut": Vector2.UP, "cote": Vector2.LEFT if _sprite_jour.flip_h else Vector2.RIGHT}[regard] as Vector2
+	for direction in [devant, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN, Vector2.UP]:
+		var point: Vector2 = global_position + direction * 10.0
+		if zone.lettre(point) in ["~", "n", "o", "g"]:
+			return point
+	return Vector2.INF
+
+
 func _ramasser(objet: Recoltable) -> void:
 	var gain := objet.gain()
 	if objet.recolter():
@@ -174,10 +207,12 @@ func _afficher_message(texte: String, couleur: Color) -> void:
 
 ## Icône « main » qui flotte au-dessus de l'objet à ramasser ; messages qui montent et s'effacent.
 func _dessiner_indications() -> void:
+	var flotte: float = round(sin(Time.get_ticks_msec() / 250.0))   # petit mouvement de haut en bas
 	if _cible and _ramasse <= 0.0:
-		var flotte: float = round(sin(Time.get_ticks_msec() / 250.0))   # petit mouvement de haut en bas
 		var pos := _cible.global_position - Vector2(4, _cible.hauteur + 9 + flotte)
 		_indications.draw_texture(_icone_main, pos.round())
+	elif _point_eau != Vector2.INF and _ramasse <= 0.0:
+		_indications.draw_texture(_icone_main, (_point_eau - Vector2(4, 12 + flotte)).round())
 	for message in _messages:
 		var avance: float = message.age / DUREE_MESSAGE
 		var opacite := clampf((DUREE_MESSAGE - message.age) / 0.4, 0.0, 1.0)

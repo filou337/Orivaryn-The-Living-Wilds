@@ -4,14 +4,23 @@ extends Node
 
 const CHEMIN := "res://data/reglages.json"
 const CHEMIN_OBJETS := "res://data/objets.json"
+const CHEMIN_DIFFICULTE := "res://data/difficulte.json"
 
 var donnees: Dictionary = {}
-var objets: Dictionary = {}   # contenu de objets.json : "objets" et "sources"
+var objets: Dictionary = {}       # contenu de objets.json : "objets" et "sources"
+var difficultes: Dictionary = {}  # contenu de difficulte.json
 
 
 func _ready() -> void:
 	donnees = _lire(CHEMIN)
 	objets = _lire(CHEMIN_OBJETS)
+	difficultes = _lire(CHEMIN_DIFFICULTE)
+
+
+## Un réglage de la difficulté choisie (reglages.json, survie → difficulte). Exemple : difficulte("risque_eau")
+func difficulte(cle: String) -> float:
+	var choisie: String = donnees.get("survie", {}).get("difficulte", "moyen")
+	return float(difficultes.get(choisie, {}).get(cle, 0.0))
 
 
 func _lire(chemin: String) -> Dictionary:
