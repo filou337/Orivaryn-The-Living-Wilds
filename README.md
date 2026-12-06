@@ -1,2 +1,30 @@
-# Orivaryn-The-Living-Wilds
-Explorez un monde ouvert vivant où survie, aventure et liberté se rencontrent. Construisez votre refuge, découvrez des biomes fascinants, apprivoisez la nature et percez les secrets d'anciennes civilisations. Entre saisons changeantes, écosystèmes dynamiques et exploration sans limites, chaque aventure écrit sa propre histoire.
+# Orivaryn — The Living Wilds
+
+Une aventure de survie tranquille en pixel art. Un petit voyageur explore une région sauvage, des plaines
+aux grottes les plus sombres. Il doit boire, manger et rester en vie, mais surtout écouter son instinct :
+quelque chose rôde, caché, et ne se montre qu'à ceux qui ne font pas attention.
+
+- **Survie douce** : vie, faim et soif qui baissent lentement. On a le temps d'explorer.
+- **Instinct** : on sent la créature avant de la voir. Frapper le premier, rouler pour esquiver, ou grimper à un arbre.
+- **Récolter et fabriquer** : gourde, torche, outils, feu de camp.
+- **Bientôt** : une mise à jour en vue de côté pour les grottes, les intérieurs, les falaises et le monde sous l'eau.
+
+PC d'abord, puis Android (Play Store).
+
+## Statut
+
+Mise en place. Prochaine étape : le prototype (déplacement, faim, soif, feu de camp). Voir [docs/kanban.md](docs/kanban.md).
+
+## Ouvrir le projet
+
+1. Installer [Godot 4.7](https://godotengine.org/download) (version standard, pas .NET).
+2. Dans Godot : **Importer** → choisir `game/project.godot`.
+
+## Organisation
+
+| Dossier | Contenu |
+|---|---|
+| `docs/` | Vision, périmètre, bible artistique, journal, kanban, étude de faisabilité |
+| `art/` | Sources `.aseprite`, exports PNG, palettes |
+| `audio/` | Sons, musiques, `CREDITS.md` |
+| `game/` | Projet Godot |
