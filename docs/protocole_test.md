@@ -14,7 +14,8 @@ Noter ce que le testeur fait **sans qu'on le lui dise** :
 1. Trouve-t-il comment se déplacer, courir, ouvrir le sac ?
 2. Remarque-t-il les jauges ? Comprend-il qu'il faut boire (bord de la rivière) et manger (buissons à baies) ?
 3. Ramasse-t-il du bois et pense-t-il à allumer un feu (3 bois) ?
-4. Arrive-t-il jusqu'à la nuit ? (Au PC, maintenir **T** accélère le temps si on manque de minutes.)
+4. La partie commence **2 minutes avant le soir** : a-t-il bu, mangé et allumé un feu avant la nuit ?
+   Comment vit-il la nuit (5 min) ? (Au PC, maintenir **T** accélère le temps.)
 5. S'il meurt : retrouve-t-il son baluchon ?
 
 N'aider qu'au bout de 2 minutes de blocage, et noter **où** il était bloqué.
@@ -27,7 +28,9 @@ N'aider qu'au bout de 2 minutes de blocage, et noter **où** il était bloqué.
 5. (Téléphone) Les boutons sont-ils bien placés, assez grands ? Le texte est-il lisible ?
 
 ## À noter soi-même
-Temps de démarrage sur le téléphone, saccades éventuelles, bugs (avec ce qui s'est passé juste avant).
+- Temps de démarrage sur le téléphone, saccades éventuelles, bugs (avec ce qui s'est passé juste avant).
+- **Sauvegarde sur téléphone** (pas encore vérifiée) : allumer un feu, fermer complètement l'appli, la rouvrir :
+  la partie reprend-elle au feu ? Puis **Nouvelle partie** (deux touches) : repart-on de zéro ?
 
 ## Le GIF (semaine 4)
 Au PC, enregistrer 10 à 20 s : allumer le feu à la tombée de la nuit (halo qui apparaît). Outil simple :

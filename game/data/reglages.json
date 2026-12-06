@@ -40,6 +40,8 @@
 		"crepuscule_s": 60,
 		"nuit_s": 300,
 		"aube_s": 60,
+		"_aide_depart": "heure_depart_s : où en est la journée au début d'une partie neuve (0 = le matin). 660 = 2 min avant le crépuscule, pour les tests.",
+		"heure_depart_s": 660,
 		"acceleration_debug": 20
 	},
 	"lapin": {

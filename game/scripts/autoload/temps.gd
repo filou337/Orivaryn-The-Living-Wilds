@@ -1,6 +1,7 @@
 extends Node
 ## Le cycle jour / nuit. Une journée : jour → crépuscule → nuit → aube → jour…
-## Durées dans game/data/reglages.json (section "temps"). La partie commence le matin.
+## Durées dans game/data/reglages.json (section "temps"). Une partie neuve commence à "heure_depart_s"
+## (pour les tests : 2 min avant le crépuscule).
 ## Touche T maintenue : le temps passe beaucoup plus vite (pour tester).
 
 ## Secondes écoulées depuis le début de la journée en cours.
@@ -15,6 +16,10 @@ var phase := "jour"
 var facteur_nuit := 0.0
 ## Teinte chaude du crépuscule et de l'aube : 0 = aucune, 1 = au plus fort.
 var chaleur := 0.0
+
+
+func _ready() -> void:
+	secondes = Reglages.val("temps", "heure_depart_s")
 
 
 func _process(delta: float) -> void:

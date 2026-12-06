@@ -13,7 +13,7 @@ Une journée complète dure 20 minutes ; la nuit assombrit le monde et les cheve
 | Crépuscule | ~1 min (fondu) |
 | Nuit | ~5 min |
 | Aube | ~1 min (fondu) |
-| Début de partie | le matin, juste après l'aube |
+| Début de partie | réglable (`heure_depart_s`) ; pour les tests du prototype : 2 min avant le crépuscule (décidé le 2026-12-06), le matin plus tard |
 | Debug | touche T : le temps passe 20 × plus vite |
 
 ## Rendu

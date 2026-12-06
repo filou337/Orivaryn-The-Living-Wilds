@@ -89,4 +89,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-06 : récolte à la main (cailloux, brindilles, roseaux, herbes hautes, champignons), sac de 8 places, repousse, police pixel maison.
 - 2026-12-06 : jauges de survie (vie, faim, soif), boire à la rivière avec risque de maladie, manger depuis le sac, buisson à baies, mort provisoire.
 - 2026-12-06 : feu de camp (allumer, nourrir, lumière, soin), mort selon la difficulté (baluchon, malus de vie max), sauvegarde et chargement automatiques.
-- 2026-12-06 : préparation des tests — checklist à jour, bouton « Nouvelle partie » dans le sac, icône main au bord de l'eau corrigée, builds n°2 PC et Android, protocole de test.
+- 2026-12-06 : préparation des tests — checklist à jour, bouton « Nouvelle partie » dans le sac, icône main au bord de l'eau corrigée, builds n°2 PC et Android, protocole de test ; une partie neuve commence 2 min avant le soir.
