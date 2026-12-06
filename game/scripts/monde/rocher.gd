@@ -14,11 +14,15 @@ const SORTES := {
 	"moyen": {"images": ["rocher_moyen_1", "rocher_moyen_2"], "collision": Vector2(12, 5), "cachette": false},
 	"gros": {"images": ["gros_rocher"], "collision": Vector2(26, 8), "cachette": true},
 	"silex": {"images": ["silex"], "collision": Vector2(11, 5), "cachette": false},
+	# Rocher dans l'eau : l'eau bloque déjà le passage ; 2 images de remous qui alternent.
+	"eau": {"images": ["../eau/rocher_eau"], "collision": Vector2.ZERO, "cachette": false, "remous": true},
 }
+const DUREE_IMAGE_REMOUS := 0.6
 
 var sorte := "moyen"
 
 var _sprite: Sprite2D
+var _temps := 0.0
 
 
 func _init(quelle_sorte := "moyen") -> void:
@@ -33,7 +37,9 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.texture = load("res://assets/sprites/decors/rochers/%s.png" % images[numero])
 	_sprite.centered = false
-	_sprite.offset = Vector2(-_sprite.texture.get_width() / 2.0, -_sprite.texture.get_height())
+	if reglages.get("remous", false):
+		_sprite.hframes = 2
+	_sprite.offset = Vector2(-_sprite.texture.get_width() / _sprite.hframes / 2.0, -_sprite.texture.get_height())
 	add_child(_sprite)
 	var taille: Vector2 = reglages.collision
 	if taille != Vector2.ZERO:
@@ -43,10 +49,14 @@ func _ready() -> void:
 		forme.shape = rectangle
 		forme.position = Vector2(0, -taille.y / 2)
 		add_child(forme)
-	set_process(reglages.cachette)
+	set_process(reglages.cachette or reglages.get("remous", false))
 
 
 func _process(delta: float) -> void:
+	if SORTES[sorte].get("remous", false):
+		_temps += delta
+		_sprite.frame = int(_temps / DUREE_IMAGE_REMOUS) % 2
+		return
 	var cible := 1.0
 	var heros := get_tree().get_first_node_in_group("heros") as Node2D
 	if heros and heros.position.y < position.y:
@@ -59,6 +69,6 @@ func _process(delta: float) -> void:
 
 ## Ombre au sol, sous le rocher.
 func _draw() -> void:
-	var rayon := {"caillou": 0.0, "moyen": 8.0, "gros": 16.0, "silex": 7.0}[sorte] as float
+	var rayon := {"caillou": 0.0, "moyen": 8.0, "gros": 16.0, "silex": 7.0, "eau": 0.0}[sorte] as float
 	if rayon > 0.0:
 		draw_colored_polygon(Decor.ellipse(Vector2(0, -1), rayon, rayon * 0.25), Color("2A2620", 0.3))

@@ -22,6 +22,9 @@ func _ready() -> void:
 	var sol := Sol.new()
 	sol.construire(carte)
 	add_child(sol)
+	var riviere := Riviere.new()
+	riviere.zone = self
+	add_child(riviere)
 	_monde = Node2D.new()
 	_monde.y_sort_enabled = true
 	add_child(_monde)
@@ -35,7 +38,7 @@ func _ready() -> void:
 			if y == 0:
 				pied.y += CASE  # arbres du bord haut : un peu plus bas, sinon leur feuillage sort de la carte
 			var bord := x == 0 or y == 0 or x == largeur() - 1 or y == carte.size() - 1
-			if bord or carte[y][x] == "~":
+			if bord or carte[y][x] in ["~", "n", "o"]:  # l'eau bloque ; le gué "g" se traverse
 				_ajouter_mur(murs, Rect2(x * CASE, y * CASE, CASE, CASE))
 			match carte[y][x]:
 				"T":
@@ -68,6 +71,10 @@ func _ready() -> void:
 					_placer(Buche.new(false), pied + Vector2(8, 2))  # 2 cases : la lettre est la case de gauche
 				"&":
 					_placer(Buche.new(true), pied + Vector2(8, 2))
+				"r":
+					_placer(Roseaux.new(), Vector2(x * CASE + 8, y * CASE + CASE))
+				"o":
+					_placer(Rocher.new("eau"), pied + Vector2(0, 2))
 				"L":
 					var lapin := Lapin.new()
 					lapin.zone = self
@@ -83,6 +90,7 @@ func _ready() -> void:
 
 	var heros := Heros.new()
 	heros.position = depart
+	heros.zone = self
 	_monde.add_child(heros)
 	heros.limiter_camera(taille())
 
@@ -104,11 +112,11 @@ func lettre(position_px: Vector2) -> String:
 	return carte[y][x]
 
 
-## Un animal peut-il aller là ? (ni eau, ni arbre, ni rocher, ni bord)
+## Un animal peut-il aller là ? (ni eau, ni gué, ni arbre, ni rocher, ni bûche, ni bord)
 func est_praticable(position_px: Vector2) -> bool:
 	if lettre(position_px - Vector2(CASE, 0)) in ["=", "&"]:
 		return false  # moitié droite d'une bûche
-	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&"]
+	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o"]
 
 
 func _lire_carte() -> void:

@@ -5,7 +5,8 @@
 		"vitesse_course": 96,
 		"temps_acceleration": 0.1,
 		"temps_arret": 0.08,
-		"avance_camera": 32
+		"avance_camera": 32,
+		"facteur_gue": 0.5
 	},
 	"temps": {
 		"jour_s": 780,
