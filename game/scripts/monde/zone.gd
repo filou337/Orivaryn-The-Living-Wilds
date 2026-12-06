@@ -36,12 +36,16 @@ func _ready() -> void:
 	for y in carte.size():
 		for x in carte[y].length():
 			var pied := Vector2(x * CASE + 8, y * CASE + 14)  # là où « posent les pieds » d'un objet
+			if y == 0:
+				pied.y += CASE  # arbres du bord haut : un peu plus bas, sinon leur feuillage sort de la carte
 			var bord := x == 0 or y == 0 or x == largeur() - 1 or y == carte.size() - 1
 			if bord or carte[y][x] == "~":
 				_ajouter_mur(murs, Rect2(x * CASE, y * CASE, CASE, CASE))
 			match carte[y][x]:
 				"T":
-					_placer(Decor.new("arbre"), pied)
+					_placer(Arbre.new("chene", "grand"), pied)
+				"t":
+					_placer(Arbre.new("chene", "petit"), pied)
 				"R":
 					_placer(Decor.new("rocher"), pied)
 				"L":
@@ -82,7 +86,7 @@ func lettre(position_px: Vector2) -> String:
 
 ## Un animal peut-il aller là ? (ni eau, ni arbre, ni rocher, ni bord)
 func est_praticable(position_px: Vector2) -> bool:
-	return not lettre(position_px) in ["#", "~", "T", "R"]
+	return not lettre(position_px) in ["#", "~", "T", "t", "R"]
 
 
 func _lire_carte() -> void:
