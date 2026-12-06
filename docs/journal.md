@@ -84,3 +84,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - Exports PC (Linux) et Android (APK debug signé) réussis. Reste : tester sur le téléphone.
 - 2026-12-06 : sol de la Lisière (herbe, sous-bois automatique, chemins, détails, herbes hautes, bûches), mauve ajouté à la palette.
 - 2026-12-06 : eau et berges (profondeur, courant animé, berges, gué, roseaux, nénuphars, rochers dans l'eau), rampe bleu-vert ajoutée à la palette.
+- 2026-12-06 : lapin redessiné dans le style du héros (2 pelages, repos, broute, alerte, bond).

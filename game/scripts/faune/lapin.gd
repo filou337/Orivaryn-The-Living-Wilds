@@ -3,13 +3,15 @@ extends Node2D
 ## Lapin craintif : broute, fait de petits bonds ; détale quand le héros approche, disparaît,
 ## puis revient 20 à 40 s plus tard. Absent la nuit (il rentre au terrier).
 ## Fiche : docs/fiches/lapin.md — réglages : section "lapin" de reglages.json.
+## Images : assets/sprites/faune/lapin/<pelage>/lapin_<animation>.png (de profil, tourné vers la droite).
 
 enum Etat { CALME, ALERTE, FUITE, CACHE }
 
 const ENCRE := Color("2A2620")
-const TAUPE := Color("6A645A")
-const SABLE := Color("E3CD8B")
-const PAPIER := Color("F9F6EF")
+const PELAGES := ["taupe", "caramel"]
+## Animations : nom → durée d'une image en secondes.
+const ANIMATIONS := {"repos": 0.4, "broute": 0.25, "alerte": 1.0, "bond": 0.07}
+const VITESSE_ANIM_FUITE := 1.5
 const DUREE_ALERTE := 0.25  # le temps de dresser les oreilles
 const DUREE_FUITE := 1.4
 
@@ -22,11 +24,14 @@ var _direction := Vector2.RIGHT
 var _vers_gauche := false
 var _hauteur_saut := 0.0
 var _bond: Tween
+var _sprite: AnimatedSprite2D
 
 
 func _ready() -> void:
 	_maison = position
 	_minuteur = randf_range(1.0, 3.0)
+	_sprite = _creer_sprite(PELAGES.pick_random())  # chaque lapin a son pelage, tiré au hasard
+	add_child(_sprite)
 
 
 func _process(delta: float) -> void:
@@ -39,8 +44,16 @@ func _process(delta: float) -> void:
 			elif heros and position.distance_to(heros.position) < heros.portee_bruit("lapin"):
 				etat = Etat.ALERTE
 				_minuteur = DUREE_ALERTE
+				_jouer("alerte")
 			elif _minuteur <= 0.0:
-				_petit_bond()
+				# Au calme : un petit bond, ou il broute, ou il reste assis à renifler.
+				var tirage := randf()
+				if tirage < 0.4:
+					_petit_bond()
+				elif tirage < 0.75:
+					_jouer("broute")
+				else:
+					_jouer("repos")
 				_minuteur = randf_range(1.5, 4.0)
 		Etat.ALERTE:
 			if _minuteur <= 0.0:
@@ -68,9 +81,12 @@ func _process(delta: float) -> void:
 					_hauteur_saut = 0.0
 					etat = Etat.CALME
 					_minuteur = 2.0
+					_jouer("repos")
 				else:
 					_minuteur = 3.0  # on réessaie un peu plus tard
-	queue_redraw()
+	_sprite.flip_h = _vers_gauche
+	_sprite.position.y = -_hauteur_saut
+	_sprite.speed_scale = VITESSE_ANIM_FUITE if etat == Etat.FUITE else 1.0
 
 
 func _fuir_loin_de(point: Vector2) -> void:
@@ -81,6 +97,7 @@ func _fuir_loin_de(point: Vector2) -> void:
 		_direction = Vector2.RIGHT
 	etat = Etat.FUITE
 	_minuteur = DUREE_FUITE
+	_jouer("bond")
 
 
 func _petit_bond() -> void:
@@ -90,23 +107,37 @@ func _petit_bond() -> void:
 	if not zone.est_praticable(cible):
 		return
 	_vers_gauche = cible.x < position.x
+	_jouer("bond")
 	_bond = create_tween()
 	_bond.tween_property(self, "position", cible, 0.2)
 	_bond.parallel().tween_method(func(t: float): _hauteur_saut = sin(t * PI) * 3.0, 0.0, 1.0, 0.2)
+	_bond.tween_callback(_jouer.bind("repos"))  # retombé : il se rassoit
 
 
-## Forme provisoire, de profil (retournée pour aller à gauche).
+func _jouer(nom: String) -> void:
+	if _sprite.animation != nom:
+		_sprite.play(nom)
+
+
+## Ombre au sol (le sprite, lui, est un enfant : il est dessiné par-dessus).
 func _draw() -> void:
 	draw_colored_polygon(Decor.ellipse(Vector2.ZERO, 5, 1.5), Color(ENCRE, 0.3))
-	draw_set_transform(Vector2(0, -_hauteur_saut), 0.0, Vector2(-1 if _vers_gauche else 1, 1))
-	var oreilles := 4 if etat == Etat.ALERTE else 3
-	draw_rect(Rect2(-5, -6, 9, 6), ENCRE)               # contour du corps
-	draw_rect(Rect2(-4, -5, 7, 4), TAUPE)               # corps
-	draw_rect(Rect2(1, -9, 5, 5), ENCRE)                # contour de la tête
-	draw_rect(Rect2(2, -8, 3, 3), TAUPE)                # tête
-	draw_rect(Rect2(2, -8 - oreilles, 1, oreilles), ENCRE)  # oreilles
-	draw_rect(Rect2(4, -8 - oreilles, 1, oreilles), ENCRE)
-	draw_rect(Rect2(-3, -2, 5, 1), SABLE)               # ventre
-	draw_rect(Rect2(-6, -5, 2, 2), PAPIER)              # queue
-	draw_rect(Rect2(4, -7, 1, 1), ENCRE)                # œil
-	draw_set_transform(Vector2.ZERO)
+
+
+func _creer_sprite(pelage: String) -> AnimatedSprite2D:
+	var images := SpriteFrames.new()
+	for nom in ANIMATIONS:
+		var planche: Texture2D = load("res://assets/sprites/faune/lapin/%s/lapin_%s.png" % [pelage, nom])
+		images.add_animation(nom)
+		images.set_animation_speed(nom, 1.0 / ANIMATIONS[nom])
+		images.set_animation_loop(nom, nom != "alerte")
+		for i in planche.get_width() / 16:
+			var case := AtlasTexture.new()
+			case.atlas = planche
+			case.region = Rect2(i * 16, 0, 16, 16)
+			images.add_frame(nom, case)
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = images
+	sprite.offset = Vector2(0, -8)  # les pattes (bas de l'image) sur l'origine
+	sprite.play("repos")
+	return sprite
