@@ -17,6 +17,7 @@ var points_oiseaux: Array[Vector2] = []
 var _monde: Node2D
 var _heros: Heros
 var _depart := Vector2.ZERO
+var _baluchon: Baluchon   # le baluchon laissé à la dernière mort (null : aucun)
 
 
 func _ready() -> void:
@@ -74,6 +75,10 @@ func _ready() -> void:
 					_placer(Brindilles.new(), pied)
 				"u":
 					_placer(Buisson.new(), pied)
+				"F":
+					var feu := FeuDeCamp.new()
+					feu.zone = self
+					_placer(feu, pied)
 				"h":
 					_placer(HerbesHautes.new(), Vector2(x * CASE + 8, y * CASE + CASE))
 				"=":
@@ -104,12 +109,82 @@ func _ready() -> void:
 	heros.zone = self
 	_monde.add_child(heros)
 	heros.limiter_camera(taille())
+	if Sauvegarde.existe():
+		_charger()
 
 
-## Remet le héros au point de départ (réapparition provisoire, en attendant le feu de camp).
-func ramener_heros_au_depart() -> void:
-	_heros.position = _depart
+## La mort (appelée par la scène principale, écran noir) : les objets perdus vont dans un baluchon au lieu
+## de la mort (l'ancien baluchon est perdu), le héros revient au dernier feu, puis on sauvegarde.
+## Fiche : docs/fiches/mort_reapparition.md
+func mourir() -> void:
+	var laisse := EtatJoueur.vider_sac_a_la_mort()
+	if is_instance_valid(_baluchon):
+		_baluchon.queue_free()
+	_baluchon = null
+	if not laisse.is_empty():
+		_baluchon = Baluchon.new(laisse)
+		_placer(_baluchon, _heros.position)
+	_heros.position = point_de_reapparition()
 	_heros.velocity = Vector2.ZERO
+	EtatJoueur.reapparaitre()
+	sauvegarder()   # sinon, en quittant le jeu, on retrouverait la partie d'avant la mort
+
+
+## Juste devant le dernier feu allumé ou nourri ; s'il n'y en a pas : le point de départ (@).
+func point_de_reapparition() -> Vector2:
+	for feu in get_tree().get_nodes_in_group("feux"):
+		if feu.identifiant == EtatJoueur.dernier_feu:
+			return feu.position + Vector2(0, 14)
+	return _depart
+
+
+## Rassemble tout ce qui doit être gardé (joueur, heure, feux, objets récoltés, baluchon) et l'écrit.
+func sauvegarder() -> void:
+	var feux := {}
+	for feu in get_tree().get_nodes_in_group("feux"):
+		feux[feu.identifiant] = feu.etat()
+	var recoltes := {}
+	for objet in get_tree().get_nodes_in_group("recoltables"):
+		if not objet.disponible:
+			recoltes[objet.identifiant()] = objet.etat()
+	var baluchon = null
+	if is_instance_valid(_baluchon):
+		baluchon = {"x": _baluchon.position.x, "y": _baluchon.position.y, "contenu": _baluchon.contenu}
+	Sauvegarde.ecrire({
+		"version": 1,
+		"joueur": EtatJoueur.vers_dict(),
+		"temps": {"secondes": Temps.secondes, "total": Temps.total},
+		"feux": feux,
+		"recoltes": recoltes,
+		"baluchon": baluchon,
+	})
+	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
+
+
+## Reprend la partie sauvegardée : le héros repart du dernier feu.
+func _charger() -> void:
+	var donnees := Sauvegarde.lire()
+	if donnees.is_empty():
+		return
+	EtatJoueur.depuis_dict(donnees.get("joueur", {}))
+	Temps.secondes = float(donnees.get("temps", {}).get("secondes", 0.0))
+	Temps.total = float(donnees.get("temps", {}).get("total", 0.0))
+	var feux: Dictionary = donnees.get("feux", {})
+	for feu in get_tree().get_nodes_in_group("feux"):
+		if feux.has(feu.identifiant):
+			feu.restaurer(feux[feu.identifiant])
+	var recoltes: Dictionary = donnees.get("recoltes", {})
+	for objet in get_tree().get_nodes_in_group("recoltables"):
+		if recoltes.has(objet.identifiant()):
+			objet.restaurer(recoltes[objet.identifiant()])
+	var baluchon = donnees.get("baluchon")
+	if baluchon is Dictionary:
+		var contenu: Array = baluchon.get("contenu", [])
+		for objet in contenu:
+			objet.quantite = int(objet.quantite)
+		_baluchon = Baluchon.new(contenu)
+		_placer(_baluchon, Vector2(baluchon.x, baluchon.y))
+	_heros.position = point_de_reapparition()
 
 
 func largeur() -> int:
@@ -133,7 +208,7 @@ func lettre(position_px: Vector2) -> String:
 func est_praticable(position_px: Vector2) -> bool:
 	if lettre(position_px - Vector2(CASE, 0)) in ["=", "&"]:
 		return false  # moitié droite d'une bûche
-	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u"]
+	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F"]
 
 
 func _lire_carte() -> void:

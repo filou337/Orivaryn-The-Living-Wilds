@@ -1,0 +1,28 @@
+class_name Sauvegarde
+## Lit et écrit la sauvegarde de la partie : un fichier JSON dans le dossier de l'utilisateur
+## (user://sauvegarde.json). C'est la zone qui rassemble ce qu'il faut sauvegarder (voir Zone.sauvegarder).
+## Fiche : docs/fiches/mort_reapparition.md
+
+const CHEMIN := "user://sauvegarde.json"
+
+
+static func existe() -> bool:
+	return FileAccess.file_exists(CHEMIN)
+
+
+static func ecrire(donnees: Dictionary) -> void:
+	var fichier := FileAccess.open(CHEMIN, FileAccess.WRITE)
+	if fichier == null:
+		push_error("Impossible d'écrire la sauvegarde : %s" % CHEMIN)
+		return
+	fichier.store_string(JSON.stringify(donnees, "\t"))
+
+
+static func lire() -> Dictionary:
+	var lu = JSON.parse_string(FileAccess.get_file_as_string(CHEMIN))
+	return lu if lu is Dictionary else {}
+
+
+static func effacer() -> void:
+	if existe():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CHEMIN))

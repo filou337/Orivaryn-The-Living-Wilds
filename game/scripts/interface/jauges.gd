@@ -36,6 +36,13 @@ func _draw() -> void:
 			couleur = couleur.lightened(0.6)
 		var plein := roundi(LONGUEUR * valeur / EtatJoueur.JAUGE_MAX)
 		draw_rect(Rect2(10, haut + 3, plein, 2), couleur)
+		if nom == "vie" and EtatJoueur.vie_max < EtatJoueur.JAUGE_MAX:
+			# Malus après la mort : la partie de la vie qu'on ne peut pas encore retrouver est hachurée.
+			var limite := roundi(LONGUEUR * EtatJoueur.vie_max / EtatJoueur.JAUGE_MAX)
+			for x in range(limite, LONGUEUR):
+				for y in 2:
+					if (x + y) % 2 == 0:
+						draw_rect(Rect2(10 + x, haut + 3 + y, 1, 1), Color(couleur, 0.5))
 		i += 1
 	if EtatJoueur.malade > 0.0:
 		draw_texture(_malade, Vector2(LONGUEUR + 14, 9))

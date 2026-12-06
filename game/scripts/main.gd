@@ -31,15 +31,24 @@ func _ready() -> void:
 	EtatJoueur.mort.connect(_mourir)
 
 
-## Mort provisoire (en attendant le feu de camp) : l'écran s'assombrit, le héros revient au départ,
-## jauges pleines, sac gardé. Fiche : docs/fiches/jauges_survie.md
+## La mort : l'écran s'assombrit, la zone s'occupe du reste (baluchon, retour au dernier feu, malus),
+## puis l'écran se rallume. Fiche : docs/fiches/mort_reapparition.md
 func _mourir() -> void:
 	var fondu := create_tween()
 	fondu.tween_property(_voile, "color:a", 1.0, 1.2)
-	fondu.tween_callback(_zone.ramener_heros_au_depart)
-	fondu.tween_callback(EtatJoueur.reapparaitre)
+	fondu.tween_callback(_zone.mourir)
 	fondu.tween_interval(0.6)
 	fondu.tween_property(_voile, "color:a", 0.0, 1.0)
+
+
+## F9 (outil de test) : efface la sauvegarde et recommence une partie neuve.
+func _unhandled_input(evenement: InputEvent) -> void:
+	if evenement.is_action_pressed("effacer_sauvegarde"):
+		Sauvegarde.effacer()
+		EtatJoueur.reinitialiser()
+		Temps.secondes = 0.0
+		Temps.total = 0.0
+		get_tree().reload_current_scene()
 
 
 func _process(_delta: float) -> void:

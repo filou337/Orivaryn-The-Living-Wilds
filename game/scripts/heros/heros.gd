@@ -40,7 +40,7 @@ var _camera: Camera2D
 var _eau: Node2D                       # dessine l'eau sur ses pieds et les éclaboussures, dans le gué
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
 var _prochaine_eclaboussure := 0.0
-var _cible: Recoltable                 # l'objet qu'on ramasserait en appuyant sur Action
+var _cible: Node2D                     # ce qu'on ramasserait / utiliserait en appuyant sur Action
 var _point_eau := Vector2.INF          # point d'eau où l'on boirait (Vector2.INF : pas d'eau à portée)
 var _ramasse := 0.0                    # temps restant accroupi
 var _indications: Node2D               # icône « main » et messages, dessinés par-dessus le monde
@@ -132,13 +132,17 @@ func _physics_process(delta: float) -> void:
 		bruit = Bruit.IMMOBILE
 	_animer(entree, bouge, court)
 
-	_cible = _chercher_recoltable()
+	EtatJoueur.pres_du_feu = _pres_d_un_feu()
+	_cible = _chercher_cible()
 	_point_eau = _chercher_eau() if _cible == null else Vector2.INF
 	var inventaire := get_tree().get_first_node_in_group("inventaire")
 	var sac_prend_l_action: bool = inventaire != null and inventaire.veut_action()   # manger depuis le sac
 	if Input.is_action_just_pressed("action") and not sac_prend_l_action:
-		if _cible:
+		if _cible is Recoltable:
 			_ramasser(_cible)
+		elif _cible:
+			_ramasse = DUREE_RAMASSE   # on se baisse (allumer le feu, reprendre le baluchon…)
+			_cible.call("interagir")
 		elif _point_eau != Vector2.INF:
 			_ramasse = DUREE_RAMASSE   # on se baisse pour boire
 			EtatJoueur.boire()
@@ -157,14 +161,16 @@ func _process(delta: float) -> void:
 	_indications.queue_redraw()
 
 
-## L'objet récoltable disponible le plus proche, à portée ; ceux qui sont devant le héros passent en premier.
-func _chercher_recoltable() -> Recoltable:
+## Le plus proche, à portée, de ce avec quoi on peut agir : objets à récolter (groupe « recoltables »)
+## et autres (groupe « interactifs » : feux, baluchon). Ce qui est devant le héros passe en premier.
+func _chercher_cible() -> Node2D:
 	var devant := {"bas": Vector2.DOWN, "haut": Vector2.UP, "cote": Vector2.LEFT if _sprite_jour.flip_h else Vector2.RIGHT}[regard] as Vector2
-	var meilleur: Recoltable = null
+	var meilleur: Node2D = null
 	var meilleur_score := INF
-	for noeud in get_tree().get_nodes_in_group("recoltables"):
-		var objet := noeud as Recoltable
-		if not objet.disponible:
+	var candidats := get_tree().get_nodes_in_group("recoltables") + get_tree().get_nodes_in_group("interactifs")
+	for noeud in candidats:
+		var objet := noeud as Node2D
+		if not objet.get("disponible"):
 			continue
 		var ecart := objet.global_position - global_position
 		if ecart.length() > PORTEE_RECOLTE:
@@ -190,6 +196,13 @@ func _chercher_eau() -> Vector2:
 	return Vector2.INF
 
 
+func _pres_d_un_feu() -> bool:
+	for feu in get_tree().get_nodes_in_group("feux"):
+		if feu.protege(global_position):
+			return true
+	return false
+
+
 func _ramasser(objet: Recoltable) -> void:
 	var gain := objet.gain()
 	if objet.recolter():
@@ -209,7 +222,7 @@ func _afficher_message(texte: String, couleur: Color) -> void:
 func _dessiner_indications() -> void:
 	var flotte: float = round(sin(Time.get_ticks_msec() / 250.0))   # petit mouvement de haut en bas
 	if _cible and _ramasse <= 0.0:
-		var pos := _cible.global_position - Vector2(4, _cible.hauteur + 9 + flotte)
+		var pos := _cible.global_position - Vector2(4, float(_cible.get("hauteur")) + 9 + flotte)
 		_indications.draw_texture(_icone_main, pos.round())
 	elif _point_eau != Vector2.INF and _ramasse <= 0.0:
 		_indications.draw_texture(_icone_main, (_point_eau - Vector2(4, 12 + flotte)).round())

@@ -18,7 +18,7 @@ Une seule tâche par session, choisie la veille.
 - [x] Boire à une rivière, cueillir des baies, jauges de faim et de soif
 
 **Semaine 4**
-- [ ] Barre de vie, feu de camp, réapparition
+- [x] Barre de vie, feu de camp, réapparition
 - [ ] Faire tester par 2 ou 3 proches, premier GIF
 
 ## En cours
