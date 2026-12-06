@@ -17,7 +17,7 @@ et en 2 versions de cheveux (`jour/` encre, `nuit/` brun kraft).
 
 - [ ] `P` Repos (respiration)
 - [ ] `P` Marche
-- [ ] `D` Course ❓ (ou une seule vitesse ?)
+- [ ] `D` Course (marche + course)
 - [ ] `D` Roulade (esquive)
 - [ ] `D` Frappe (une attaque)
 - [ ] `D` Récolter : cueillir / ramasser
@@ -27,26 +27,37 @@ et en 2 versions de cheveux (`jour/` encre, `nuit/` brun kraft).
 - [ ] `D` Grimper à l'arbre-refuge, rester perché, redescendre
 - [ ] `D` Touché (dégât), mort
 - [ ] `D` Allumer le feu de camp, s'asseoir près du feu (la pose « assis » existe déjà)
-- [ ] `V1` Dormir ❓ (passer la nuit au feu de camp ?)
+- [ ] `V1` Dormir au feu de camp (passer la nuit)
 - [ ] `V1` Fabriquer (animation courte)
 - [ ] `V1` Animations de joie / ambiance : bâillement, regarder autour (réutiliser la mascotte)
 
-## 2. La créature cachée (1 espèce en V1)
+## 2. Créatures dangereuses
 
-- [ ] `D` Concept : à quoi elle ressemble, où elle vit, ce qu'elle « veut » ❓
+Des animaux de la forêt (grizzly, sanglier / phacochère…) et des créatures plus étranges, pas forcément
+réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (voir la fin du document).
+
+**La créature cachée (signature du jeu, craint la lumière)**
+- [ ] `D` Concept : apparence, habitat, ce qu'elle cherche
 - [ ] `D` Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces au sol, silence des oiseaux
 - [ ] `D` Animations : cachée, rôde, soupçonne (s'arrête, écoute), traque, attaque surprise, touchée, fuit, perd la trace
 - [ ] `D` Comportements : rôder → soupçonner → traquer → attaquer → perdre la trace
 - [ ] `D` Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge
-- [ ] `D` Réaction à la lumière (torche, feu) ❓
+- [ ] `D` Fuit la lumière (torche, feu, lanterne)
 - [ ] `D` Sons : bruissements, souffle, cri d'attaque
+- [ ] `D` Ne repère pas le héros caché dans les herbes hautes, sauf s'il l'avait déjà vu
 
-## 3. Faune et habitants (non dangereux) ❓
+**Animaux dangereux (chaque espèce : concept, ~6 animations, comportement, sons)**
+- [ ] `V1` ❓ Sanglier / phacochère : charge en ligne droite, on l'esquive par une roulade
+- [ ] `V1` ❓ Grizzly : puissant, on lui échappe en grimpant à l'arbre-refuge
+- [ ] `V1` ❓ Autres créatures étranges qui craignent la lumière
 
-Non prévus dans l'étude, mais « The Living Wilds » appelle un peu de vie.
+## 3. Faune et habitants (non dangereux)
 
-- [ ] `V1` ❓ Petits animaux d'ambiance : oiseaux qui s'envolent, lapins, papillons, lucioles la nuit, poissons
-- [ ] `V1` ❓ Personnages secondaires (recolorations du héros) : survivant, marchand
+- [ ] `V1` Lapins, cerfs : fuient quand le héros approche
+- [ ] `V1` Oiseaux qui s'envolent (et qui se taisent quand une créature approche : indice d'instinct)
+- [ ] `V1` Papillons, lucioles la nuit, poissons
+- [ ] `V1` Personnages secondaires (recolorations du héros) : survivant, marchand
+- [ ] `V1` ❓ Chasse / pêche (viande, poisson) : seulement si on le décide
 
 ## 4. Décors (tilesets 16 × 16, vue 3/4)
 
@@ -56,7 +67,7 @@ Non prévus dans l'étude, mais « The Living Wilds » appelle un peu de vie.
 - [ ] `D` Rivière / étang : eau animée, berges, gué ou pierres de passage
 - [ ] `D` Falaises et dénivelés vus en 3/4 (bords, angles, escaliers naturels)
 - [ ] `D` Entrée de grotte
-- [ ] `V1` Variantes pour 3 zones extérieures (ambiances différentes : clairière, sous-bois dense, bord de falaise ❓)
+- [ ] `V1` Variantes pour 3 zones extérieures (ambiances : ❓ voir la fin du document)
 
 **Ruines anciennes**
 - [ ] `D` Dalles, murets écroulés, colonnes, débris
@@ -79,9 +90,9 @@ Non prévus dans l'étude, mais « The Living Wilds » appelle un peu de vie.
 - [ ] `P` Arbre (forme simple), buisson à baies
 - [ ] `D` Arbre feuillu (2 tailles), conifère, arbre mort
 - [ ] `D` **Arbre-refuge** (on peut y grimper) : reconnaissable sans être trop évident
-- [ ] `D` Souche (arbre coupé) ❓ (les arbres repoussent ?)
-- [ ] `D` Buisson à baies : plein, vide, (repousse ❓)
-- [ ] `D` Herbes hautes (cachette : le héros y est moins repérable ❓)
+- [ ] `D` Souche (arbre coupé), jeune pousse, arbre qui repousse
+- [ ] `D` Buisson à baies : plein, vide, qui repousse
+- [ ] `D` Herbes hautes : cachette (efficace seulement si la créature n'a pas déjà vu le héros)
 - [ ] `D` Buissons, fougères, fleurs, champignons, roseaux au bord de l'eau
 - [ ] `V1` Lianes, racines, arbres géants près des ruines
 
@@ -93,7 +104,7 @@ Non prévus dans l'étude, mais « The Living Wilds » appelle un peu de vie.
 - [ ] `D` Pierre (rochers, cailloux au sol)
 - [ ] `D` Silex (pour le feu et les outils)
 - [ ] `D` Fibres / herbes (cordes, bandages)
-- [ ] `D` Champignons (comestibles ; toxiques ❓)
+- [ ] `D` Champignons comestibles et champignons toxiques (à apprendre à reconnaître)
 - [ ] `V1` Résine (torches qui durent plus longtemps ❓)
 - [ ] `V1` Ressource rare de grotte (×3, une par grotte) : **ouvre la zone suivante**
 - [ ] `V1` ❓ Viande / poisson (seulement si on ajoute la faune et la pêche)
@@ -104,7 +115,7 @@ Pour chaque ressource : sprite dans le monde + icône d'inventaire 16 × 16 + en
 
 - [ ] `P` Feu de camp (point de réapparition)
 - [ ] `D` Gourde (transporter de l'eau)
-- [ ] `D` Torche (lumière dans les grottes, durée limitée ❓)
+- [ ] `D` Torche (lumière, éloigne les créatures, s'use)
 - [ ] `D` Hache (couper le bois)
 - [ ] `D` Bâton / lance (la frappe)
 - [ ] `V1` Pioche (casser la pierre, accès à la ressource rare)
@@ -112,7 +123,7 @@ Pour chaque ressource : sprite dans le monde + icône d'inventaire 16 × 16 + en
 - [ ] `V1` Bandage (soigne la vie)
 - [ ] `V1` Repas cuits au feu : baies cuites, champignons grillés (rassasient plus)
 - [ ] `V1` Lanterne (lumière durable)
-- [ ] `V1` Sac (plus de place dans l'inventaire) ❓
+- [ ] `V1` Sacs successifs : l'inventaire s'agrandit
 - [ ] `V1` 2 à 4 objets liés à la progression (clés, offrandes aux ruines ❓)
 
 Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans `game/data/recettes.json`.
@@ -145,8 +156,8 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 
 **V1**
 - [ ] `V1` Progression : ressource rare → nouvelle zone
-- [ ] `V1` Repousse des ressources ❓
-- [ ] `V1` Carte ou boussole ❓
+- [ ] `V1` Repousse des ressources (arbres, buissons)
+- [ ] `V1` Carte et boussole
 - [ ] `V1` Fin du jeu, générique
 - [ ] `V1` Options : volume, vibration, taille de l'interface, commandes
 - [ ] `V1` Équilibrage dans les fichiers de données
@@ -172,7 +183,8 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 - [ ] `D` Particules : feu, éclaboussures, poussière de roulade, feuilles
 - [ ] `D` Impact de frappe, flash quand on est touché
 - [ ] `D` Sac d'objets au sol après la mort
-- [ ] `V1` Transitions (fondu entre zones), effets météo légers ❓
+- [ ] `V1` Transitions (fondu entre zones)
+- [ ] `V1` Météo : pluie, brouillard (le brouillard réduit la vue : l'instinct compte encore plus)
 
 ## 11. Audio (CC0 / CC-BY, tout noté dans `audio/CREDITS.md`)
 
@@ -214,15 +226,12 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 
 ## Questions ouvertes (❓)
 
-1. Course : une seule vitesse, ou marche + course ?
-2. La créature : apparence, habitat, ce qu'elle cherche ? Craint-elle la lumière ?
-3. Faune non dangereuse et personnages secondaires dans la V1 ?
-4. Les arbres et les buissons repoussent-ils ?
-5. Les herbes hautes cachent-elles le héros de la créature ?
-6. Champignons toxiques ?
-7. Torche à durée limitée ?
-8. Dormir au feu de camp pour passer la nuit ?
-9. Carte ou boussole ?
-10. Sac pour agrandir l'inventaire ?
-11. Ambiances des 3 zones extérieures ?
-12. Météo (pluie, brouillard) en V1 ou plus tard ?
+1. Combien d'espèces dangereuses dans la V1 ? (voir le chiffrage dans `journal.md` du 2026-12-06)
+2. Ambiances des 3 zones extérieures : proposition dans `journal.md`, à valider.
+3. Chasse et pêche ?
+
+## Décisions déjà prises
+
+Marche + course · faune non dangereuse et personnages secondaires en V1 · ressources qui repoussent ·
+herbes hautes = cachette si la créature ne l'a pas vu · champignons toxiques · torche qui s'use ·
+dormir au feu de camp · carte et boussole · inventaire qui s'agrandit · météo en V1.

@@ -26,3 +26,41 @@ Une entrée par session ou par semaine : ce qui a été fait, ce qui a été dé
 - Mort selon la difficulté : facile (une partie gardée), moyen (tout tombe, récupérable), difficile (tout perdu, malus renforcé).
 - Biome V1 : forêt de lisière, ruines, grottes.
 - Chaîne Android prête : modèles d'export Godot 4.7.2, SDK Android (~/Android/Sdk, plateforme 36), Java 17, keystore de debug.
+
+### Décisions (contenu de la V1)
+
+- Marche + course ; faune paisible ; personnages secondaires ; ressources qui repoussent ; herbes hautes =
+  cachette (si la créature ne l'a pas déjà vu) ; champignons toxiques ; torche qui s'use ; dormir au feu ;
+  carte et boussole ; inventaire qui s'agrandit ; météo en V1.
+- Créatures : animaux de la forêt (grizzly, sanglier/phacochère, lapin, cerf…) et créatures étranges qui
+  craignent la lumière.
+
+### Chiffrage de ces ajouts (à décider)
+
+| Ajout | Heures estimées |
+|---|---|
+| Faune paisible (lapins, cerfs, oiseaux, poissons, lucioles) | 30–50 |
+| Personnages secondaires (survivant, marchand, échanges simples) | 30–50 |
+| Animaux dangereux : chaque espèce en plus | 20–40 |
+| Météo (pluie, brouillard) | 15–25 |
+| Carte et boussole | 15–25 |
+| Dormir, repousse, cachette, champignons toxiques, usure de la torche, sacs | 25–40 |
+| **Total (avec sanglier + grizzly)** | **~155–270** |
+
+V1 : ~480–720 h → **~635–990 h**. Play Store : ~550–850 h → **~700–1 100 h**, soit environ
+**3 à 4 ans à 6 h/semaine** (au lieu de 2,5) ou **~2 ans à 10 h/semaine**. La démo ne change pas.
+
+### Proposition : les 3 zones extérieures
+
+1. **La Lisière** : clairière, rivière claire, ruines effondrées, baies. Zone calme d'apprentissage ;
+   lapins, cerfs. Grotte 1 : **la Gueule**, peu profonde.
+2. **Le Bois-Noir** : forêt profonde dont la canopée cache le soleil ; sombre même le jour, torche utile
+   en surface, brouillard fréquent, champignons (dont toxiques), sangliers. Intérieur 2 : **le Sanctuaire
+   des Veilleurs**, ruine enterrée.
+3. **Le Marais des Brumes** : de l'eau partout mais non potable, il faut la faire bouillir au feu ; sol qui
+   ralentit, brouillard, créatures nocturnes. Grotte 3 : **les Racines**, sous un arbre géant ; la fin.
+
+Chaque zone met à l'épreuve une ressource différente : la Lisière apprend, le Bois-Noir joue sur la
+lumière et la peur, le Marais sur la soif.
+Alternative pour la zone 3 : **les Crêtes**, falaises venteuses, peu d'eau et de nourriture, grizzly, vue
+sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
