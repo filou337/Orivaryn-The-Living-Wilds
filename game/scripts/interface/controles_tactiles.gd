@@ -7,6 +7,9 @@ extends Node2D
 ## Sur PC, un clic de souris fait comme un doigt : pratique pour tester.
 ##
 ## Chaque bouton « appuie » sur une action du jeu (comme une touche du clavier) tant qu'on le touche.
+##
+## Paramètres (fiche docs/fiches/parametres.md) : gaucher (joystick à droite, boutons courir et main à gauche),
+## taille et visibilité des boutons, affichage sur PC (auto / toujours / jamais), taille de l'interface (bouton sac).
 
 const RAYON := 20.0       # jusqu'où le pouce peut s'éloigner du centre du joystick
 const ZONE_MORTE := 0.15  # en dessous, on considère que le pouce ne pousse pas
@@ -21,17 +24,52 @@ var _icone_main: Texture2D = load("res://assets/interface/main.png")
 var _icone_sac: Texture2D = load("res://assets/interface/sac.png")
 
 
+func _ready() -> void:
+	add_to_group("controles_tactiles")
+	_ecran_touche = Parametres.val("tactile_pc") == "toujours" and not Parametres.est_mobile()
+
+
 ## Les boutons : action du jeu, centre (selon la taille de l'écran), rayon.
 func _boutons() -> Array:
 	var taille := get_viewport_rect().size
+	var t := Parametres.echelle_boutons()
+	var i := Parametres.echelle_interface()
+	var courir := Vector2(taille.x - 28 * t, taille.y - 28 * t)
+	var action := Vector2(taille.x - (34 + 28 * t), taille.y - 22 * t)
+	if Parametres.val("gaucher"):   # en miroir : les boutons passent à gauche
+		courir.x = taille.x - courir.x
+		action.x = taille.x - action.x
 	return [
-		{"action": "courir", "centre": Vector2(taille.x - 28, taille.y - 28), "rayon": 14.0},
-		{"action": "action", "centre": Vector2(taille.x - 62, taille.y - 22), "rayon": 14.0},
-		{"action": "inventaire", "centre": Vector2(taille.x - 33, 12), "rayon": 9.0},
+		{"action": "courir", "centre": courir, "rayon": 14.0 * t},
+		{"action": "action", "centre": action, "rayon": 14.0 * t},
+		{"action": "inventaire", "centre": Vector2(taille.x - 33 * i, 12 * i), "rayon": 9.0 * i},
 	]
 
 
+## Les commandes tactiles sont-elles actives ? Sur PC, « Jamais » les coupe (souris comprise).
+func _actives() -> bool:
+	return Parametres.est_mobile() or Parametres.val("tactile_pc") != "jamais"
+
+
+## Lâche tout (à l'ouverture des paramètres : sinon le héros continuerait de marcher pendant la pause).
+func tout_lacher() -> void:
+	_doigt_joystick = -1
+	Commandes.vecteur_tactile = Vector2.ZERO
+	for action in _doigts_boutons:
+		Input.action_release(action)
+	_doigts_boutons.clear()
+	queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()   # suit les changements de paramètres
+
+
 func _input(evenement: InputEvent) -> void:
+	if not _actives():
+		return
+	if Parametres.val("tactile_pc") == "toujours":
+		_ecran_touche = true
 	if evenement is InputEventScreenTouch:
 		_ecran_touche = true
 		if evenement.pressed:
@@ -41,7 +79,10 @@ func _input(evenement: InputEvent) -> void:
 					_doigts_boutons[bouton.action] = evenement.index
 					Input.action_press(bouton.action)
 					sur_bouton = true
-			if not sur_bouton and _doigt_joystick == -1 and evenement.position.x < get_viewport_rect().size.x / 2:
+			var cote_joystick: bool = evenement.position.x < get_viewport_rect().size.x / 2
+			if Parametres.val("gaucher"):
+				cote_joystick = not cote_joystick
+			if not sur_bouton and _doigt_joystick == -1 and cote_joystick:
 				_doigt_joystick = evenement.index
 				_centre = evenement.position
 				_pouce = evenement.position
@@ -55,22 +96,24 @@ func _input(evenement: InputEvent) -> void:
 					Input.action_release(action)
 		queue_redraw()
 	elif evenement is InputEventScreenDrag and evenement.index == _doigt_joystick:
-		var ecart: Vector2 = (evenement.position - _centre).limit_length(RAYON)
+		var rayon := RAYON * Parametres.echelle_boutons()
+		var ecart: Vector2 = (evenement.position - _centre).limit_length(rayon)
 		_pouce = _centre + ecart
-		var vecteur := ecart / RAYON
+		var vecteur := ecart / rayon
 		Commandes.vecteur_tactile = vecteur if vecteur.length() > ZONE_MORTE else Vector2.ZERO
 		queue_redraw()
 
 
 func _draw() -> void:
-	if not _ecran_touche:
+	if not _ecran_touche or not _actives():
 		return
+	var o := Parametres.opacite_boutons()
 	if _doigt_joystick != -1:
-		draw_arc(_centre, RAYON, 0, TAU, 32, Color(PAPIER, 0.4), 1.0)
-		draw_circle(_pouce, 7, Color(PAPIER, 0.5))
+		draw_arc(_centre, RAYON * Parametres.echelle_boutons(), 0, TAU, 32, Color(PAPIER, minf(0.4 * o, 1.0)), 1.0)
+		draw_circle(_pouce, 7 * Parametres.echelle_boutons(), Color(PAPIER, minf(0.5 * o, 1.0)))
 	for bouton in _boutons():
 		var centre: Vector2 = bouton.centre
-		draw_circle(centre, bouton.rayon, Color(PAPIER, 0.55 if _doigts_boutons.has(bouton.action) else 0.3))
+		draw_circle(centre, bouton.rayon, Color(PAPIER, minf((0.55 if _doigts_boutons.has(bouton.action) else 0.3) * o, 1.0)))
 		match bouton.action:
 			"courir":
 				for decalage in [-3, 2]:  # deux chevrons « >> »
@@ -80,4 +123,5 @@ func _draw() -> void:
 			"action":
 				draw_texture(_icone_main, (centre - Vector2(4, 4)).round())
 			"inventaire":
-				draw_texture(_icone_sac, (centre - Vector2(7, 7)).round())
+				var i := Parametres.echelle_interface()
+				draw_texture_rect(_icone_sac, Rect2((centre - Vector2(7, 7) * i).round(), Vector2(14, 14) * i), false)

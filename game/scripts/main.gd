@@ -28,6 +28,8 @@ func _ready() -> void:
 	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_voile.set_anchors_preset(Control.PRESET_FULL_RECT)
 	interface.add_child(_voile)
+	# Ajoutée en dernier : dessinée par-dessus tout, et reçoit les touches avant les commandes tactiles.
+	interface.add_child(FenetreParametres.new())
 	EtatJoueur.mort.connect(_mourir)
 
 

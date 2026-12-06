@@ -10,7 +10,10 @@ const GRIS := Color("8A8378")
 
 
 func _process(_delta: float) -> void:
-	position = Vector2(get_viewport_rect().size.x - 12, 12)
+	var echelle := Parametres.echelle_interface()   # « Taille de l'interface : Grande » : × 2
+	scale = Vector2.ONE * echelle
+	position = Vector2(get_viewport_rect().size.x - 12 * echelle, 12 * echelle)
+	visible = Parametres.val("horloge")
 	queue_redraw()
 
 
