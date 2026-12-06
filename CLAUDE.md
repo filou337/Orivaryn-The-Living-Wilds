@@ -12,6 +12,10 @@ Cadrage complet : `docs/etude/Orivaryn_etude_faisabilite_v0.4.pdf`, `docs/vision
 - Code **simple** avant tout : pas d'abstraction prématurée, pas de plugin sans raison.
 - Une tâche par session (voir `docs/kanban.md`). Toute idée hors périmètre va dans `docs/plus-tard.md`.
 - Après une session utile, ajouter une ligne dans `docs/journal.md`.
+- **Rien n'est créé sans fiche validée.** Avant de dessiner ou de coder un personnage, une créature, un animal,
+  un décor, un objet ou un système, rédiger sa fiche dans `docs/fiches/` (modèle : `_modele.md`) et la faire
+  valider par le porteur. Poser beaucoup de questions : apparence, caractéristiques, comportement, interactions.
+  Ne jamais inventer un comportement non validé ; en cas de doute, demander.
 
 ## Périmètre V1
 
