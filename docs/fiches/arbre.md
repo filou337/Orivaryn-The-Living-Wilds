@@ -19,6 +19,13 @@ transparent quand le héros passe dessous.
   | Saule | branches tombantes | seulement au bord de l'eau |
 - Le tronc et le feuillage sont deux images séparées (pour la transparence).
 
+## Bouleau (décidé le 2026-12-06)
+- Silhouette **élancée** : plus haut et plus fin que le chêne, couronne ovale et **aérée** ; on voit des bouts
+  de branches blanches dans les trous du feuillage.
+- Feuillage **vert clair et jaune** (vert mousse → vert lumière + touches de sable).
+- Tronc **blanc** : papier côté lumière, pierre claire côté ombre, **stries encre** horizontales.
+- **Écorce récoltable** sans abattre l'arbre : excellent allume-feu (feu de camp, torches).
+
 ## Comportement
 - **Vent** : la couronne ondule doucement (4 images très lentes, décalées d'un arbre à l'autre) ;
   une feuille tombe de temps en temps.
@@ -36,10 +43,11 @@ transparent quand le héros passe dessous.
 | Élément | Étape |
 |---|---|
 | Chêne petit, chêne grand | D (en cours) |
-| Bouleau, pin, saule (petit + grand) | D |
+| Bouleau petit, bouleau grand | D (en cours) |
+| Pin, saule (petit + grand) | D |
 | Arbre-refuge (chêne) | D |
 | Souche, pousse, branches au sol | V1 (avec la récolte) |
 | Feuille qui tombe | D |
 
 ## Carte texte
-`T` grand chêne, `t` petit chêne (les autres espèces auront leurs lettres).
+`T` grand chêne, `t` petit chêne, `B` grand bouleau, `b` petit bouleau.

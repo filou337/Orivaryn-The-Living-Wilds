@@ -8,10 +8,18 @@ extends StaticBody2D
 
 const DUREE_IMAGE_VENT := 0.45   # secondes par image d'ondulation
 const OPACITE_DERRIERE := 0.45   # opacité du feuillage quand le héros est derrière
-const FEUILLE := [Color("7E8F55"), Color("A7B067")]  # vert tendre, vert lumière
+## Couleurs des feuilles qui tombent, par espèce.
+const FEUILLES := {
+	"chene": [Color("7E8F55"), Color("A7B067")],                   # vert tendre, vert lumière
+	"bouleau": [Color("A7B067"), Color("E3CD8B"), Color("7E8F55")],  # vert lumière, sable, vert tendre
+}
 ## Hauteur du tronc visible sous le feuillage, en pixels (sert à savoir où commence le feuillage).
 const TRONC_VISIBLE := {"grand": 26, "petit": 16}
-const COLLISION := {"grand": Vector2(10, 4), "petit": Vector2(6, 3)}
+## Taille de la collision (base du tronc), par espèce et par taille.
+const COLLISION := {
+	"chene": {"grand": Vector2(10, 4), "petit": Vector2(6, 3)},
+	"bouleau": {"grand": Vector2(6, 3), "petit": Vector2(4, 2)},
+}
 
 var espece := "chene"
 var taille := "grand"
@@ -41,7 +49,7 @@ func _ready() -> void:
 	add_child(_couche_feuilles)
 	var forme := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
-	rectangle.size = COLLISION[taille]
+	rectangle.size = COLLISION[espece][taille]
 	forme.shape = rectangle
 	forme.position = Vector2(0, -rectangle.size.y / 2)
 	add_child(forme)
@@ -75,7 +83,7 @@ func _faire_tomber_feuilles(delta: float) -> void:
 		var largeur := _feuillage.texture.get_width() / 4.0
 		_feuilles.append({
 			"pos": Vector2(randf_range(-largeur * 0.35, largeur * 0.35), -TRONC_VISIBLE[taille] - randf_range(0, 8)),
-			"age": 0.0, "sol": randf_range(-2.0, 5.0), "couleur": FEUILLE.pick_random()})
+			"age": 0.0, "sol": randf_range(-2.0, 5.0), "couleur": FEUILLES[espece].pick_random()})
 	for feuille in _feuilles:
 		feuille.age += delta
 		if feuille.pos.y < feuille.sol:

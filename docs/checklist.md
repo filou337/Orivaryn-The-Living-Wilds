@@ -106,6 +106,7 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 - [ ] `D` Pierre (rochers, cailloux au sol)
 - [ ] `D` Silex (pour le feu et les outils)
 - [ ] `D` Fibres / herbes (cordes, bandages)
+- [ ] `D` Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre)
 - [ ] `D` Champignons comestibles et champignons toxiques (à apprendre à reconnaître)
 - [ ] `V1` Résine (torches qui durent plus longtemps ❓)
 - [ ] `V1` Ressource rare de grotte (×3, une par grotte) : **ouvre la zone suivante**
