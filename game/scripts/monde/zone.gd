@@ -59,7 +59,13 @@ func _ready() -> void:
 				"s":
 					_placer(Arbre.new("saule", "petit"), pied)
 				"R":
-					_placer(Decor.new("rocher"), pied)
+					_placer(Rocher.new("moyen"), pied)
+				"G":
+					_placer(Rocher.new("gros"), pied + Vector2(8, 0))  # 2 × 2 cases : la lettre est la case en bas à gauche
+				"X":
+					_placer(Rocher.new("silex"), pied)
+				"c":
+					_placer(Rocher.new("caillou"), pied)
 				"L":
 					var lapin := Lapin.new()
 					lapin.zone = self
@@ -98,7 +104,7 @@ func lettre(position_px: Vector2) -> String:
 
 ## Un animal peut-il aller là ? (ni eau, ni arbre, ni rocher, ni bord)
 func est_praticable(position_px: Vector2) -> bool:
-	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R"]
+	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X"]
 
 
 func _lire_carte() -> void:
