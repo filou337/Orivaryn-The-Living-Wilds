@@ -47,9 +47,8 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 - [ ] `D` Ne repère pas le héros caché dans les herbes hautes, sauf s'il l'avait déjà vu
 
 **Animaux dangereux (chaque espèce : concept, ~6 animations, comportement, sons)**
-- [ ] `V1` ❓ Sanglier / phacochère : charge en ligne droite, on l'esquive par une roulade
-- [ ] `V1` ❓ Grizzly : puissant, on lui échappe en grimpant à l'arbre-refuge
-- [ ] `V1` ❓ Autres créatures étranges qui craignent la lumière
+- [ ] `V1` Sanglier (Bois-Noir) : charge en ligne droite, on l'esquive par une roulade
+- Grizzly et autres créatures étranges : mise à jour après la V1 (voir `plus-tard.md`)
 
 ## 3. Faune et habitants (non dangereux)
 
@@ -57,7 +56,7 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 - [ ] `V1` Oiseaux qui s'envolent (et qui se taisent quand une créature approche : indice d'instinct)
 - [ ] `V1` Papillons, lucioles la nuit, poissons
 - [ ] `V1` Personnages secondaires (recolorations du héros) : survivant, marchand
-- [ ] `V1` ❓ Chasse / pêche (viande, poisson) : seulement si on le décide
+- [ ] `V1` Chasse (lapin, cerf) et pêche
 
 ## 4. Décors (tilesets 16 × 16, vue 3/4)
 
@@ -67,7 +66,9 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 - [ ] `D` Rivière / étang : eau animée, berges, gué ou pierres de passage
 - [ ] `D` Falaises et dénivelés vus en 3/4 (bords, angles, escaliers naturels)
 - [ ] `D` Entrée de grotte
-- [ ] `V1` Variantes pour 3 zones extérieures (ambiances : ❓ voir la fin du document)
+- [ ] `D` **La Lisière** : clairière, rivière claire, ruines effondrées, baies
+- [ ] `V1` **Le Bois-Noir** : forêt dense et sombre même le jour, brouillard, champignons
+- [ ] `V1` **Le Marais des Brumes** : eau non potable, sol qui ralentit, roseaux, arbre géant
 
 **Ruines anciennes**
 - [ ] `D` Dalles, murets écroulés, colonnes, débris
@@ -107,7 +108,8 @@ réelles, qui **craignent la lumière**. Combien d'espèces dans la V1 : ❓ (vo
 - [ ] `D` Champignons comestibles et champignons toxiques (à apprendre à reconnaître)
 - [ ] `V1` Résine (torches qui durent plus longtemps ❓)
 - [ ] `V1` Ressource rare de grotte (×3, une par grotte) : **ouvre la zone suivante**
-- [ ] `V1` ❓ Viande / poisson (seulement si on ajoute la faune et la pêche)
+- [ ] `V1` Viande (chasse), poisson (pêche)
+- [ ] `V1` Eau du marais (non potable : à faire bouillir)
 
 Pour chaque ressource : sprite dans le monde + icône d'inventaire 16 × 16 + entrée dans `game/data/objets.json`.
 
@@ -121,7 +123,9 @@ Pour chaque ressource : sprite dans le monde + icône d'inventaire 16 × 16 + en
 - [ ] `V1` Pioche (casser la pierre, accès à la ressource rare)
 - [ ] `V1` Corde (fibres)
 - [ ] `V1` Bandage (soigne la vie)
-- [ ] `V1` Repas cuits au feu : baies cuites, champignons grillés (rassasient plus)
+- [ ] `V1` Repas cuits au feu : baies cuites, champignons grillés, viande, poisson (rassasient plus)
+- [ ] `V1` Canne à pêche, piège ou arc simple pour la chasse
+- [ ] `V1` Eau bouillie (marmite ou gourde chauffée au feu)
 - [ ] `V1` Lanterne (lumière durable)
 - [ ] `V1` Sacs successifs : l'inventaire s'agrandit
 - [ ] `V1` 2 à 4 objets liés à la progression (clés, offrandes aux ruines ❓)
@@ -201,9 +205,10 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 ## 12. Monde, niveaux et histoire
 
 - [ ] `P` Une petite zone de test : rivière, buissons, arbres, un feu
-- [ ] `D` Zone 1 : la lisière (tutoriel discret : boire, manger, fabriquer)
-- [ ] `D` Grotte 1 : sombre, torche indispensable, la créature
-- [ ] `V1` Zones 2 et 3, grottes / intérieurs 2 et 3
+- [ ] `D` Zone 1 : la Lisière (tutoriel discret : boire, manger, fabriquer)
+- [ ] `D` Grotte 1 : **la Gueule**, sombre, torche indispensable
+- [ ] `V1` Zone 2 : le Bois-Noir ; intérieur 2 : **le Sanctuaire des Veilleurs**
+- [ ] `V1` Zone 3 : le Marais des Brumes ; grotte 3 : **les Racines** (la fin)
 - [ ] `V1` Secrets (coins cachés, objets bonus)
 - [ ] `V1` Histoire des veilleurs : inscriptions dans les ruines, révélation de la fin
 - [ ] `V1` Placement de toutes les ressources, équilibrage du parcours (1 à 2 h)
@@ -226,12 +231,11 @@ Pour chaque objet : icône 16 × 16, sprite tenu en main si besoin, recette dans
 
 ## Questions ouvertes (❓)
 
-1. Combien d'espèces dangereuses dans la V1 ? (voir le chiffrage dans `journal.md` du 2026-12-06)
-2. Ambiances des 3 zones extérieures : proposition dans `journal.md`, à valider.
-3. Chasse et pêche ?
+1. À quelle version arrive la créature cachée ? (réponse « V1.00.03 » à préciser)
 
 ## Décisions déjà prises
 
 Marche + course · faune non dangereuse et personnages secondaires en V1 · ressources qui repoussent ·
 herbes hautes = cachette si la créature ne l'a pas vu · champignons toxiques · torche qui s'use ·
-dormir au feu de camp · carte et boussole · inventaire qui s'agrandit · météo en V1.
+dormir au feu de camp · carte et boussole · inventaire qui s'agrandit · météo en V1 · chasse et pêche ·
+sanglier en V1, grizzly après · zones : Lisière → Bois-Noir → Marais des Brumes.
