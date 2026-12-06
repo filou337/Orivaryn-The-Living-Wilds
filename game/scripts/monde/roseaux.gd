@@ -22,6 +22,16 @@ func _ready() -> void:
 	add_child(_sprite)
 	_temps = randf() * DUREE_IMAGE_CALME
 	_image = randi() % 4
+	add_child(Recoltable.new("roseaux", 20))  # on peut en arracher des fibres
+
+
+## Arrachés : la touffe disparaît jusqu'à la repousse.
+func quand_recolte() -> void:
+	visible = false
+
+
+func quand_repousse() -> void:
+	visible = true
 
 
 func _process(delta: float) -> void:

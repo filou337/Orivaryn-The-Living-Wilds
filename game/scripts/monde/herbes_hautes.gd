@@ -23,6 +23,7 @@ func _ready() -> void:
 	_sprite.offset = Vector2(-8, -16)
 	add_child(_sprite)
 	add_to_group("herbes_hautes")
+	add_child(Recoltable.new("herbes_hautes", 12))  # on peut en arracher des fibres
 	_temps = randf() * DUREE_IMAGE_CALME  # chaque touffe ondule à son rythme
 
 
@@ -33,6 +34,17 @@ func _process(delta: float) -> void:
 		_temps = 0.0
 		_image = (_image + 1) % 4
 		_sprite.frame = _image
+
+
+## Arrachée : la touffe disparaît, et la cachette avec, jusqu'à la repousse.
+func quand_recolte() -> void:
+	visible = false
+	remove_from_group("herbes_hautes")
+
+
+func quand_repousse() -> void:
+	visible = true
+	add_to_group("herbes_hautes")
 
 
 ## Le héros est-il dans cette case ?

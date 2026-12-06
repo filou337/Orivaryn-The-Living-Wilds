@@ -5,6 +5,8 @@ extends Node
 
 ## Secondes écoulées depuis le début de la journée en cours.
 var secondes := 0.0
+## Secondes de jeu écoulées depuis le début de la partie (sert aux délais de repousse).
+var total := 0.0
 ## "jour", "crepuscule", "nuit" ou "aube".
 var phase := "jour"
 ## 0 = plein jour, 1 = pleine nuit (passe progressivement au crépuscule et à l'aube).
@@ -22,6 +24,7 @@ func _process(delta: float) -> void:
 	var nuit := Reglages.val("temps", "nuit_s")
 	var aube := Reglages.val("temps", "aube_s")
 	secondes = fmod(secondes + delta * vitesse, jour + crepuscule + nuit + aube)
+	total += delta * vitesse
 
 	var t := secondes
 	if t < jour:
@@ -39,6 +42,12 @@ func _process(delta: float) -> void:
 	t -= nuit
 	var p := t / aube
 	_regler("aube", 1.0 - p, sin(p * PI))
+
+
+## Durée d'une journée complète, en secondes (jour + crépuscule + nuit + aube).
+func duree_jour() -> float:
+	return Reglages.val("temps", "jour_s") + Reglages.val("temps", "crepuscule_s") \
+		+ Reglages.val("temps", "nuit_s") + Reglages.val("temps", "aube_s")
 
 
 func est_nuit() -> bool:

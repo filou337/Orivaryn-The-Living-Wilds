@@ -86,3 +86,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-06 : eau et berges (profondeur, courant animé, berges, gué, roseaux, nénuphars, rochers dans l'eau), rampe bleu-vert ajoutée à la palette.
 - 2026-12-06 : lapin redessiné dans le style du héros (2 pelages, repos, broute, alerte, bond).
 - 2026-12-06 : oiseau (moineau mâle et femelle : repos, picore, sautille, vol). Fin de la série décors + animaux.
+- 2026-12-06 : récolte à la main (cailloux, brindilles, roseaux, herbes hautes, champignons), sac de 8 places, repousse, police pixel maison.

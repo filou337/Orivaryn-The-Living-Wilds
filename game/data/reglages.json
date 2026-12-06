@@ -8,6 +8,9 @@
 		"avance_camera": 32,
 		"facteur_gue": 0.5
 	},
+	"inventaire": {
+		"places": 8
+	},
 	"temps": {
 		"jour_s": 780,
 		"crepuscule_s": 60,
