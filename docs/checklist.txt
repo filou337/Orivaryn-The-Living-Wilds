@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 23 / 71 faits, 12 en partie
+  PARTIE 2 — DÉMO itch.io ......... 24 / 71 faits, 12 en partie
   PARTIE 3 — V1 PC ................ 4 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                23 / 71 faits, 12 en partie
+  PARTIE 2 — DÉMO itch.io                                                24 / 71 faits, 12 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -247,11 +247,12 @@ RÉSUMÉ
 
   SYSTÈMES
 
-  [~] Fabrication (recettes lues dans game/data/recettes.json)
-        [x] fiche (fabrication.md)  [x] dessin  [~] jeu  [x] test
-        Fait : à la main (torche, corde, bâton taillé) le 2026-12-07 · 0cd4e73. Reste : l'établi.
-  [ ] Outils : hache, pioche ; récolte selon l'outil
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Fabrication (recettes lues dans game/data/recettes.json)
+        [x] fiche (fabrication.md, etabli.md)  [x] dessin  [x] jeu  [x] test
+        Fait : à la main (torche, corde, bâton taillé) le 2026-12-07 · 0cd4e73.
+        Fait : l'établi (poser, démonter, onglet, 12 recettes, outils nécessaires, feu à poser) le 2026-12-07 · COMMIT.
+  [~] Outils : hache, pioche ; récolte selon l'outil
+        [x] fiche (etabli.md : l'objet)  [x] dessin  [~] jeu (fabriqués, tenus en main ; usages : plus tard)  [ ] test
   [~] Lumière : torche, feu, obscurité des grottes
         [x] fiche (feu_de_camp.md, torche.md)  [~] dessin  [~] jeu  [~] test
         Fait : halo du feu et de la torche la nuit (torche : d411839). Reste : obscurité des grottes.

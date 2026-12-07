@@ -1,8 +1,20 @@
 {
-	"_aide": "Les recettes (fiche docs/fiches/fabrication.md). a_la_main : se fabrique depuis l'onglet « Fabriquer » du sac (sinon : à l'établi, plus tard). ingredients : objet → quantité. donne / quantite : le résultat. duree_s : la barre de fabrication. L'ordre est celui de l'affichage (touches 1, 2, 3…).",
+	"_aide": "Les recettes (fiche docs/fiches/fabrication.md). a_la_main : onglet « Fabriquer » du sac ; etabli : onglet « Établi », près d'un établi (fiche docs/fiches/etabli.md). outils : il faut les avoir (sac ou main), ils ne sont pas retirés. ingredients : objet → quantité. donne / quantite : le résultat. duree_s : la barre de fabrication. L'ordre est celui de l'affichage (touches 1, 2, 3…).",
 	"recettes": [
 		{"id": "torche", "a_la_main": true, "ingredients": {"branche": 1, "ecorce": 1, "fibres": 1}, "donne": "torche", "quantite": 1, "duree_s": 3},
 		{"id": "corde", "a_la_main": true, "ingredients": {"fibres": 3}, "donne": "corde", "quantite": 1, "duree_s": 2},
-		{"id": "baton_taille", "a_la_main": true, "ingredients": {"branche": 1, "pierre": 1}, "donne": "baton_taille", "quantite": 1, "duree_s": 2}
+		{"id": "baton_taille", "a_la_main": true, "ingredients": {"branche": 1, "pierre": 1}, "donne": "baton_taille", "quantite": 1, "duree_s": 2},
+		{"id": "etabli", "a_la_main": true, "ingredients": {"bois": 4, "corde": 2, "pierre": 2}, "donne": "etabli", "quantite": 1, "duree_s": 4},
+		{"id": "feu_de_camp", "etabli": true, "ingredients": {"pierre": 6, "bois": 3}, "donne": "feu_de_camp", "quantite": 1, "duree_s": 4},
+		{"id": "hache", "etabli": true, "ingredients": {"baton_taille": 1, "pierre": 2, "corde": 1}, "donne": "hache", "quantite": 1, "duree_s": 4},
+		{"id": "pioche", "etabli": true, "ingredients": {"baton_taille": 1, "pierre": 3, "corde": 1}, "donne": "pioche", "quantite": 1, "duree_s": 4},
+		{"id": "pic", "etabli": true, "ingredients": {"branche": 1, "pierre": 1, "fibres": 1}, "donne": "pic", "quantite": 1, "duree_s": 3},
+		{"id": "couteau", "etabli": true, "ingredients": {"pierre": 2, "fibres": 1}, "donne": "couteau", "quantite": 1, "duree_s": 3},
+		{"id": "planche", "etabli": true, "ingredients": {"bois": 2}, "outils": {"hache": 1}, "donne": "planche", "quantite": 1, "duree_s": 3},
+		{"id": "pelle", "etabli": true, "ingredients": {"baton_taille": 1, "planche": 1, "corde": 1}, "donne": "pelle", "quantite": 1, "duree_s": 4},
+		{"id": "cordes", "etabli": true, "ingredients": {"fibres": 5}, "donne": "corde", "quantite": 2, "duree_s": 3},
+		{"id": "colle", "etabli": true, "ingredients": {"ecorce": 3, "bois": 1}, "outils": {"couteau": 1}, "donne": "colle", "quantite": 1, "duree_s": 3},
+		{"id": "gourde", "etabli": true, "ingredients": {"ecorce": 2, "corde": 1, "colle": 1}, "outils": {"couteau": 1}, "donne": "gourde", "quantite": 1, "duree_s": 4},
+		{"id": "torche_longue", "etabli": true, "ingredients": {"baton_taille": 1, "ecorce": 2, "corde": 1, "colle": 1}, "donne": "torche_longue", "quantite": 1, "duree_s": 4}
 	]
 }

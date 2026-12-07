@@ -25,6 +25,11 @@ func recettes_a_la_main() -> Array:
 	return recettes.filter(func(r): return r.get("a_la_main", false))
 
 
+## Les recettes de l'établi (onglet « Établi », près d'un établi).
+func recettes_etabli() -> Array:
+	return recettes.filter(func(r): return r.get("etabli", false))
+
+
 ## Un réglage de la difficulté choisie (reglages.json, survie → difficulte). Exemple : difficulte("risque_eau")
 func difficulte(cle: String) -> float:
 	return float(difficultes.get(EtatJoueur.difficulte, {}).get(cle, 0.0))
