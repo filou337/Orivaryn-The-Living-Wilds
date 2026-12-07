@@ -26,6 +26,7 @@ const LIGNES := [
 	{"cle": "taille_interface", "nom": "Taille interface"},
 	{"cle": "horloge", "nom": "Horloge"},
 	{"cle": "vibrations", "nom": "Vibrations"},
+	{"cle": "touches", "nom": "Touches", "bouton": true, "pc": true},
 	{"cle": "nouvelle_partie", "nom": "Nouvelle partie", "bouton": true},
 	{"cle": "reprendre", "nom": "Reprendre", "bouton": true},
 ]
@@ -41,10 +42,13 @@ var ouvert := false
 
 var _choisie := 0         # ligne choisie au clavier
 var _confirmer := 0.0     # > 0 : « Nouvelle partie » touché une fois, on attend la confirmation (secondes)
+var _touches: FenetreTouches   # la fenêtre « Touches » (PC), ouverte par-dessus celle-ci
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_touches = FenetreTouches.new()
+	add_child(_touches)   # enfant : il reçoit les touches avant ce nœud, et se dessine par-dessus
 
 
 func _process(delta: float) -> void:
@@ -101,6 +105,7 @@ func _input(evenement: InputEvent) -> void:
 
 func _basculer() -> void:
 	ouvert = not ouvert
+	_touches.ouvert = false
 	_confirmer = 0.0
 	_choisie = 0
 	get_tree().paused = ouvert
@@ -113,6 +118,8 @@ func _activer(index: int, sens: int) -> void:
 	match cle:
 		"reprendre":
 			_basculer()
+		"touches":
+			_touches.ouvrir()
 		"nouvelle_partie":
 			if _confirmer > 0.0:
 				get_tree().paused = false
@@ -155,6 +162,8 @@ func _draw() -> void:
 	if not ouvert:
 		return
 	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(ENCRE, 0.45))   # le jeu, assombri derrière
+	if _touches.ouvert:
+		return   # la fenêtre « Touches » se dessine à la place
 	var cadre := _cadre()
 	draw_rect(cadre, PAPIER)
 	draw_rect(Rect2(cadre.position + Vector2(0.5, 0.5), cadre.size - Vector2.ONE), ENCRE, false, 1.0)

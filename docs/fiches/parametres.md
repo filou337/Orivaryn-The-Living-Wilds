@@ -36,5 +36,20 @@ tactiles, affichage, vibrations et nouvelle partie.
 - Le bouton « Nouvelle partie » **quitte le sac** et vient ici.
 - Les paramètres (tout sauf la difficulté) sont gardés dans `user://parametres.json`, même après une nouvelle partie.
 
+## Changer les touches (PC seulement) — ajouté le 2026-12-07
+- Ligne **« Touches »** dans les Paramètres (PC seulement) : elle ouvre une seconde fenêtre (le jeu reste en pause).
+- Une ligne par commande : **haut, bas, gauche, droite, courir, action, sac, paramètres**, avec **deux touches**
+  chacune (principale et seconde). Les outils de test (T, F9), F11 et Entrée ne changent pas.
+- Toucher une case (ou la choisir au clavier puis Action / Entrée) : elle affiche « Appuie sur une touche... » ;
+  la touche suivante la remplace. **Échap annule.** **Retour arrière** vide la case (sauf si c'est la dernière
+  touche de la commande : il en faut au moins une).
+- **Touches réservées** (refusées, message « Touche réservée ») : Échap (annuler), Entrée (valider), F9, F11, T.
+- Si la touche sert déjà à une autre commande : **échange automatique** (l'autre commande récupère l'ancienne touche).
+- Boutons **« Touches par défaut »** (deux touches pour confirmer) et **« Retour »**.
+- Les touches sont reconnues par leur **position sur le clavier** (comme aujourd'hui) et affichées avec le nom
+  de ton clavier (Z en AZERTY, W en QWERTY). Gardées dans `user://parametres.json`, même après une nouvelle partie.
+- Par défaut : haut Z / flèche haut, bas S / flèche bas, gauche Q / flèche gauche, droite D / flèche droite,
+  courir Maj, action E / Espace, sac I / Tab, paramètres Échap / P (positions AZERTY).
+
 ## Questions ouvertes
 Aucune : fiche validée le 2026-12-06.
