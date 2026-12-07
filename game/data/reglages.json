@@ -31,6 +31,15 @@
 		"cout_faim": 1,
 		"cout_soif": 1
 	},
+	"roulade": {
+		"_aide": "Roulade du héros (C à l'arrêt). distance en pixels, durées en secondes. Fiche : docs/fiches/roulade.md",
+		"distance": 32,
+		"duree": 0.35,
+		"releve": 0.15,
+		"recharge": 0.8,
+		"cout_faim": 1,
+		"cout_soif": 1
+	},
 	"feu": {
 		"_aide": "Feu de camp. Durées en jours de jeu, portées en cases. Fiche : docs/fiches/feu_de_camp.md",
 		"cout_allumage": 3,
