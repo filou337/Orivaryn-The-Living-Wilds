@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 11 / 69 faits, 13 en partie
+  PARTIE 2 — DÉMO itch.io ......... 13 / 71 faits, 13 en partie
   PARTIE 3 — V1 PC ................ 1 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                11 / 69 faits, 13 en partie
+  PARTIE 2 — DÉMO itch.io                                                13 / 71 faits, 13 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -229,9 +229,9 @@ RÉSUMÉ
         [x] fiche (dash.md)  [x] dessin  [x] jeu  [x] test
   [x] Frappe (une attaque) ........................................ 2026-12-07 · ab0a791
         [x] fiche (frappe.md)  [x] dessin  [x] jeu  [x] test
-  [x] Récolte progressive (tenir Action, penché puis accroupi, cercle) ... 2026-12-07 · COMMIT
+  [x] Récolte progressive (tenir Action, penché puis accroupi, cercle) ... 2026-12-07 · 7534b33
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
-  [x] Frapper un arbre : 3 coups → 1 branche ; le soir, le bruit attire Mitis ... 2026-12-07 · COMMIT
+  [x] Frapper un arbre : 3 coups → 1 branche ; le soir, le bruit attire Mitis ... 2026-12-07 · 7534b33
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
   [ ] Couper (hache), casser (pioche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test

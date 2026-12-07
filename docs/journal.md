@@ -110,3 +110,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : Mitis agrandie (32 × 24, épaules massives, griffes, crête plus haute).
 - 2026-12-07 : oiseau de Mitis codé (yeux en facile, piqué en moyen, les deux en difficile).
 - 2026-12-07 : frappe codée (bâton, F + bouton poing) : Mitis au signal, oiseau en piqué, lapin → viande crue, buissons et herbes.
+- 2026-12-07 : récolte progressive (tenir Action), branches des arbres (3 coups), l'appel de Mitis le soir (10-20 s plus tard).
