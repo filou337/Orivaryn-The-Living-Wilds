@@ -57,6 +57,7 @@ Demandée par le porteur : « pas assez agressif quand je viens dans sa zone ».
   héros qui roule pourrait le faire charger sans fin. Pendant sa charge, l'ours **ne bloque pas** le passage
   (sinon son corps pousserait le héros hors du coin avant le coup).
 - Le coin couvre le grand chemin vers le gué : en moyen et difficile, passer par là près de lui le fait charger.
+  **Voulu** (décision du 2026-12-07) : un passage dangereux, qu'on contourne par l'herbe au nord ou qu'on passe avec une torche.
 
 ## Se protéger
 - **Reculer en marchant** (voir le tableau). Courir déclenche la charge.

@@ -21,6 +21,13 @@ Une seule tâche par session, choisie la veille.
 - [x] Barre de vie, feu de camp, réapparition
 - [ ] Faire tester par 2 ou 3 proches, premier GIF
 
+## Prochaines (demandées le 2026-12-07, dans cet ordre ; chacune avec sa fiche et ses questions)
+
+- [ ] Armes et chasse : lance (bâton taillé + silex + corde, à l'établi), couteau pour dépecer, arc et flèches ;
+      hache et pioche comptent comme armes ; tuer loup et ours (peau, viande), le cerf aussi
+- [ ] Pièges de plus en plus évolués (les plus simples ne font rien aux loups et à l'ours, ou ils les évitent)
+- [ ] Cabane construite par étapes (V1) ; l'intérieur en vue de côté attend la 1.1
+
 ## En cours
 
 - [ ] Build n°2 du prototype (survie complète) : à tester sur PC et téléphone, avec `docs/protocole_test.md`
