@@ -15,15 +15,15 @@ LÉGENDE
   Les fiches validées sont dans docs/fiches/ ; les idées hors périmètre vont dans docs/plus-tard.md.
 
 RÉSUMÉ
-  PARTIE 1 — PROTOTYPE ............ 63 / 74 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 2 / 67 faits, 9 en partie
+  PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
+  PARTIE 2 — DÉMO itch.io ......... 2 / 68 faits, 9 en partie
   PARTIE 3 — V1 PC ................ 1 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
 
 ################################################################################
-  PARTIE 1 — PROTOTYPE                                              63 / 74 faits, 1 en partie
+  PARTIE 1 — PROTOTYPE                                              64 / 75 faits, 1 en partie
   Critère de passage : boire, manger et survivre une nuit est agréable
   pendant 5 minutes pour 3 personnes extérieures.
 ################################################################################
@@ -46,6 +46,9 @@ RÉSUMÉ
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
   [x] Jambes redessinées : 16 × 18, pantalon kraft, chaussures encre, genoux qui plient   2026-12-06 · 30e4c55
         [x] fiche (jambes_heros.md)  [x] dessin  [x] jeu  [x] test
+        Retouche 2026-12-07 · 41a37f7 : de profil, membres qui se détachaient (restes gris, tête) corrigés.
+  [x] Course : vraie animation (6 images, foulées, envol, corps penché, bras) + poussière   2026-12-07 · c8a857d
+        [x] fiche (course_heros.md)  [x] dessin  [x] jeu  [x] test
   [x] Pieds dans l'eau et éclaboussures dans le gué ............ 2026-12-06 · 4744bc2
         [x] fiche (eau.md)  [x] dessin  [x] jeu  [x] test
 
@@ -208,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                2 / 67 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io                                                2 / 68 faits, 9 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -222,6 +225,9 @@ RÉSUMÉ
 
   [ ] Roulade (esquive, invulnérable pendant la roulade)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Dash : élan rapide pour aller plus vite ou esquiver (en plus de la roulade) — idée du 2026-12-07
+        [~] fiche (notée dans course_heros.md ; coût, durée, distance, touche à décider)  [ ] dessin  [ ] jeu  [ ] test
+        Effets voulus : images fantômes, traits de vitesse, gros nuage de poussière au départ et à l'arrivée.
   [ ] Frappe (une attaque)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Couper (hache), casser (pioche)
@@ -649,6 +655,7 @@ RÉSUMÉ
   (?) La garde (se protéger) : dans plus-tard.md, sauf si frappe et roulade ne suffisent pas en test.
   (?) Sous l'eau (1.1) : nager, plonger, respiration ?
   (?) Silex : se récolte à la main, ou seulement avec la pioche ?
+  (?) Dash : que coûte-t-il (faim, soif, temps de recharge) ? Quelle distance, quelle touche / quel bouton ?
 
   Corrigé en passant : l'ancienne checklist avait coché « Audio : boire, manger, fabriquer, feu qui
   crépite » alors que le jeu n'a encore aucun son. C'est décoché (PARTIE 2, AUDIO).
