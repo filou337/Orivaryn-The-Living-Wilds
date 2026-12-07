@@ -62,6 +62,6 @@ dans le sous-bois et les grottes, surtout la nuit, et qui bondit par surprise su
 ## Code (version simple, 2026-12-07)
 `game/scripts/creatures/mitis.gd` : machine à états (cachée le jour, rôde la nuit, s'approche d'un bruit,
 cherche puis perd la trace, signal, bond, fuite, absente). Cachette : lettre **M** dans la carte
-(`zone_test.txt`, dans les pins à l'est de la rivière). Pas encore fait : son oiseau, les indices, la frappe
+(`zone_test.txt`, dans les pins à l'est de la rivière). Son oiseau : `oiseau_mitis.gd` (fait le 2026-12-07). Pas encore fait : les indices, la frappe
 (la fonction `frapper()` est prête), la torche, les grottes.
 

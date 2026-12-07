@@ -44,6 +44,7 @@ var _retour_frappee := false
 var _regard := "cote"
 var _corps: AnimatedSprite2D
 var _yeux: AnimatedSprite2D       # les yeux, à part : ils brillent la nuit (voir _process)
+var _oiseau: OiseauMitis          # perché sur son dos (son rôle dépend de la difficulté)
 
 
 func _ready() -> void:
@@ -53,6 +54,9 @@ func _ready() -> void:
 	_yeux = _creer_sprite("mitis_yeux_%s_%s")
 	add_child(_corps)
 	add_child(_yeux)
+	_oiseau = OiseauMitis.new()
+	_oiseau.mitis = self
+	add_child(_oiseau)   # ajouté après : dessiné par-dessus elle
 	_aller(Etat.CACHEE)
 
 
@@ -69,7 +73,8 @@ func _process(delta: float) -> void:
 	test_reste = maxf(test_reste - delta, 0.0)
 	var heros := get_tree().get_first_node_in_group("heros") as Heros
 	var vivant := heros != null and EtatJoueur.en_vie
-	repere = vivant and _entend(heros)
+	# Elle repère le héros si elle l'entend, ou si son oiseau le voit (facile, difficile).
+	repere = vivant and (_entend(heros) or _oiseau.voit_heros)
 	match etat:
 		Etat.CACHEE:
 			_jouer("tapie")
@@ -239,6 +244,7 @@ func _aller(nouvel_etat: Etat) -> void:
 			_minuteur = DUREE_FUITE
 		Etat.ABSENTE:
 			visible = false
+			_oiseau.etat = OiseauMitis.Etat.PERCHE   # il revient avec elle
 			if _retour_frappee:
 				_minuteur = randf_range(_r("retour_frappee_min_s"), _r("retour_frappee_max_s"))
 			else:
@@ -258,11 +264,25 @@ func _mettre_a_jour_sprites() -> void:
 		if sprite.animation != complet:
 			sprite.play(complet)
 		sprite.speed_scale = VITESSE_ANIM_FUITE if etat == Etat.FUITE else 1.0
-	# Les yeux ne doivent pas être assombris par la nuit : on annule la teinte du CanvasModulate.
+	_yeux.modulate = modulation_yeux()
+
+
+## Les yeux ne doivent pas être assombris par la nuit : on annule la teinte du CanvasModulate.
+## (Utilisée aussi par l'oiseau.)
+func modulation_yeux() -> Color:
 	var teinte := Color.WHITE
 	for lumiere in get_tree().get_nodes_in_group("lumiere_monde"):
 		teinte = (lumiere as CanvasModulate).color
-	_yeux.modulate = Color(1.0 / maxf(teinte.r, 0.05), 1.0 / maxf(teinte.g, 0.05), 1.0 / maxf(teinte.b, 0.05))
+	return Color(1.0 / maxf(teinte.r, 0.05), 1.0 / maxf(teinte.g, 0.05), 1.0 / maxf(teinte.b, 0.05))
+
+
+## Pour l'oiseau : de quel côté elle regarde.
+func regard() -> String:
+	return _regard
+
+
+func vers_la_gauche() -> bool:
+	return _corps.flip_h
 
 
 func _jouer(nom: String) -> void:
