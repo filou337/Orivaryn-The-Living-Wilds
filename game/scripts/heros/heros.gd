@@ -289,6 +289,8 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_pressed("action") and not sac_prend_l_action:
 		if _cible is ArbreRefuge:
 			_commencer_montee(_cible)
+		elif _cible is Recoltable and _cible.refus() != "":
+			_afficher_message(_cible.refus(), ABRICOT)   # « Il faut un couteau » (dépecer)
 		elif _cible is Recoltable:
 			_recolte = _cible   # il commence à se baisser ; tant qu'on tient Action, le cercle se remplit
 			_recolte_temps = 0.0
@@ -546,6 +548,8 @@ func _ramasser(objet: Recoltable) -> void:
 	var gain := objet.gain()
 	if objet.recolter():
 		_ramasse = DUREE_RAMASSE
+		if not gain.has("donne"):
+			return   # plusieurs objets (le dépeçage) : le message vient d'EtatJoueur
 		var fiche := Reglages.objet(gain.donne)
 		var nom: String = fiche.get("nom", gain.donne) if int(gain.quantite) == 1 else fiche.get("pluriel", gain.donne)
 		_afficher_message("+%d %s" % [int(gain.quantite), nom], PAPIER)
@@ -742,7 +746,7 @@ func _commencer_frappe() -> void:
 		_animer(entree, false, false)   # il se tourne vers où on pousse
 	velocity = Vector2.ZERO
 	_frappe_reste = Reglages.val("frappe", "duree")
-	_frappe_recharge = _frappe_reste + Reglages.val("frappe", "recharge")
+	_frappe_recharge = _frappe_reste + EtatJoueur.recharge_frappe()   # la lance est plus lente
 	_frappe_faite = false
 	_coup_bruyant = false
 	for sprite in [_sprite_jour, _sprite_nuit]:
@@ -1100,6 +1104,14 @@ func _creer_sprite(variante: String) -> AnimatedSprite2D:
 
 ## Distance (en pixels) à laquelle les animaux d'une espèce entendent le héros, selon qu'il est
 ## immobile, qu'il marche ou qu'il court. `espece` = section de reglages.json ("lapin", "oiseaux"…).
+## Caché dans des herbes hautes (le cerf le repère moins bien, l'oiseau de Mitis ne le voit pas).
+func dans_herbes_hautes() -> bool:
+	for herbes in get_tree().get_nodes_in_group("herbes_hautes"):
+		if herbes.visible and herbes.contient(global_position):
+			return true
+	return false
+
+
 func portee_bruit(espece: String) -> float:
 	var cle: String = ["alerte_immobile", "alerte_marche", "alerte_course"][bruit]
 	return Reglages.val(espece, cle) * 16.0

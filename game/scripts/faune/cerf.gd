@@ -11,6 +11,11 @@ const ANIMATIONS := {"repos": 0.6, "broute": 0.35, "alerte": 1.0, "pied": 0.12, 
 
 var modele := "cerf"           # « cerf » ou « biche »
 var zone: Zone
+var harde: Node2D
+var vie := 0.0                 # fiche docs/fiches/chasse.md (6)
+var rayon_frappe := 8.0
+## Sa matière pour le poids des coups (fiche docs/fiches/impact.md).
+const matiere := "cerf"
 var _sprite: AnimatedSprite2D
 var _forme: CollisionShape2D
 var _vers_gauche := false
@@ -23,6 +28,8 @@ func _init(quel_modele := "cerf") -> void:
 
 
 func _ready() -> void:
+	vie = Reglages.val("chasse", "vie_cerf")
+	add_to_group("frappables")
 	_sprite = _creer_sprite()
 	add_child(_sprite)
 	_forme = CollisionShape2D.new()
@@ -32,6 +39,17 @@ func _ready() -> void:
 	_forme.position = Vector2(0, -2)
 	add_child(_forme)
 	_vers_gauche = randf() < 0.5
+
+
+## Frappé par le héros : c'est la harde qui décide (fiche docs/fiches/chasse.md).
+func recevoir_frappe() -> bool:
+	if not visible or harde == null:
+		return false
+	return harde.cerf_frappe(self)
+
+
+func vers_gauche() -> bool:
+	return _vers_gauche
 
 
 func jouer(nom: String) -> void:

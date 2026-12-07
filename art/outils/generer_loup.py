@@ -5,7 +5,7 @@ Usage : python3 art/outils/generer_loup.py            (écrit les planches)
 Sorties (copiées dans le jeu) :
   art/export/personnages/loup/loup_<animation>.png   cases de 32 × 20, sol en y = 19
   art/export/personnages/loup/apercu_loup.png        aperçu agrandi (jour, et nuit avec les yeux qui brillent)
-Animations : marche (4), course (4 : trot, charge, fuite), assis (1), hurle (2), gronde (2), dort (1).
+Animations : marche (4), course (4 : trot, charge, fuite), assis (1), hurle (2), gronde (2), dort (1), mort (1).
 Fiche : docs/fiches/loup.md
 
 La tête est dessinée pixel par pixel (TETES, une lettre = une couleur) ; le corps, les pattes et la queue sont
@@ -128,6 +128,10 @@ POSES = {
                     herisse=2)],
     "dort": [pose(corps=(14, 16, 7.5, 2.8), tete=(19, 13), sorte="dort", queue=((7, 17), (10, 19), (16, 19)),
                   pattes=[((19, 17.5), (22, 18.5), (25, 18.5), False)])],
+    # Mort (fiche docs/fiches/chasse.md) : couché sur le flanc, œil fermé, pattes raides tendues, queue à plat.
+    "mort": [pose(corps=(13, 15, 7.5, 2.6), tete=(19, 12.5), sorte="dort", queue=((6, 15.5), (3, 16.5), (0.5, 17)),
+                  pattes=[((8, 16.5), (5, 17.5), (2, 18), True), ((18, 16.5), (22, 17), (26, 17), True),
+                          ((9, 17), (6, 18.5), (3, 19), False), ((17, 17.5), (21, 18.5), (25, 19), False)])],
 }
 
 
@@ -247,7 +251,7 @@ def main():
                 planche.save(os.path.join(dossier, f"loup_{nom}.png"))
     print({nom: [oeil(p) for p in poses] for nom, poses in POSES.items()})
     os.makedirs(SORTIE, exist_ok=True)
-    apercu = Image.new("RGBA", (L * 14 + 30, HT * 2 + 12), H("5D7052"))
+    apercu = Image.new("RGBA", (L * 15 + 32, HT * 2 + 12), H("5D7052"))
     x = 2
     for nom in POSES:
         apercu.alpha_composite(planches[nom], (x, 4))

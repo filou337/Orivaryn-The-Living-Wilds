@@ -16,8 +16,8 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 26 / 71 faits, 12 en partie
-  PARTIE 3 — V1 PC ................ 9 / 57 faits, 1 en partie
+  PARTIE 2 — DÉMO itch.io ......... 27 / 71 faits, 11 en partie
+  PARTIE 3 — V1 PC ................ 9 / 57 faits, 3 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                26 / 71 faits, 12 en partie
+  PARTIE 2 — DÉMO itch.io                                                27 / 71 faits, 11 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -396,9 +396,9 @@ RÉSUMÉ
         [x] fiche (torche.md, fabrication.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu, ou fabriquée à la main)
   [ ] Hache (couper le bois)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [~] Bâton / lance (la frappe)
-        [x] fiche (fabrication.md)  [x] dessin  [~] jeu  [x] test
-        Fait : bâton taillé (frappe à 2 cases) · 0cd4e73. Reste : la lance.
+  [x] Bâton / lance (la frappe) · 2026-12-07 · COMMIT
+        [x] fiche (fabrication.md, chasse.md)  [x] dessin  [x] jeu  [x] test
+        Bâton taillé (frappe à 2 cases) · 0cd4e73 ; lance (3 cases, dégâts 4, à l'établi).
 
 --------------------------------------------------------------------------------
   ZONE : SOUS-SOL — Grotte 1 : la Gueule (sombre, peu profonde, torche indispensable)
@@ -425,7 +425,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         9 / 57 faits, 1 en partie
+  PARTIE 3 — V1 PC                                                         9 / 57 faits, 3 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -548,8 +548,9 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Personnages secondaires (recolorations du héros) : survivant, marchand
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Chasse (lapin, cerf) et pêche
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Chasse (lapin, cerf) et pêche
+        [x] fiche (chasse.md)  [x] dessin  [~] jeu  [~] test
+        Fait : vie des bêtes, loup, cerf, ours, mouton tuables, dépeçage au couteau · COMMIT. Reste : l'arc, la pêche.
   [ ] Sanglier (Bois-Noir) : charge en ligne droite, on l'esquive par une roulade
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
@@ -557,8 +558,9 @@ RÉSUMÉ
 
   [ ] Résine de pin (torches qui durent plus longtemps)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Viande (chasse), poisson (pêche)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Viande (chasse), poisson (pêche)
+        [x] fiche (chasse.md)  [x] dessin  [~] jeu  [~] test
+        Fait : viande, peaux, bois de cerf, graisse au dépeçage · COMMIT. Reste : le poisson.
   [ ] Eau du marais (non potable : à faire bouillir)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 

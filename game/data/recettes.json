@@ -16,6 +16,7 @@
 		{"id": "cordes", "etabli": true, "ingredients": {"fibres": 5}, "donne": "corde", "quantite": 2, "duree_s": 3},
 		{"id": "colle", "etabli": true, "ingredients": {"ecorce": 3, "bois": 1}, "outils": {"couteau": 1}, "donne": "colle", "quantite": 1, "duree_s": 3},
 		{"id": "gourde", "etabli": true, "ingredients": {"ecorce": 2, "corde": 1, "colle": 1}, "outils": {"couteau": 1}, "donne": "gourde", "quantite": 1, "duree_s": 4},
-		{"id": "torche_longue", "etabli": true, "ingredients": {"baton_taille": 1, "ecorce": 2, "corde": 1, "colle": 1}, "donne": "torche_longue", "quantite": 1, "duree_s": 4}
+		{"id": "torche_longue", "etabli": true, "ingredients": {"baton_taille": 1, "ecorce": 2, "corde": 1, "colle": 1}, "donne": "torche_longue", "quantite": 1, "duree_s": 4},
+		{"id": "lance", "etabli": true, "ingredients": {"baton_taille": 1, "silex": 1, "corde": 1}, "donne": "lance", "quantite": 1, "duree_s": 4}
 	]
 }

@@ -20,6 +20,7 @@ var laine_a := 0.0           # quand sa laine aura repoussé (Temps.total) ; ava
 var but := Vector2.ZERO      # où le troupeau veut qu'il aille
 var fuit_reste := 0.0        # > 0 : il trottine loin du héros
 var rayon_frappe := 6.0
+var vie := 0.0               # fiche docs/fiches/chasse.md (4 : un coup de lance le tue)
 var hauteur := 14.0          # l'icône « main » au-dessus de lui
 var _sprite: AnimatedSprite2D
 var _image := ""
@@ -53,6 +54,15 @@ func recevoir_frappe() -> bool:
 		return false
 	troupeau.mouton_frappe(self)
 	return true
+
+
+## L'image du mouton mort (le même modèle, tondu ou non).
+func image_morte() -> String:
+	return "res://assets/sprites/faune/mouton/%s_mort.png" % _image
+
+
+func vers_gauche() -> bool:
+	return _vers_gauche
 
 
 func a_de_la_laine() -> bool:

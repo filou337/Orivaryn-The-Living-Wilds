@@ -49,10 +49,13 @@ var _coups := 0                      # charges lancées depuis que le héros est
 var _ignore := 0.0                   # > 0 : il ignore le héros (après un coup)
 var _mitis_vue := Vector2.ZERO
 var _depuis_empreinte := 0.0
+var vie := 0.0                       # fiche docs/fiches/chasse.md (30)
+var _retour_a := -1.0                # PARTI après une fuite (blessé) ou sa mort : Temps.total de son retour
 
 
 func _ready() -> void:
 	_coin = position
+	vie = _vie_max()
 	add_to_group("frappables")
 	add_to_group("ours")
 	_sprite = _creer_sprite()
@@ -217,6 +220,11 @@ func _process(delta: float) -> void:
 				if _minuteur <= 0.0:
 					_montrer(false)
 					_minuteur = _r("retour_mitis_s")
+			elif _retour_a >= 0.0:
+				if Temps.total >= _retour_a:   # guéri (2 jours), ou un nouvel ours (5 jours après sa mort)
+					_retour_a = -1.0
+					vie = _vie_max()
+					_minuteur = 0.0
 			elif _minuteur <= 0.0 and not _mitis_proche_du_coin():
 				position = _coin
 				modulate.a = 1.0
@@ -368,9 +376,57 @@ func _rentrer() -> void:
 func recevoir_frappe() -> bool:
 	if not visible or etat in [Etat.PARTI, Etat.MITIS]:
 		return false
-	if etat != Etat.CHARGE:
+	# La chasse (fiche docs/fiches/chasse.md) : double dégâts s'il ne s'occupait pas du héros (il mange, pêche,
+	# se repose, dort). Mort : son corps reste. Très blessé (1/3) : il s'enfuit et revient guéri 2 jours après.
+	var surprise := etat in [Etat.VIT, Etat.DORT]
+	vie -= EtatJoueur.degats_frappe() * (Reglages.val("chasse", "surprise") if surprise else 1.0)
+	if vie <= 0.0:
+		_mourir()
+	elif vie <= _vie_max() * Reglages.val("chasse", "ours_fuite"):
+		var heros := get_tree().get_first_node_in_group("heros") as Node2D
+		_partir_loin(heros.global_position if heros else global_position + Vector2.LEFT,
+			Reglages.val("chasse", "ours_guerison_jours"))
+		EtatJoueur.message.emit("L'ours s'enfuit, blessé", Color("E3CD8B"))
+	elif etat != Etat.CHARGE:
 		_charger()
 	return true
+
+
+func _vie_max() -> float:
+	return Reglages.val("chasse", "vie_ours")
+
+
+## Il s'en va à l'opposé de ce point, disparaît, et revient à son coin dans `jours` jours.
+func _partir_loin(depuis: Vector2, jours: float) -> void:
+	etat = Etat.PARTI
+	_minuteur = 3.0
+	_but = global_position + (global_position - depuis).normalized() * 6.0 * CASE
+	_retour_a = Temps.total + jours * Temps.duree_jour()
+
+
+## Tué : son corps reste là ; un nouvel ours arrive dans son coin 5 jours plus tard.
+func _mourir() -> void:
+	Corps.poser(get_parent(), global_position, "ours", "res://assets/sprites/faune/ours/ours_mort.png",
+		Corps.butin_de("ours"), _vers_gauche)
+	_montrer(false)
+	etat = Etat.PARTI
+	_minuteur = 0.0
+	_retour_a = Temps.total + Reglages.val("chasse", "retour_jours") * Temps.duree_jour()
+	position = _coin
+
+
+## Pour la sauvegarde : sa vie, et s'il est parti (blessé ou mort), quand il revient.
+func etat_sauve() -> Dictionary:
+	return {"vie": vie, "retour_a": _retour_a}
+
+
+func restaurer(donnees: Dictionary) -> void:
+	vie = float(donnees.get("vie", _vie_max()))
+	_retour_a = float(donnees.get("retour_a", -1.0))
+	if _retour_a >= 0.0:
+		etat = Etat.PARTI
+		_minuteur = 0.0
+		_montrer.call_deferred(false)
 
 
 func _a_la_lumiere(heros: Heros) -> bool:

@@ -18,12 +18,14 @@ const YEUX := {"marche": Vector2(22, 5), "course": Vector2(23, 7), "assis": Vect
 var meute: Node2D
 var zone: Zone
 var rayon_frappe := 6.0
+var vie := 0.0               # fiche docs/fiches/chasse.md (8)
 var _sprite: AnimatedSprite2D
 var _yeux: Node2D
 var _vers_gauche := false
 
 
 func _ready() -> void:
+	vie = Reglages.val("chasse", "vie_loup")
 	add_to_group("frappables")
 	add_to_group("loups")
 	_sprite = _creer_sprite()
@@ -31,6 +33,10 @@ func _ready() -> void:
 	_yeux = Node2D.new()
 	_yeux.draw.connect(_dessiner_yeux)
 	add_child(_yeux)
+
+
+func vers_gauche() -> bool:
+	return _vers_gauche
 
 
 func jouer(nom: String) -> void:

@@ -99,6 +99,29 @@
 		"croissance_jours": 5,
 		"troupeau_max": 5
 	},
+	"chasse": {
+		"_aide": "La chasse (fiche docs/fiches/chasse.md). vie_* : la vie de chaque bête (les dégâts des armes sont dans objets.json). surprise : multiplie les dégâts sur une bête qui n'a pas repéré le héros. depecer_s : temps à tenir Action, couteau en main. butin : ce que donne chaque bête (laine en plus pour un mouton pas tondu). corps_jours / os_jours : le corps non dépecé, puis le tas d'os, disparaissent. retour_jours : une bête tuée est remplacée. ours_fuite : sous cette part de sa vie, l'ours s'enfuit ; ours_guerison_jours : il revient guéri. herbes_alerte_cases / herbes_fuite_cases : caché dans les herbes hautes, la harde ne le repère et ne détale que si près.",
+		"vie_loup": 8,
+		"vie_cerf": 6,
+		"vie_ours": 30,
+		"vie_mouton": 4,
+		"surprise": 2,
+		"depecer_s": {"loup": 3, "cerf": 3, "biche": 3, "mouton": 3, "ours": 6},
+		"butin": {
+			"loup": {"peau_loup": 1, "viande_crue": 2},
+			"cerf": {"peau_cerf": 1, "viande_crue": 3, "bois_cerf": 1},
+			"biche": {"peau_cerf": 1, "viande_crue": 3},
+			"ours": {"peau_ours": 1, "viande_crue": 5, "graisse": 1},
+			"mouton": {"viande_crue": 2}
+		},
+		"corps_jours": 1,
+		"os_jours": 1,
+		"retour_jours": 5,
+		"ours_fuite": 0.334,
+		"ours_guerison_jours": 2,
+		"herbes_alerte_cases": 3,
+		"herbes_fuite_cases": 2
+	},
 	"impact": {
 		"_aide": "Le poids des coups (fiche docs/fiches/impact.md). cibles : ce qui se passe quand le héros frappe, selon ce qu'il touche : recul_cases (la cible recule), arret_s (le jeu se fige un instant), tremble_px / tremble_s (l'écran tremble), flash_s (la cible devient blanche), morceaux (poils, feuilles, brins, poussiere) et leur nombre et couleur, son (famille de sons : bois, bois_leger, pierre, chair, chair_fort, feuillage). heros : quand le héros est touché : arrêt, tremblement (tremble_px_ours pour l'ours), flash, bord rouge de l'écran (bord_s), sonné (sonne_s : ni bouger ni agir), invulnérable ensuite (invulnerable_s) ; l'ours le fait tomber : au_sol_s allongé, releve_s pour se relever. son_db : volume de base des sons ; variation_hauteur : hauteur au hasard (± 8 %).",
 		"cibles": {
@@ -110,7 +133,8 @@
 			"buisson": {"son": "feuillage"},
 			"herbes": {"son": "feuillage"},
 			"rocher": {"arret_s": 0.03, "tremble_px": 1, "tremble_s": 0.1, "morceaux": "poussiere", "nombre": 3, "couleur": "B3AC9E", "son": "pierre"},
-			"souche": {"son": "bois_leger"}
+			"souche": {"son": "bois_leger"},
+			"cerf": {"recul_cases": 0.5, "arret_s": 0.05, "tremble_px": 1, "tremble_s": 0.1, "flash_s": 0.1, "morceaux": "poils", "nombre": 3, "couleur": "C18845", "son": "chair"}
 		},
 		"heros": {"arret_s": 0.08, "tremble_px": 3, "tremble_px_ours": 4, "tremble_s": 0.25, "flash_s": 0.12, "bord_s": 0.4, "sonne_s": 0.3, "invulnerable_s": 0.6, "au_sol_s": 0.8, "releve_s": 0.15},
 		"son_db": -6,
@@ -222,10 +246,11 @@
 		"zoom": 1.25
 	},
 	"frappe": {
-		"_aide": "Frappe du héros (touche F). portee_cases : distance devant lui ; duree : le coup (il ne bouge pas) ; recharge : temps avant le coup suivant. Fiche : docs/fiches/frappe.md",
+		"_aide": "Frappe du héros (touche F). portee_cases : distance devant lui ; duree : le coup (il ne bouge pas) ; recharge : temps avant le coup suivant ; degats : à mains nues (les armes ont les leurs dans objets.json). Fiche : docs/fiches/frappe.md",
 		"portee_cases": 1.5,
 		"duree": 0.25,
-		"recharge": 0.5
+		"recharge": 0.5,
+		"degats": 1
 	},
 	"roulade": {
 		"_aide": "Roulade du héros (C à l'arrêt). distance en pixels, durées en secondes. Fiche : docs/fiches/roulade.md",

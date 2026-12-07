@@ -5,7 +5,7 @@ Usage : python3 art/outils/generer_cerf.py            (écrit les planches)
 Sorties (copiées dans le jeu) :
   art/export/personnages/cerf/<cerf|biche>/<modele>_<animation>.png    cases de 32 × 26, sol en y = 25
   art/export/personnages/cerf/apercu_cerf.png                          aperçu agrandi
-Animations : repos (2), broute (2), alerte (1), pied (2), course (4), couche (1).
+Animations : repos (2), broute (2), alerte (1), pied (2), course (4), couche (1), mort (1).
 Fiche : docs/fiches/cerf.md
 
 Chaque pose est faite de formes simples (corps ovale, cou, tête, pattes, queue, bois) ; le contour encre est
@@ -28,11 +28,11 @@ L, HT = 32, 26
 # Une pose (cerf tourné vers la droite ; la biche est la même pose, plus petite et sans bois) :
 #   corps (cx, cy, rx, ry) ; cou (de, vers) ; tete (cx, cy) ; pattes : [(haut, bas)] ; queue (x, y) ; oreille (x, y)
 def pose(corps=(14, 15, 7.5, 3.6), cou=((20, 13), (23, 8)), tete=(24.5, 7.5), pattes=None, queue=(6, 13),
-         oreille=(23, 5), museau=1.0, couche=False):
+         oreille=(23, 5), museau=1.0, couche=False, mort=False):
     if pattes is None:
         pattes = [((9, 17), (9, 25)), ((11, 17), (11, 25)), ((18, 17), (18, 25)), ((20, 17), (20, 25))]
     return {"corps": corps, "cou": cou, "tete": tete, "pattes": pattes, "queue": queue, "oreille": oreille,
-            "museau": museau, "couche": couche}
+            "museau": museau, "couche": couche, "mort": mort}
 
 
 def bas(cou, tete, dy):
@@ -56,6 +56,10 @@ POSES = {
     ],
     "couche": [pose(corps=(14, 21, 8, 3.2), cou=((20, 20), (22, 15)), tete=(23.5, 14.5), oreille=(22, 12),
                     pattes=[((7, 23), (4, 24)), ((19, 23), (23, 24))], queue=(6, 20), couche=True)],
+    # Mort (fiche docs/fiches/chasse.md) : couché sur le flanc, la tête posée au sol, œil fermé, pattes raides.
+    "mort": [pose(corps=(13, 21, 8, 3.0), cou=((19, 21), (23, 22.5)), tete=(25, 23), oreille=(23, 20.5),
+                  pattes=[((7, 22.5), (1, 23.5)), ((18, 22.5), (27, 23.5)), ((8, 23.5), (2, 25)), ((17, 23.5), (26, 25))],
+                  queue=(5, 20), mort=True)],
 }
 # Les bois du cerf : des traits partant du haut de la tête (relatifs à la tête).
 BOIS_TRAITS = [((0, -2), (-2, -6)), ((-2, -6), (-4, -8)), ((-2, -6), (-1, -9)), ((-1, -4), (-4, -5)),
@@ -124,8 +128,10 @@ def dessiner(p, biche):
                 contour.putpixel(v, ENCRE)
     contour.alpha_composite(image)
     image = contour
-    # L'œil, le nez.
+    # L'œil (fermé : un petit trait), le nez.
     image.putpixel((round(tx + 0.5), round(ty - 0.5)), ENCRE)
+    if p["mort"]:
+        image.putpixel((round(tx - 0.5), round(ty - 0.5)), ENCRE)
     image.putpixel((min(L - 1, round(museau[0] + 0.5)), round(museau[1])), ENCRE)
     return image
 
@@ -145,7 +151,7 @@ def main():
                 os.makedirs(dossier, exist_ok=True)
                 planche.save(os.path.join(dossier, f"{modele}_{nom}.png"))
     os.makedirs(SORTIE, exist_ok=True)
-    apercu = Image.new("RGBA", (L * 12 + 26, HT * 2 + 12), H("5D7052"))
+    apercu = Image.new("RGBA", (L * 13 + 28, HT * 2 + 12), H("5D7052"))
     for r, modele in enumerate(("cerf", "biche")):
         x = 2
         for nom in POSES:

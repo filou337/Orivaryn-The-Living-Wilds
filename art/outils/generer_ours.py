@@ -5,7 +5,7 @@ Usage : python3 art/outils/generer_ours.py            (écrit les planches)
         python3 art/outils/generer_ours.py --apercu   (n'écrit que l'aperçu, pour valider)
 Sorties : art/export/personnages/ours/ours_<animation>.png (cases de 40 × 28, sol en y = 27), copiées dans
 game/assets/sprites/faune/ours/ ; apercu_ours.png et gros_plan_ours.png pour valider.
-Animations : marche (4), charge (4), dresse (2), grogne (2), patte (3), mange (2), peche (2), dort (1).
+Animations : marche (4), charge (4), dresse (2), grogne (2), patte (3), mange (2), peche (2), dort (1), mort (1).
 Fiche : docs/fiches/ours.md
 """
 import os
@@ -138,6 +138,10 @@ POSES = {
     ],
     "dort": [pose(corps=(17, 22, 11, 4.5), bosse=(22, 19, 5, 3), tete=(25, 20), sorte="dort",
                   pattes=[patte((24, 25), (28, 26), (32, 26.5), False)])],
+    # Mort (fiche docs/fiches/chasse.md) : couché sur le flanc, œil fermé, pattes raides tendues.
+    "mort": [pose(corps=(16, 23, 11, 4.2), bosse=(21, 20.5, 5, 2.8), tete=(25, 20.5), sorte="dort",
+                  pattes=[patte((8, 25), (5, 26), (2, 26.5), True), patte((22, 25), (28, 25.5), (33, 25.5), True),
+                          patte((10, 26), (6, 27), (3, 27), False), patte((23, 26), (29, 27), (35, 27), False)])],
 }
 
 

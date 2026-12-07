@@ -93,8 +93,9 @@ def pattes(a=0.0, b=0.0, c=0.0, d=0.0, haut=12):
             ((9.5, haut), (9.5 + b, 17), False), ((16.5, haut), (16.5 + d, 17), False)]
 
 
-def pose(corps=(12, 9.5, 6, 3.6), tete=(15, 3), bele=False, jambes=None, couche=False):
-    return dict(corps=corps, tete=tete, bele=bele, pattes=jambes if jambes is not None else pattes(), couche=couche)
+def pose(corps=(12, 9.5, 6, 3.6), tete=(15, 3), bele=False, jambes=None, couche=False, mort=False):
+    return dict(corps=corps, tete=tete, bele=bele, pattes=jambes if jambes is not None else pattes(), couche=couche,
+                mort=mort)
 
 
 POSES = {
@@ -108,6 +109,10 @@ POSES = {
                pose(corps=(12, 9.6, 6, 3.6), tete=(15, 3.6), jambes=pattes(0.5, 0.5, 0, 0))],
     "bele": [pose(tete=(15, 2), bele=True), pose(tete=(15, 2.5))],
     "couche": [pose(corps=(12, 13.4, 6.5, 3.4), tete=(15, 8.5), jambes=[], couche=True)],
+    # Mort (fiche docs/fiches/chasse.md) : couché sur le flanc, tête au sol, œil fermé, pattes raides.
+    "mort": [pose(corps=(11, 13, 6.5, 3.2), tete=(15.5, 11.5), mort=True,
+                  jambes=[((6, 15), (1.5, 16), True), ((15, 15), (21, 16), True),
+                          ((7, 15.5), (2.5, 17), False), ((14, 15.5), (20, 17), False)])],
 }
 
 
@@ -194,6 +199,8 @@ def dessiner(p, modele, tondu):
                 if lettre == "c" and tondu:
                     col = CLAIR
                 peindre({(tx + x, ty + y)}, col)
+                if p.get("mort") and lettre == "k" and x < len(ligne.rstrip(".")) - 1:
+                    peindre({(tx + x + 1, ty + y)}, ENCRE)   # l'œil fermé : un petit trait
     return avec_contour(c, L, HT)
 
 
