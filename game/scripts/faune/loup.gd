@@ -9,8 +9,9 @@ const ENCRE := Color("2A2620")
 const ABRICOT := Color("F0BE86")
 const ANIMATIONS := {"marche": 0.14, "course": 0.08, "assis": 1.0, "hurle": 0.6, "gronde": 0.12, "dort": 1.0}
 ## Où est l'œil dans la case (x, y), pour chaque animation (sorti par art/outils/generer_loup.py).
-const YEUX := {"marche": Vector2(22, 7), "course": Vector2(23, 8), "assis": Vector2(18, 4), "hurle": Vector2(18, 3),
-	"gronde": Vector2(22, 11), "dort": Vector2(22, 16)}
+## Endormi, il a les yeux fermés : pas d'éclat.
+const YEUX := {"marche": Vector2(22, 5), "course": Vector2(23, 7), "assis": Vector2(18, 4), "hurle": Vector2(20, 4),
+	"gronde": Vector2(22, 11)}
 
 var meute: Node2D
 var zone: Zone
@@ -65,9 +66,9 @@ func _process(_delta: float) -> void:
 
 ## La nuit, ses yeux brillent : 2 pixels abricot que l'obscurité n'assombrit pas.
 func _dessiner_yeux() -> void:
-	if Temps.facteur_nuit < 0.3 or not visible:
+	if Temps.facteur_nuit < 0.3 or not visible or not YEUX.has(_sprite.animation):
 		return
-	var oeil: Vector2 = YEUX.get(_sprite.animation, YEUX.marche)
+	var oeil: Vector2 = YEUX[_sprite.animation]
 	var x := (13.0 - oeil.x) if _vers_gauche else (oeil.x - 14.0)
 	var point := Vector2(x, oeil.y - 19.0)
 	var teinte := Color.WHITE

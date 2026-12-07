@@ -122,3 +122,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : pioche (rochers → pierres, silex ; éclats, case libre), pic (silex, 3 puis se reforme en 2 jours), pelle (arracher les souches, creuser : argile près de l'eau, sinon parfois un ver) ; sac ouvert : plus de commandes tactiles.
 - 2026-12-07 : cerf et biches : une harde (lettre D), broute à l'aube et au crépuscule, couchée le jour ; se fige, le cerf tape du pied, fuite en bonds ; fuit Mitis ; empreintes de sabots.
 - 2026-12-07 : loups : une meute de 2 ou 3 (lettre W), dort le jour, hurle au crépuscule (arcs à l'écran), rôde la nuit ; suit, gronde (sauf difficile), charge et mord ; feu, torche, refuge et 2 coups la repoussent ; part quand Mitis approche.
+- 2026-12-07 : loup redessiné plus détaillé (tête pixel par pixel, pelage en 4 gris, crocs au grognement, queue touffue).
