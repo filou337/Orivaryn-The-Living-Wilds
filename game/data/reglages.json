@@ -77,6 +77,21 @@
 		"battement_lent_s": 0.9,
 		"battement_rapide_s": 0.35
 	},
+	"cerf": {
+		"_aide": "Cerf et biches (fiche docs/fiches/cerf.md). alerte_* : à cette distance (cases) la harde se fige, selon que le héros est immobile, marche ou court. fuite_cases : plus près, elle détale. calme_apres_s : le héros ne s'approche plus depuis si longtemps : elle se calme. pied_s : le cerf tape du pied avant la fuite. vitesse_* : px/s. retour_* : la harde revient après (s). mitis_cases : Mitis si près : fuite. empreinte_tous_les_cases : une empreinte de sabots sur les chemins.",
+		"alerte_immobile": 3,
+		"alerte_marche": 6,
+		"alerte_course": 8,
+		"fuite_cases": 4,
+		"calme_apres_s": 2,
+		"pied_s": 0.5,
+		"vitesse_fuite": 150,
+		"vitesse_marche": 12,
+		"retour_min_s": 60,
+		"retour_max_s": 120,
+		"mitis_cases": 8,
+		"empreinte_tous_les_cases": 2
+	},
 	"outils": {
 		"_aide": "Pioche, pic, pelle (fiche docs/fiches/pioche_pelle.md). coups_* : coups nécessaires. pierres_* / silex_gros : ce que donne un rocher cassé. silex_max : silex par affleurement avant qu'il soit épuisé ; silex_jours : il se reforme. coups_trou : coups de pelle pour un trou ; eau_argile_cases : de l'eau si près donne de l'argile ; sinon chance_ver. trou_jours : le trou (et le tas de terre d'une souche) disparaît.",
 		"coups_rocher_moyen": 4,

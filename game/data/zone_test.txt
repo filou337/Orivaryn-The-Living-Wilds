@@ -9,6 +9,7 @@
 #   g  gué          r  roseaux      n  nénuphar (sur l'eau)   o  rocher dans l'eau
 #   u  buisson à baies    F  foyer (feu de camp, éteint au départ)
 #   L  lapin        O  endroit où des oiseaux peuvent se poser
+#   D  harde de cerfs (un cerf et 1 ou 2 biches, fiche docs/fiches/cerf.md)
 #   M  cachette de Mitis (la créature cachée)
 #   A  arbre-refuge (on y grimpe pour échapper à Mitis)
 #   @  départ du héros
@@ -28,7 +29,7 @@ T..L..:::::::::::::::::::::::::ggg::::.P
 T.....::R...::::::.B......P....ggg...A.P
 T...T.::..............R.......S~~~.R&..P
 T.=...::.u.O......b.........T..~~~r..P.P
-T.....:t.......R.....c........~o~hh....P
+T.....:t...D...R.....c........~o~hh....P
 T..G..:.............hhh...L...~~n.h..P.P
 T..R..:..t.....&.T..hhhh...p.r~~~...F..P
 T.....:....c.........hh.t...r~~~...p...P

@@ -120,3 +120,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : sac ouvert, les commandes tactiles (joystick, boutons) disparaissent sauf le bouton du sac : « Fabriquer » ne déclenche plus l'élan ou la course.
 - 2026-12-07 : la hache coupe les arbres : 3 / 6 coups, chute, bois (+ branches, écorces), souche, pousse à 3 jours, petit arbre à 6 ; pas les refuges ni le bord.
 - 2026-12-07 : pioche (rochers → pierres, silex ; éclats, case libre), pic (silex, 3 puis se reforme en 2 jours), pelle (arracher les souches, creuser : argile près de l'eau, sinon parfois un ver) ; sac ouvert : plus de commandes tactiles.
+- 2026-12-07 : cerf et biches : une harde (lettre D), broute à l'aube et au crépuscule, couchée le jour ; se fige, le cerf tape du pied, fuite en bonds ; fuit Mitis ; empreintes de sabots.

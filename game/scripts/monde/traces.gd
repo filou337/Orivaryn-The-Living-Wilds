@@ -6,6 +6,13 @@ extends Node2D
 
 const COULEUR := Color("2A2019")   # brun presque encre : plus sombre que les taches du chemin
 ## Le dessin d'une empreinte selon le sens de la marche : « x » = un pixel ; 3 griffes devant, le coussinet derrière.
+## Les sabots du cerf (fiche docs/fiches/cerf.md) : deux demi-lunes côte à côte, sans griffes.
+const SABOTS := {
+	"haut": ["x.x", "x.x", "x.x"],
+	"bas": ["x.x", "x.x", "x.x"],
+	"droite": ["xxx", "...", "xxx"],
+	"gauche": ["xxx", "...", "xxx"],
+}
 const MOTIFS := {
 	"haut": ["x.x.x", ".....", ".xxx.", ".xxx."],
 	"bas": [".xxx.", ".xxx.", ".....", "x.x.x"],
@@ -21,13 +28,13 @@ func _ready() -> void:
 	add_to_group("traces")
 
 
-## Une empreinte centrée sur `point`, tournée dans le sens de `direction`.
-func ajouter(point: Vector2, direction: Vector2) -> void:
+## Une empreinte centrée sur `point`, tournée dans le sens de `direction` ; sorte : « mitis » ou « sabot ».
+func ajouter(point: Vector2, direction: Vector2, sorte := "mitis") -> void:
 	var sens := ("droite" if direction.x > 0 else "gauche") if absf(direction.x) >= absf(direction.y) \
 		else ("bas" if direction.y > 0 else "haut")
-	var motif: Array = MOTIFS[sens]
+	var motif: Array = (SABOTS if sorte == "sabot" else MOTIFS)[sens]
 	var coin := (point - Vector2(motif[0].length(), motif.size()) / 2.0).round()
-	_traces.append({"pos": coin, "sens": sens, "nee": Temps.total})
+	_traces.append({"pos": coin, "sens": sens, "nee": Temps.total, "sorte": sorte})
 	if _traces.size() > int(Reglages.val("indices", "traces_max")):
 		_traces.pop_front()   # la plus vieille s'efface
 	queue_redraw()
@@ -53,7 +60,7 @@ func _draw() -> void:
 		# Nettes pendant la première moitié du jour, puis elles pâlissent jusqu'à disparaître.
 		var age: float = (Temps.total - trace.nee) / duree
 		var opacite: float = 0.9 * clampf((1.0 - age) / 0.5, 0.0, 1.0)
-		var motif: Array = MOTIFS[trace.sens]
+		var motif: Array = (SABOTS if trace.get("sorte", "mitis") == "sabot" else MOTIFS)[trace.sens]
 		for y in motif.size():
 			for x in motif[y].length():
 				if motif[y][x] == "x":
