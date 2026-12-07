@@ -9,13 +9,14 @@
 #   g  gué          r  roseaux      n  nénuphar (sur l'eau)   o  rocher dans l'eau
 #   u  buisson à baies    F  foyer (feu de camp, éteint au départ)
 #   L  lapin        O  endroit où des oiseaux peuvent se poser
+#   M  cachette de Mitis (la créature cachée)
 #   @  départ du héros
 # Les lignes qui commencent par # sont ignorées. Toutes les lignes de carte doivent avoir la même longueur.
 TTtTtTtTtTtTtTtTtTtTtTtTtTtTt~~~TpPpPpPP
 T...........t..........R.....~~~.......P
 T..O....T.........B.........r~~~...P...P
 T.....R.hhh....L....u....p..S~~~r......P
-T..t.....hh..........X.....T..n~~..P...P
+T..t.....hh..........X.....T..n~~..P.M.P
 T...c.....t.....O....=.......r~~~r...R.P
 T....T........G...R........P.r~~~......P
 T.........F.@......b..........~o~S.....P

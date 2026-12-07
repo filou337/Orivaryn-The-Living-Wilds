@@ -58,3 +58,10 @@ dans le sous-bois et les grottes, surtout la nuit, et qui bondit par surprise su
   surtout la nuit, chasse au bruit, bond depuis sa cachette, grosse perte de vie puis fuite, frappée = fuit
   longtemps (pas de points de vie), feu = refuge, torche = recul, jour = très rare, indices : oiseaux, buissons,
   yeux, traces. Une seule. Nom : **Mitis** (ironique : « la douce »).
+
+## Code (version simple, 2026-12-07)
+`game/scripts/creatures/mitis.gd` : machine à états (cachée le jour, rôde la nuit, s'approche d'un bruit,
+cherche puis perd la trace, signal, bond, fuite, absente). Cachette : lettre **M** dans la carte
+(`zone_test.txt`, dans les pins à l'est de la rivière). Pas encore fait : son oiseau, les indices, la frappe
+(la fonction `frapper()` est prête), la torche, les grottes.
+

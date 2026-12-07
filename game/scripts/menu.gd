@@ -39,6 +39,7 @@ func _ready() -> void:
 	zone.decor = true
 	add_child(zone)
 	_lumiere = CanvasModulate.new()
+	_lumiere.add_to_group("lumiere_monde")
 	add_child(_lumiere)
 	var calque := CanvasLayer.new()
 	add_child(calque)

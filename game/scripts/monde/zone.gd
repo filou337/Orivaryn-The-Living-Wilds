@@ -98,6 +98,10 @@ func _ready() -> void:
 					_placer(lapin, pied)
 				"O":
 					points_oiseaux.append(pied)
+				"M":
+					var mitis := Mitis.new()
+					mitis.zone = self
+					_placer(mitis, pied)
 				"@":
 					depart = pied
 	for i in 2:  # deux groupes d'oiseaux au plus en même temps
