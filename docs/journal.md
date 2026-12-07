@@ -109,3 +109,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : Mitis version simple codée (rôde, écoute, signal, bond, roulade esquive, feu = refuge, yeux la nuit ; F8 pour tester).
 - 2026-12-07 : Mitis agrandie (32 × 24, épaules massives, griffes, crête plus haute).
 - 2026-12-07 : oiseau de Mitis codé (yeux en facile, piqué en moyen, les deux en difficile).
+- 2026-12-07 : frappe codée (bâton, F + bouton poing) : Mitis au signal, oiseau en piqué, lapin → viande crue, buissons et herbes.

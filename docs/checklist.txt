@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 10 / 69 faits, 13 en partie
+  PARTIE 2 — DÉMO itch.io ......... 11 / 69 faits, 13 en partie
   PARTIE 3 — V1 PC ................ 1 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                10 / 69 faits, 13 en partie
+  PARTIE 2 — DÉMO itch.io                                                11 / 69 faits, 13 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -227,7 +227,7 @@ RÉSUMÉ
         [x] fiche (roulade.md)  [x] dessin  [x] jeu  [x] test
   [x] Dash : élan de 3 cases (C / bouton >>>), fantômes, traits de vitesse, poussière ... 2026-12-07 · db3b7b4
         [x] fiche (dash.md)  [x] dessin  [x] jeu  [x] test
-  [x] Frappe (une attaque) ........................................ 2026-12-07 · COMMIT
+  [x] Frappe (une attaque) ........................................ 2026-12-07 · ab0a791
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Couper (hache), casser (pioche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -255,7 +255,7 @@ RÉSUMÉ
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
         [x] fiche (instinct.md)  — dessin  [x] jeu  [x] test (avec la Mitis fantôme, F8)
         Reste : les sons (battement de cœur, ambiance qui baisse) quand on aura des sources libres.
-  [~] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0) et frappe (COMMIT) faites le 2026-12-07
+  [~] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0) et frappe (ab0a791) faites le 2026-12-07
         [~] fiche  — dessin  [~] jeu  [~] test
   [ ] Sauvegarde automatique quand le téléphone interrompt le jeu
         [x] fiche (mort_reapparition.md)  — dessin  [ ] jeu  [ ] test
