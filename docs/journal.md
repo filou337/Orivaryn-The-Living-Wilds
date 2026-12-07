@@ -102,3 +102,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : roulade (C à l'arrêt, 2 cases, invulnérable, relevé, recharge 0,8 s).
 - 2026-12-07 : C en marchant (ou immobile) = roulade dans le sens de la marche ; C en courant = dash.
 - 2026-12-07 : menu principal (forêt en fond, difficulté au départ, retour au menu) et titre dessiné (lierre, lucioles).
+- 2026-12-07 : concept de la créature validé : Mitis (bête mystérieuse qui chasse au bruit, bond surprise, craint la lumière).
