@@ -26,14 +26,14 @@ tactiles, affichage, vibrations et nouvelle partie.
 | Taille de l'interface | Normale / Grande | Normale | les paramètres |
 | Horloge | Oui / Non | Oui | les paramètres |
 | Vibrations | Oui / Non (préparé : rien ne vibre encore, l'instinct s'en servira) | Oui | les paramètres |
-| **Nouvelle partie** | toucher deux fois (« Sûr ? Toucher encore ») | — | — |
+| **Menu principal** | toucher deux fois (« Sûr ? Toucher encore ») ; ne sauvegarde pas (fiche menu_principal.md) | — | — |
 | **Reprendre** | ferme la fenêtre | — | — |
 
-- **Difficulté** : modifiable à tout moment, elle vaut dès la prochaine mort. Une nouvelle partie démarre en « Moyen ».
+- **Difficulté** : modifiable à tout moment, elle vaut dès la prochaine mort. Elle se choisit au début d'une nouvelle partie (menu principal).
 - **Taille de l'interface « Grande »** : le jeu s'affiche en 320 × 180 pixels agrandis ; tout doubler ne tiendrait pas
   à l'écran. « Grande » double donc les **petits éléments** : jauges, horloge, engrenage et bouton sac.
   La fenêtre du sac et celle des paramètres restent à leur taille.
-- Le bouton « Nouvelle partie » **quitte le sac** et vient ici.
+- « Nouvelle partie » est dans le menu principal (avec le choix de la difficulté) depuis le 2026-12-07.
 - Les paramètres (tout sauf la difficulté) sont gardés dans `user://parametres.json`, même après une nouvelle partie.
 
 ## Changer les touches (PC seulement) — ajouté le 2026-12-07

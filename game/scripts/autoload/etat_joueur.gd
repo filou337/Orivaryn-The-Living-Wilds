@@ -29,6 +29,8 @@ var malade := 0.0
 var en_course := false
 ## Vrai pendant une roulade : la créature (pas encore faite) ne pourra pas le toucher. Fiche docs/fiches/roulade.md
 var invulnerable := false
+## Vrai pendant une partie ; faux dans le menu principal (faim et soif ne baissent pas). Réglé par les scènes.
+var en_jeu := false
 ## "facile", "moyen" ou "difficile" (difficulte.json). Modifiable a tout moment dans les parametres.
 var difficulte := "moyen"
 ## Faux pendant la mort (les jauges ne bougent plus jusqu'a la reapparition).
@@ -56,7 +58,7 @@ func _ready() -> void:
 
 ## Chaque image : faim et soif baissent ; la vie baisse si l'une est vide, remonte si les deux vont bien.
 func _process(delta: float) -> void:
-	if not en_vie:
+	if not en_vie or not en_jeu:
 		return
 	if malus_reste > 0.0:
 		malus_reste = maxf(malus_reste - delta, 0.0)

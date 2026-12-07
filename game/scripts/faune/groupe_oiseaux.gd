@@ -64,6 +64,8 @@ func _process(delta: float) -> void:
 
 
 func _entend(heros: Heros) -> bool:
+	if heros == null:   # menu principal : pas de héros
+		return false
 	for oiseau in _oiseaux:
 		if (position + oiseau.pos).distance_to(heros.position) < heros.portee_bruit("oiseaux"):
 			return true
