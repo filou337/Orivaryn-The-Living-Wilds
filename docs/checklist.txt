@@ -250,7 +250,7 @@ RÉSUMÉ
   [x] Fabrication (recettes lues dans game/data/recettes.json)
         [x] fiche (fabrication.md, etabli.md)  [x] dessin  [x] jeu  [x] test
         Fait : à la main (torche, corde, bâton taillé) le 2026-12-07 · 0cd4e73.
-        Fait : l'établi (poser, démonter, onglet, 12 recettes, outils nécessaires, feu à poser) le 2026-12-07 · COMMIT.
+        Fait : l'établi (poser, démonter, onglet, 12 recettes, outils nécessaires, feu à poser) le 2026-12-07 · 47fee16.
   [~] Outils : hache, pioche ; récolte selon l'outil
         [x] fiche (etabli.md : l'objet)  [x] dessin  [~] jeu (fabriqués, tenus en main ; usages : plus tard)  [ ] test
   [~] Lumière : torche, feu, obscurité des grottes
