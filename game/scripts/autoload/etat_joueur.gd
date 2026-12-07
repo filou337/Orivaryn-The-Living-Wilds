@@ -31,6 +31,8 @@ var en_course := false
 var invulnerable := false
 ## Vrai pendant une partie ; faux dans le menu principal (faim et soif ne baissent pas). Réglé par les scènes.
 var en_jeu := false
+## L'instinct (0 à 100) : jauge invisible, calculée par l'interface (instinct.gd). Pas sauvegardée.
+var instinct := 0.0
 ## "facile", "moyen" ou "difficile" (difficulte.json). Modifiable a tout moment dans les parametres.
 var difficulte := "moyen"
 ## Faux pendant la mort (les jauges ne bougent plus jusqu'a la reapparition).
@@ -151,6 +153,7 @@ func vider_sac_a_la_mort() -> Array:
 
 ## Reapparition au feu : faim et soif pleines, maladie effacee, vie maximale reduite (malus qui s'estompe).
 func reapparaitre() -> void:
+	instinct = 0.0
 	malus_vie_depart = Reglages.difficulte("vie_max_apres_mort")
 	malus_duree = maxf(Reglages.difficulte("malus_duree_s"), 1.0)
 	malus_reste = malus_duree
@@ -166,6 +169,7 @@ func reapparaitre() -> void:
 ## Nouvelle partie : tout est remis a zero.
 func reinitialiser() -> void:
 	difficulte = Reglages.difficulte_depart()
+	instinct = 0.0
 	vie = JAUGE_MAX
 	faim = JAUGE_MAX
 	soif = JAUGE_MAX

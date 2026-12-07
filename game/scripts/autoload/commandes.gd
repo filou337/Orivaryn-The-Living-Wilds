@@ -22,7 +22,7 @@ const DEFAUT := {
 	"parametres": [KEY_ESCAPE, KEY_P],   # ouvrir / fermer les paramètres (met le jeu en pause)
 }
 ## Touches qu'on ne peut pas choisir : Échap (annuler), Entrée (valider), outils de test, plein écran.
-const RESERVEES := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F9, KEY_F11, KEY_T]
+const RESERVEES := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F8, KEY_F9, KEY_F11, KEY_T]
 ## Noms affichés des touches spéciales (les lettres prennent le nom de ton clavier : Z en AZERTY).
 const NOMS := {
 	KEY_UP: "Fl. haut", KEY_DOWN: "Fl. bas", KEY_LEFT: "Fl. gauche", KEY_RIGHT: "Fl. droite",
@@ -42,6 +42,7 @@ func _ready() -> void:
 	_ajouter("plein_ecran", [KEY_F11])
 	_ajouter("accelerer_temps", [KEY_T])  # outil de test
 	_ajouter("effacer_sauvegarde", [KEY_F9])  # outil de test : nouvelle partie
+	_ajouter("mitis_fantome", [KEY_F8])  # outil de test : pose / enlève une Mitis fantôme (instinct)
 
 
 ## Remet toutes les touches par défaut.
