@@ -58,6 +58,8 @@ art/palette/    palettes .gpl (orivaryn.gpl = palette maîtresse)
 audio/          sons et musiques sources + CREDITS.md
 game/           projet Godot (ouvrir game/project.godot)
   scenes/  scripts/  assets/  data/
+outils/tests/   tests automatiques (scripts Godot) : outils/tests/lancer_tests.sh [test_x …]
+                (protège la sauvegarde ; à lancer avant chaque commit, et ajouter un test par fonctionnalité)
 ```
 
 ## Licences
