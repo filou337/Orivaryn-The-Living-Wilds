@@ -237,8 +237,8 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Tenir la torche (marche + repos avec torche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Grimper à l'arbre-refuge, rester perché, redescendre
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Grimper à l'arbre-refuge, rester perché, redescendre ......... 2026-12-07 · COMMIT
+        [x] fiche (arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [ ] Touché (dégât), mort (animation)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Allumer le feu, s'asseoir près du feu
@@ -259,8 +259,8 @@ RÉSUMÉ
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
         [x] fiche (instinct.md)  — dessin  [x] jeu  [x] test (avec la Mitis fantôme, F8)
         Reste : les sons (battement de cœur, ambiance qui baisse) quand on aura des sources libres.
-  [~] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0) et frappe (ab0a791) faites le 2026-12-07
-        [~] fiche  — dessin  [~] jeu  [~] test
+  [x] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0), frappe (ab0a791), arbre (COMMIT) · 2026-12-07
+        [x] fiche  — dessin  [x] jeu  [x] test
   [ ] Sauvegarde automatique quand le téléphone interrompt le jeu
         [x] fiche (mort_reapparition.md)  — dessin  [ ] jeu  [ ] test
   [x] Menu principal (Continuer / Nouvelle partie / Paramètres / Quitter) . 2026-12-07 · f83bfdd
@@ -280,8 +280,8 @@ RÉSUMÉ
         [x] fiche (mitis_apparence.md, mitis_chiffres.md)  [x] dessin  [x] jeu  [x] test
   [x] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière .. 2026-12-07 · 68513c6
         [x] fiche (mitis.md, mitis_chiffres.md)  — dessin  [x] jeu  [x] test (F8 fait venir Mitis)
-  [~] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge
-        [x] fiche (mitis.md)  [x] dessin  [~] jeu (roulade et frappe faites ; arbre à venir)  [~] test
+  [x] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge · 2026-12-07 · COMMIT
+        [x] fiche (mitis.md, arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [~] Fuit la lumière (torche, feu, lanterne) ; n'entre pas dans le cercle d'un feu allumé
         [x] fiche (mitis_chiffres.md)  — dessin  [~] jeu (feu fait ; torche à venir)  [~] test
   [ ] Sons : bruissements, souffle, cri d'attaque
@@ -357,8 +357,8 @@ RÉSUMÉ
 
   [ ] Arbre mort
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Arbre-refuge (on peut y grimper) : reconnaissable sans être trop évident
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Arbre-refuge (on peut y grimper) : reconnaissable sans être trop évident ... 2026-12-07 · COMMIT
+        [x] fiche (arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [ ] Souche (arbre coupé), jeune pousse, arbre qui repousse
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Herbes hautes comme cachette contre la créature (seulement si elle n'a pas déjà vu le héros)

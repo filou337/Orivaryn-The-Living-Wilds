@@ -77,6 +77,12 @@
 		"battement_lent_s": 0.9,
 		"battement_rapide_s": 0.35
 	},
+	"refuge": {
+		"_aide": "Arbre-refuge (fiche docs/fiches/arbre_refuge.md). montee_s / descente_s : temps pour grimper / redescendre. zoom : la vue s'élargit de combien, perché (1,25 = 1,25 fois plus de carte).",
+		"montee_s": 0.6,
+		"descente_s": 0.4,
+		"zoom": 1.25
+	},
 	"frappe": {
 		"_aide": "Frappe du héros (touche F). portee_cases : distance devant lui ; duree : le coup (il ne bouge pas) ; recharge : temps avant le coup suivant. Fiche : docs/fiches/frappe.md",
 		"portee_cases": 1.5,

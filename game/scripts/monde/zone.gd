@@ -53,6 +53,8 @@ func _ready() -> void:
 			match carte[y][x]:
 				"T":
 					_placer(Arbre.new("chene", "grand"), pied)
+				"A":
+					_placer(ArbreRefuge.new(), pied)   # fiche docs/fiches/arbre_refuge.md
 				"t":
 					_placer(Arbre.new("chene", "petit"), pied)
 				"B":
@@ -235,7 +237,7 @@ func lettre(position_px: Vector2) -> String:
 func est_praticable(position_px: Vector2) -> bool:
 	if lettre(position_px - Vector2(CASE, 0)) in ["=", "&"]:
 		return false  # moitié droite d'une bûche
-	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F"]
+	return not lettre(position_px) in ["#", "~", "A", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F"]
 
 
 ## Mitis peut-elle aller là ? Comme un animal, mais l'eau ne l'arrête pas (fiche docs/fiches/mitis.md).

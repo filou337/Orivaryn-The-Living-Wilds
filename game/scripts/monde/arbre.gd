@@ -25,6 +25,12 @@ const ESPECES := {
 		"chute": {"couleurs": [Color("7E8F55"), Color("A7B067")], "taille": Vector2(2, 1),
 			"delai": Vector2(5, 14), "balancement": 10.0, "duree": 9.0},
 	},
+	"refuge": {   # l'arbre-refuge (vieux chêne), voir arbre_refuge.gd
+		"collision": {"grand": Vector2(14, 5)},
+		"tronc_visible": {"grand": 30},
+		"chute": {"couleurs": [Color("7E8F55"), Color("A7B067")], "taille": Vector2(2, 1),
+			"delai": Vector2(5, 14), "balancement": 10.0, "duree": 9.0},
+	},
 	"bouleau": {
 		"collision": {"grand": Vector2(6, 3), "petit": Vector2(4, 2)},
 		"tronc_visible": {"grand": 26, "petit": 17},
