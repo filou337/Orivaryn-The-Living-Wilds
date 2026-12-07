@@ -253,7 +253,7 @@ RÉSUMÉ
         Fait : l'établi (poser, démonter, onglet, 12 recettes, outils nécessaires, feu à poser) le 2026-12-07 · 47fee16.
   [x] Outils : hache, pioche ; récolte selon l'outil
         [x] fiche (etabli.md, hache.md, pioche_pelle.md)  [x] dessin  [x] jeu  [x] test
-        Fait : pioche (rochers), pic (silex), pelle (souches, creuser) le 2026-12-07 · COMMIT.
+        Fait : pioche (rochers), pic (silex), pelle (souches, creuser) le 2026-12-07 · c03bad9.
         Fait : la hache coupe les arbres (souche, repousse) le 2026-12-07 · 9eeab27. Plus tard : usages du couteau et de la gourde.
   [~] Lumière : torche, feu, obscurité des grottes
         [x] fiche (feu_de_camp.md, torche.md)  [~] dessin  [~] jeu  [~] test
