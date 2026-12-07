@@ -1,6 +1,6 @@
 # Fiche : l'ours
 
-**Type** : animal dangereux · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
+**Type** : animal dangereux · **Statut** : validée (2026-12-07), révision « plus agressif » validée le même jour · **Étape** : D (2026-12-07)
 Liée à : docs/fiches/loup.md (même famille), buisson_baies.md, mitis.md, torche.md, arbre_refuge.md, indices_mitis.md.
 
 ## En une phrase
@@ -36,6 +36,27 @@ en marchant ; le feu et la torche l'arrêtent ; les coups l'énervent.
   Puis il se retourne et **repart dans son coin** (il ignore le héros 20 s).
 - **La roulade** esquive la charge.
 - **Frapper** ne le fait pas fuir : il **s'énerve** et charge tout de suite (même endormi, il se réveille et charge).
+
+## Plus agressif (révision du 2026-12-07)
+Demandée par le porteur : « pas assez agressif quand je viens dans sa zone ». Son **coin** = le cercle de 5 cases.
+| | Facile | Moyen | Difficile |
+|---|---|---|---|
+| Se dresse à | 6 cases | 8 cases | 8 cases |
+| Grogne et fausse charge à | 3 cases | 5 cases | 5 cases |
+| Il te fixe | 3 s | 1,5 s | 1 s |
+| **Tu entres dans son coin** (il te voit, à 8 cases ou moins) | il grogne 1 s puis charge | il grogne 0,5 s puis charge | il charge sans grogner |
+| Après un coup de patte, si tu es encore dans son coin | il rentre | il **recharge** 2 s plus tard (2 coups au plus) | il recharge (3 coups au plus) |
+- Dans son coin, reculer en marchant ne suffit plus : il faut **sortir** du coin, ou la **torche / le feu**, ou
+  l'**arbre-refuge**, ou la **roulade** pour esquiver.
+- Hors de son coin, la séquence d'avant (dressé, grognement, fausse charge, fixe) reste la même, avec les
+  distances du tableau.
+- Son coup de patte fait **tomber** le héros (voir la fiche impact.md).
+- Plus tard (fiche armes) : on pourra le tuer à l'arme pour sa peau et sa viande.
+- Dans le jeu : états COIN et REPRISE de `ours.gd` ; valeurs `ours_*` de `difficulte.json`, `recharge_s` et
+  `voit_cases` (8) dans reglages.json. Le nombre maximum compte les **charges** (touchées ou manquées), sinon un
+  héros qui roule pourrait le faire charger sans fin. Pendant sa charge, l'ours **ne bloque pas** le passage
+  (sinon son corps pousserait le héros hors du coin avant le coup).
+- Le coin couvre le grand chemin vers le gué : en moyen et difficile, passer par là près de lui le fait charger.
 
 ## Se protéger
 - **Reculer en marchant** (voir le tableau). Courir déclenche la charge.

@@ -35,6 +35,17 @@ func _ready() -> void:
 	_centre = position
 	add_to_group("troupeaux")
 	_naissance = Temps.total
+	_troupeau_de_depart.call_deferred()
+
+
+var _restaure := false   # la partie sauvegardée a donné le troupeau : pas de troupeau de départ
+
+
+## Une partie neuve : 1 bélier, 2 brebis, 1 agneau. Appelée un peu après _ready, quand la zone a fini de
+## charger la sauvegarde (sinon on créerait des moutons aussitôt remplacés).
+func _troupeau_de_depart() -> void:
+	if _restaure:
+		return
 	for modele in ["belier", "brebis", "brebis", "agneau"]:
 		_ajouter(modele, Temps.total, 0.0)
 
@@ -263,6 +274,7 @@ func etat() -> Dictionary:
 
 
 func restaurer(donnees: Dictionary) -> void:
+	_restaure = true
 	for m in membres:
 		m.queue_free()
 	membres.clear()

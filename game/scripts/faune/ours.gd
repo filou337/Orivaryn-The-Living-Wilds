@@ -14,11 +14,17 @@ extends StaticBody2D
 ## - SECOUE  : le héros est perché sur l'arbre-refuge : il secoue l'arbre 3 s, puis rentre ;
 ## - MITIS   : Mitis à 10 cases : il se dresse vers elle et grogne 2 s (il montre où elle est), puis PARTI ;
 ## - PARTI   : il s'en va du côté opposé, disparaît, et revient à son coin 60 s plus tard.
+## - COIN    : le héros entre dans son coin (5 cases) et il le voit : il grogne (selon la difficulté, parfois pas
+##             du tout) puis charge, sans fausse charge ; reculer ne suffit plus ;
+## - REPRISE : après un coup de patte, le héros encore dans son coin : il recharge 2 s plus tard (2 ou 3 coups
+##             au plus selon la difficulté), sinon il rentre.
+## Les distances d'alerte, la durée où il fixe et son agressivité dépendent de la difficulté (difficulte.json, ours_*).
 ## Images : assets/sprites/faune/ours/ours_<animation>.png (cases de 40 × 28, tourné vers la droite).
 ## L'origine est sous ses pattes. Réglages : section « ours » de reglages.json ; degats_ours dans difficulte.json.
 
-enum Etat { VIT, DORT, DRESSE, GROGNE, FIXE, CHARGE, RENTRE, FEU, SECOUE, MITIS, PARTI }
-const NOMS := ["VIT", "DORT", "DRESSE", "GROGNE", "FIXE", "CHARGE", "RENTRE", "FEU", "SECOUE", "MITIS", "PARTI"]
+enum Etat { VIT, DORT, DRESSE, GROGNE, FIXE, CHARGE, RENTRE, FEU, SECOUE, MITIS, PARTI, COIN, REPRISE }
+const NOMS := ["VIT", "DORT", "DRESSE", "GROGNE", "FIXE", "CHARGE", "RENTRE", "FEU", "SECOUE", "MITIS", "PARTI",
+	"COIN", "REPRISE"]
 const ENCRE := Color("2A2620")
 const CASE := 16.0
 const ANIMATIONS := {"marche": 0.18, "charge": 0.09, "dresse": 0.7, "grogne": 0.15, "patte": 0.1, "mange": 0.4,
@@ -37,6 +43,7 @@ var _buisson: Node                   # le buisson qu'il va manger
 var _distance_fixe := 0.0            # FIXE : à quelle distance était le héros au début
 var _fausse_charge_faite := false
 var _a_frappe := false
+var _coups := 0                      # charges lancées depuis que le héros est entré dans son coin (touchées ou non)
 var _ignore := 0.0                   # > 0 : il ignore le héros (après un coup)
 var _mitis_vue := Vector2.ZERO
 var _depuis_empreinte := 0.0
@@ -66,6 +73,9 @@ func _process(delta: float) -> void:
 	_minuteur -= delta
 	_ignore -= delta
 	_sprite.flip_h = _vers_gauche
+	# Pendant la charge, il ne bloque pas : sinon son corps pousserait le héros devant lui avant le coup.
+	if visible:
+		collision_layer = 0 if etat == Etat.CHARGE else 1
 	var heros := get_tree().get_first_node_in_group("heros") as Heros
 	if heros == null:
 		return
@@ -75,8 +85,14 @@ func _process(delta: float) -> void:
 		etat = Etat.MITIS
 		_minuteur = 2.0
 		return
+	# Le héros entre dans son coin et il le voit : il va charger (sans fausse charge).
+	if etat in [Etat.VIT, Etat.DRESSE, Etat.GROGNE, Etat.FIXE] and _ignore <= 0.0 and Temps.phase != "nuit" \
+			and _dans_le_coin(heros) and d < _r("voit_cases") * CASE:
+		_coups = 0
+		etat = Etat.COIN
+		_minuteur = Reglages.difficulte("ours_coin_grogne_s")
 	# Torche, feu, arbre-refuge : seulement quand il s'occupe du héros.
-	if etat in [Etat.DRESSE, Etat.GROGNE, Etat.FIXE, Etat.CHARGE]:
+	if etat in [Etat.DRESSE, Etat.GROGNE, Etat.FIXE, Etat.CHARGE, Etat.COIN, Etat.REPRISE]:
 		if heros.est_perche():
 			etat = Etat.SECOUE
 			_minuteur = _r("secoue_s")
@@ -90,7 +106,7 @@ func _process(delta: float) -> void:
 					etat = Etat.DORT
 				return
 			_vivre(delta)
-			if _ignore <= 0.0 and d < _r("dresse_cases") * CASE:
+			if _ignore <= 0.0 and d < Reglages.difficulte("ours_dresse_cases") * CASE:
 				etat = Etat.DRESSE
 				_minuteur = 2.0
 		Etat.DORT:
@@ -104,9 +120,9 @@ func _process(delta: float) -> void:
 		Etat.DRESSE:
 			_jouer("dresse")
 			_regarder(heros.global_position.x)
-			if d < _r("fausse_charge_cases") * CASE:
+			if d < Reglages.difficulte("ours_grogne_cases") * CASE:
 				_commencer_grognement()
-			elif d > _r("dresse_cases") * CASE and _minuteur <= 0.0:
+			elif d > Reglages.difficulte("ours_dresse_cases") * CASE and _minuteur <= 0.0:
 				etat = Etat.VIT
 				_choisir_activite()
 		Etat.GROGNE:
@@ -118,7 +134,7 @@ func _process(delta: float) -> void:
 				if d < 1.6 * CASE or _aller(_but, _r("vitesse_charge"), delta, "charge"):
 					_fausse_charge_faite = true
 					etat = Etat.FIXE
-					_minuteur = _r("fixe_s")
+					_minuteur = Reglages.difficulte("ours_fixe_s")
 					_distance_fixe = d
 		Etat.FIXE:
 			_jouer("grogne")
@@ -138,13 +154,26 @@ func _process(delta: float) -> void:
 			if _a_frappe:
 				_jouer("patte")
 				if _minuteur <= 0.0:
-					_rentrer()
+					_apres_charge(heros)
 				return
 			_aller(heros.global_position, _r("vitesse_charge"), delta, "charge")
 			if d < 14.0:
 				_coup_de_patte(heros)
 			elif _minuteur <= 0.0:
-				_rentrer()
+				_apres_charge(heros)   # manqué (roulade, course)
+		Etat.COIN:
+			# Il grogne un instant (pas du tout en difficile), puis charge.
+			_jouer("grogne")
+			_regarder(heros.global_position.x)
+			if _minuteur <= 0.0:
+				_charger()
+		Etat.REPRISE:
+			_jouer("grogne")
+			_regarder(heros.global_position.x)
+			if not _dans_le_coin(heros):
+				_rentrer()   # il est sorti de son coin : l'ours le laisse
+			elif _minuteur <= 0.0:
+				_charger()
 		Etat.RENTRE:
 			if _aller(_coin, _r("vitesse_marche") * 1.5, delta):
 				etat = Etat.VIT
@@ -300,6 +329,7 @@ func _commencer_grognement() -> void:
 
 
 func _charger() -> void:
+	_coups += 1
 	etat = Etat.CHARGE
 	_a_frappe = false
 	_minuteur = _r("charge_max_s")
@@ -312,6 +342,20 @@ func _coup_de_patte(heros: Heros) -> void:
 		EtatJoueur.modifier_jauges(-Reglages.difficulte("degats_ours"))
 		heros.projeter(heros.global_position - global_position, _r("projection_cases") * CASE)
 		Parametres.vibrer(250)
+
+
+## Après une charge (touché ou manqué) : le héros encore dans son coin et des coups en réserve : il recharge
+## bientôt ; sinon il rentre.
+func _apres_charge(heros: Heros) -> void:
+	if _dans_le_coin(heros) and _coups < int(Reglages.difficulte("ours_coups_max")):
+		etat = Etat.REPRISE
+		_minuteur = _r("recharge_s")
+	else:
+		_rentrer()
+
+
+func _dans_le_coin(heros: Node2D) -> bool:
+	return heros.global_position.distance_to(_coin) < _r("cercle_cases") * CASE
 
 
 func _rentrer() -> void:

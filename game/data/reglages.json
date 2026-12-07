@@ -100,11 +100,10 @@
 		"troupeau_max": 5
 	},
 	"ours": {
-		"_aide": "Ours (fiche docs/fiches/ours.md). Distances en cases, vitesses en px/s, durées en secondes. dresse_cases : il se dresse et regarde. fausse_charge_cases : grognement et fausse charge, puis il fixe le héros fixe_s ; s'éloigner en marchant au-delà de calme_cases le calme. charge_max_s : durée de la vraie charge. projection_cases : le héros est projeté. ignore_apres_coup_s : après un coup ou une charge, il rentre et ignore le héros. distance_feu_cases / attente_feu_s : feu ou torche. secoue_s : il secoue l'arbre-refuge. mitis_cases / retour_mitis_s : il part quand Mitis approche, revient après. cercle_cases : son coin. reveil_cases : courir si près le réveille la nuit. mange_s / peche_s : durée d'un repas, d'une pêche. arbres_griffes : troncs griffés autour de son coin.",
-		"dresse_cases": 6,
-		"fausse_charge_cases": 3,
-		"fixe_s": 3,
+		"_aide": "Ours (fiche docs/fiches/ours.md). Distances en cases, vitesses en px/s, durées en secondes. Les distances d'alerte (se dresse, grogne), la durée où il fixe le héros et son agressivité dans son coin dépendent de la difficulté (difficulte.json, ours_*). S'éloigner en marchant au-delà de calme_cases le calme (hors de son coin). recharge_s : dans son coin, il recharge si tôt après un coup. voit_cases : dans son coin, il voit le héros si près. charge_max_s : durée de la vraie charge. projection_cases : le héros est projeté. ignore_apres_coup_s : après un coup ou une charge, il rentre et ignore le héros. distance_feu_cases / attente_feu_s : feu ou torche. secoue_s : il secoue l'arbre-refuge. mitis_cases / retour_mitis_s : il part quand Mitis approche, revient après. cercle_cases : son coin. reveil_cases : courir si près le réveille la nuit. mange_s / peche_s : durée d'un repas, d'une pêche. arbres_griffes : troncs griffés autour de son coin.",
 		"calme_cases": 6,
+		"recharge_s": 2,
+		"voit_cases": 8,
 		"vitesse_marche": 18,
 		"vitesse_charge": 130,
 		"charge_max_s": 3,
