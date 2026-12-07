@@ -438,7 +438,7 @@ RÉSUMÉ
 
   [~] Dormir au feu de camp (passer la nuit)
         [x] fiche (cabane.md)  [x] dessin  [~] jeu  [~] test
-        Fait : dormir dans la cabane · COMMIT. Reste : au feu de camp (à décider).
+        Fait : dormir dans la cabane · 8a31b6a. Reste : au feu de camp (à décider).
   [x] Fabriquer (animation courte) · 2026-12-07 · 0cd4e73
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Animations d'ambiance : bâillement, regarder autour (reprendre la mascotte)
@@ -447,7 +447,7 @@ RÉSUMÉ
   SYSTÈMES
 
   [x] Cabane bâtie par étapes (sol, charpente, murs, toit, cheminée) : refuge, dormir, coffre, réapparition ;
-      Mitis gratte aux murs ; démontable · 2026-12-07 · COMMIT
+      Mitis gratte aux murs ; démontable · 2026-12-07 · 8a31b6a
         [x] fiche (cabane.md)  [x] dessin  [x] jeu  [x] test   (l'intérieur en vue de côté : mise à jour 1.1)
   [ ] Progression : ressource rare → nouvelle zone
         [ ] fiche  — dessin  [ ] jeu  [ ] test
