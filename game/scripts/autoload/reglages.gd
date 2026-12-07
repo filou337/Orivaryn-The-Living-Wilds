@@ -1,20 +1,28 @@
 extends Node
-## Lit game/data/reglages.json et game/data/objets.json au démarrage.
+## Lit game/data/reglages.json, objets.json, difficulte.json et recettes.json au démarrage.
 ## Utilisation partout : Reglages.val("heros", "vitesse_marche"), Reglages.objet("pierre"), Reglages.source("caillou")
 
 const CHEMIN := "res://data/reglages.json"
 const CHEMIN_OBJETS := "res://data/objets.json"
 const CHEMIN_DIFFICULTE := "res://data/difficulte.json"
+const CHEMIN_RECETTES := "res://data/recettes.json"
 
 var donnees: Dictionary = {}
 var objets: Dictionary = {}       # contenu de objets.json : "objets" et "sources"
 var difficultes: Dictionary = {}  # contenu de difficulte.json
+var recettes: Array = []          # les recettes de recettes.json, dans l'ordre
 
 
 func _ready() -> void:
 	donnees = _lire(CHEMIN)
 	objets = _lire(CHEMIN_OBJETS)
 	difficultes = _lire(CHEMIN_DIFFICULTE)
+	recettes = _lire(CHEMIN_RECETTES).get("recettes", [])
+
+
+## Les recettes qui se fabriquent à la main (onglet « Fabriquer » du sac).
+func recettes_a_la_main() -> Array:
+	return recettes.filter(func(r): return r.get("a_la_main", false))
 
 
 ## Un réglage de la difficulté choisie (reglages.json, survie → difficulte). Exemple : difficulte("risque_eau")

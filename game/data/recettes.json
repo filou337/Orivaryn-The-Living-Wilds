@@ -1,0 +1,8 @@
+{
+	"_aide": "Les recettes (fiche docs/fiches/fabrication.md). a_la_main : se fabrique depuis l'onglet « Fabriquer » du sac (sinon : à l'établi, plus tard). ingredients : objet → quantité. donne / quantite : le résultat. duree_s : la barre de fabrication. L'ordre est celui de l'affichage (touches 1, 2, 3…).",
+	"recettes": [
+		{"id": "torche", "a_la_main": true, "ingredients": {"branche": 1, "ecorce": 1, "fibres": 1}, "donne": "torche", "quantite": 1, "duree_s": 3},
+		{"id": "corde", "a_la_main": true, "ingredients": {"fibres": 3}, "donne": "corde", "quantite": 1, "duree_s": 2},
+		{"id": "baton_taille", "a_la_main": true, "ingredients": {"branche": 1, "pierre": 1}, "donne": "baton_taille", "quantite": 1, "duree_s": 2}
+	]
+}
