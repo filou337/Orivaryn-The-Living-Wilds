@@ -32,6 +32,7 @@ func _ready() -> void:
 	var riviere := Riviere.new()
 	riviere.zone = self
 	add_child(riviere)
+	add_child(Traces.new())   # les empreintes de Mitis : sur le sol, sous tout le reste
 	_monde = Node2D.new()
 	_monde.y_sort_enabled = true
 	add_child(_monde)

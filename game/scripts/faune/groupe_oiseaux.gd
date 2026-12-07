@@ -2,6 +2,8 @@ class_name GroupeOiseaux
 extends Node2D
 ## Un petit groupe d'oiseaux (2 à 4) qui se pose, picore, et s'envole quand le héros approche.
 ## Un nouveau groupe se pose ailleurs 30 à 60 s plus tard. Absents la nuit.
+## Indice de Mitis (fiche docs/fiches/indices_mitis.md) : ils s'envolent si elle est à moins de 6 cases,
+## et ne se posent pas près d'elle.
 ## Fiche : docs/fiches/oiseau.md — réglages : section "oiseaux" de reglages.json.
 ## Images : assets/sprites/faune/oiseau/<male|femelle>/oiseau_<animation>.png (cases de 10 × 10, de profil).
 ## Les oiseaux sont dessinés directement par le groupe (dans _draw), sans nœud par oiseau : ils sont tout petits.
@@ -45,8 +47,11 @@ func _process(delta: float) -> void:
 				if Temps.est_nuit() or not _se_poser(heros):
 					_minuteur = 5.0
 		Etat.POSES:
-			if Temps.est_nuit() or (heros and _entend(heros)):
-				_s_envoler(heros)
+			var mitis := _mitis_pres(position)
+			if mitis:
+				_s_envoler(mitis.global_position)   # loin d'elle
+			elif Temps.est_nuit() or (heros and _entend(heros)):
+				_s_envoler(heros.position if heros else position + Vector2.LEFT)
 			else:
 				for oiseau in _oiseaux:
 					_animer_au_sol(oiseau, delta)
@@ -78,6 +83,8 @@ func _se_poser(heros: Heros) -> bool:
 	for point in zone.points_oiseaux:
 		if heros and point.distance_to(heros.position) < 8 * 16:
 			continue
+		if _mitis_pres(point):
+			continue   # pas près de Mitis
 		var occupe := false
 		for autre in get_tree().get_nodes_in_group("oiseaux_poses"):
 			if autre != self and autre.position.distance_to(point) < 32:
@@ -101,11 +108,20 @@ func _se_poser(heros: Heros) -> bool:
 	return true
 
 
-func _s_envoler(heros: Heros) -> void:
+## Mitis (visible) à moins de oiseaux_cases de ce point ? (null sinon)
+func _mitis_pres(point: Vector2) -> Node2D:
+	for mitis in get_tree().get_nodes_in_group("mitis"):
+		if mitis.visible and mitis.global_position.distance_to(point) < Reglages.val("indices", "oiseaux_cases") * 16:
+			return mitis
+	return null
+
+
+## Tous s'envolent, en s'éloignant de `danger` (le héros ou Mitis).
+func _s_envoler(danger: Vector2) -> void:
 	for oiseau in _oiseaux:
-		var fuite := Vector2.from_angle(randf() * TAU)
-		if heros:
-			fuite = (position + oiseau.pos - heros.position).normalized()
+		var fuite: Vector2 = (position + oiseau.pos - danger).normalized()
+		if fuite == Vector2.ZERO:
+			fuite = Vector2.from_angle(randf() * TAU)
 		oiseau.vol = fuite * 90.0 + Vector2(randf_range(-20, 20), randf_range(-20, 0))
 	etat = Etat.ENVOL
 	_minuteur = DUREE_ENVOL
