@@ -24,6 +24,7 @@ const ANIMATIONS := {
 	"frappe_bas": 0.083, "frappe_haut": 0.083, "frappe_cote": 0.083, # fiche docs/fiches/frappe.md
 	"fabrique_bas": 0.15,                                               # fiche docs/fiches/fabrication.md
 	"travaille_haut": 0.2,                                              # fiche docs/fiches/etabli.md
+	"tombe_bas": 0.1, "tombe_haut": 0.1, "tombe_cote": 0.1,          # fiche docs/fiches/impact.md
 }
 const PORTEE_RECOLTE := 18.0   # distance (pixels) jusqu'à laquelle on peut ramasser
 const DUREE_RAMASSE := 0.3     # le temps de se baisser
@@ -105,6 +106,13 @@ const MAINS_TORCHE := {
 }
 # Instinct (fiche docs/fiches/instinct.md)
 var _projection_reste := 0.0           # > 0 : il est projeté (touché par Mitis)
+# Touché (fiche docs/fiches/impact.md)
+var _sonne_reste := 0.0                # > 0 : sonné (ou à terre) : il ne peut ni bouger ni agir
+var _au_sol := false                   # le coup de l'ours l'a fait tomber
+var _invuln_reste := 0.0               # > 0 : invulnérable après un coup (pas deux coups d'affilée)
+var _avance := Vector2.ZERO            # la caméra s'avance dans la direction du mouvement (sans le tremblement)
+var _appuis_figes := {}                # touches appuyées pendant un arrêt sur image (le jeu figé ne les voit pas)
+var _appuis := {}                      # celles qui comptent pour cette image du jeu
 var _alerte := 0.0                     # > 0 : le « ! » est affiché au-dessus de la tête (secondes restantes)
 var _alerte_armee := true              # le « ! » ne revient qu'après que l'instinct est redescendu
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
@@ -179,11 +187,27 @@ func _physics_process(delta: float) -> void:
 			_quitter_refuge()
 		velocity = Vector2.ZERO
 		EtatJoueur.en_course = false
+		_sonne_reste = 0.0
+		_au_sol = false
 		return
-	if _projection_reste > 0.0:
-		# Projeté par Mitis : il recule sans pouvoir rien faire, le temps du recul.
-		_projection_reste -= delta
-		move_and_slide()
+	# Les appuis faits pendant un arrêt sur image comptent maintenant (une seule fois).
+	_appuis = _appuis_figes
+	_appuis_figes = {}
+	# Invulnérable pendant la roulade, et un instant après un coup reçu.
+	_invuln_reste = maxf(_invuln_reste - delta, 0.0)
+	EtatJoueur.invulnerable = _roulade_reste > 0.0 or _invuln_reste > 0.0
+	if _projection_reste > 0.0 or _sonne_reste > 0.0:
+		# Touché : il est projeté, puis sonné (ou à terre) : il ne peut rien faire.
+		if _projection_reste > 0.0:
+			_projection_reste -= delta
+			move_and_slide()
+		else:
+			velocity = Vector2.ZERO
+			_sonne_reste -= delta
+			if _sonne_reste <= 0.0:
+				_se_remettre()
+		if _au_sol:
+			_animer_chute()
 		bruit = Bruit.MARCHE
 		return
 	if _refuge:
@@ -258,16 +282,16 @@ func _physics_process(delta: float) -> void:
 	_point_eau = _chercher_eau() if _cible == null else Vector2.INF
 	var inventaire := get_tree().get_first_node_in_group("inventaire")
 	var sac_prend_l_action: bool = inventaire != null and inventaire.veut_action()   # manger depuis le sac
-	if _pose_id != "" and Input.is_action_just_pressed("inventaire"):
+	if _pose_id != "" and _appui("inventaire"):
 		_pose_id = ""   # rouvrir le sac annule la pose
 	if _pose_id != "" and EtatJoueur.quantite(_pose_id) == 0:
 		_pose_id = ""   # l'objet n'est plus dans le sac (mort, baluchon…)
 	if not Input.is_action_pressed("action"):
 		_pose_relachee = true
-	if Input.is_action_just_pressed("action") and not sac_prend_l_action and _pose_id != "":
+	if _appui("action") and not sac_prend_l_action and _pose_id != "":
 		if _pose_relachee:
 			_poser()
-	elif Input.is_action_just_pressed("action") and not sac_prend_l_action:
+	elif _appui("action") and not sac_prend_l_action:
 		if _cible is ArbreRefuge:
 			_commencer_montee(_cible)
 		elif _cible is Recoltable:
@@ -288,11 +312,16 @@ func _physics_process(delta: float) -> void:
 
 	# La caméra s'avance dans la direction du mouvement.
 	var avance := Reglages.val("heros", "avance_camera")
-	_camera.offset = _camera.offset.lerp(velocity.normalized() * avance, 2.0 * delta)
+	_avance = _avance.lerp(velocity.normalized() * avance, 2.0 * delta)
 
 
 func _process(delta: float) -> void:
 	_sprite_nuit.modulate.a = Temps.facteur_nuit
+	_camera.offset = _avance + Impact.decalage()   # le tremblement de l'écran s'ajoute (fiche impact.md)
+	if Engine.time_scale == 0.0:
+		for nom in ["frapper", "dash", "action", "inventaire"]:
+			if Input.is_action_just_pressed(nom):
+				_appuis_figes[nom] = true
 	# Perché : la vue s'élargit doucement (en 0,5 s) ; au sol, elle revient.
 	var zoom_cible := 1.0 / Reglages.val("refuge", "zoom") if _refuge_etape == "perche" else 1.0
 	_camera.zoom = _camera.zoom.move_toward(Vector2.ONE * zoom_cible, delta / 0.5 * absf(1.0 - 1.0 / Reglages.val("refuge", "zoom")))
@@ -652,7 +681,7 @@ func _animer(entree: Vector2, bouge: bool, court: bool) -> void:
 ## Dash : appui sur la touche EN COURANT (Courir maintenu + déplacement), recharge finie,
 ## et ni affaibli, ni dans le gué, ni en train de ramasser.
 func _peut_dasher() -> bool:
-	return Input.is_action_just_pressed("dash") and _en_train_de_courir() \
+	return _appui("dash") and _en_train_de_courir() \
 		and _dash_recharge <= 0.0 and _ramasse <= 0.0 and not dans_gue and not EtatJoueur.est_affaibli()
 
 
@@ -663,7 +692,7 @@ func _en_train_de_courir() -> bool:
 
 ## Roulade : la même touche en marchant (ou immobile) ; mêmes interdits que le dash.
 func _peut_rouler() -> bool:
-	return Input.is_action_just_pressed("dash") and not _en_train_de_courir() \
+	return _appui("dash") and not _en_train_de_courir() \
 		and _roulade_recharge <= 0.0 and _ramasse <= 0.0 and _dash_reste <= 0.0 \
 		and not dans_gue and not EtatJoueur.est_affaibli()
 
@@ -699,7 +728,7 @@ func _rouler(delta: float) -> void:
 		bruit = Bruit.MARCHE
 		_roulade_reste -= delta
 		if _roulade_reste <= 0.0:
-			EtatJoueur.invulnerable = false
+			EtatJoueur.invulnerable = _invuln_reste > 0.0
 			_bouffee_simple()
 			for sprite in [_sprite_jour, _sprite_nuit]:
 				sprite.pause()
@@ -712,7 +741,7 @@ func _rouler(delta: float) -> void:
 
 ## Frappe : touche Frapper, recharge finie, pas en train de ramasser (la roulade et le dash passent avant).
 func _peut_frapper() -> bool:
-	return Input.is_action_just_pressed("frapper") and _frappe_recharge <= 0.0 and _ramasse <= 0.0
+	return _appui("frapper") and _frappe_recharge <= 0.0 and _ramasse <= 0.0
 
 
 func _commencer_frappe() -> void:
@@ -759,6 +788,7 @@ func _toucher() -> void:
 			continue
 		var etait_souche: bool = cible is Arbre and cible.etat in ["souche", "pousse"]
 		if cible.recevoir_frappe():
+			Impact.frappe(cible, global_position)   # recul, arrêt sur image, morceaux, son (fiche impact.md)
 			if etait_souche and EtatJoueur.tient("pelle"):
 				touche = true   # la pelle a servi sur la souche : on ne creuse pas en plus
 			# Bruit fort : hache sur un arbre, pioche ou pic sur la pierre ; la pelle sur une souche : bruit moyen.
@@ -825,7 +855,7 @@ func _gerer_refuge(delta: float) -> void:
 				_montrer_sprites(false)
 				_refuge.montrer_heros(true)
 		"perche":
-			if Input.is_action_just_pressed("action") or Commandes.direction() != Vector2.ZERO:
+			if _appui("action") or Commandes.direction() != Vector2.ZERO:
 				_refuge_etape = "descend"
 				_refuge_reste = Reglages.val("refuge", "descente_s")
 				_refuge.montrer_heros(false)
@@ -839,7 +869,7 @@ func _gerer_refuge(delta: float) -> void:
 				_quitter_refuge()
 	# La caméra se recentre sur lui, en haut de l'arbre.
 	var vers := Vector2(0, hauteur_siege) if _refuge_etape == "perche" else Vector2.ZERO
-	_camera.offset = _camera.offset.lerp(vers, 4.0 * delta)
+	_avance = _avance.lerp(vers, 4.0 * delta)
 
 
 func _quitter_refuge() -> void:
@@ -961,7 +991,61 @@ func ramasse_en_cours() -> bool:
 	return _ramasse > 0.0 or _recolte != null or not _fabrication.is_empty()
 
 
-## Touché par Mitis : il recule de `distance` pixels dans `sens`, en 0,15 s (les obstacles l'arrêtent).
+## Touché par Mitis, un loup, l'ours ou l'oiseau de Mitis (fiche docs/fiches/impact.md) : il perd `degats` de vie,
+## recule de `distance` pixels dans `sens`, puis reste sonné un instant. Le coup de l'ours le fait tomber
+## (`tombe`) : il est allongé, puis se relève. Ensuite il est invulnérable un instant (pas deux coups d'affilée).
+## Renvoie false s'il était invulnérable (le coup ne compte pas).
+func recevoir_coup(degats: float, sens: Vector2, distance: float, tombe := false) -> bool:
+	if EtatJoueur.invulnerable:
+		return false
+	EtatJoueur.modifier_jauges(-degats)
+	if distance > 0.0:
+		projeter(sens, distance)
+	var reglage: Dictionary = Reglages.donnees.get("impact", {}).get("heros", {})
+	if _refuge:
+		_sonne_reste = 0.0   # perché (l'oiseau) : pas sonné, il reste dans l'arbre
+		tombe = false
+	elif tombe:
+		_sonne_reste = reglage.get("au_sol_s", 0.8) + reglage.get("releve_s", 0.15)
+	else:
+		_sonne_reste = reglage.get("sonne_s", 0.3)
+	_au_sol = tombe
+	_invuln_reste = _projection_reste + _sonne_reste + reglage.get("invulnerable_s", 0.6)
+	EtatJoueur.invulnerable = true
+	if tombe:
+		for sprite in [_sprite_jour, _sprite_nuit]:
+			sprite.play("tombe_" + regard)
+			sprite.pause()
+			sprite.frame = 0
+	Impact.heros_touche(self, tombe)
+	return true
+
+
+## À terre : il se baisse pendant le recul, reste allongé, puis se relève (les 4 images de « tombe »).
+func _animer_chute() -> void:
+	var releve: float = Reglages.donnees.get("impact", {}).get("heros", {}).get("releve_s", 0.15)
+	var image := 0
+	if _projection_reste <= 0.0:
+		image = 1 if _sonne_reste > releve else 3
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.frame = image
+
+
+## Fin du coup : il reprend la main.
+func _se_remettre() -> void:
+	_sonne_reste = 0.0
+	if _au_sol:
+		_au_sol = false
+		for sprite in [_sprite_jour, _sprite_nuit]:
+			sprite.play("repos_" + regard)
+
+
+## Une touche vient d'être appuyée (ou l'a été pendant un arrêt sur image, quand le jeu était figé).
+func _appui(nom: String) -> bool:
+	return _appuis.has(nom) or Input.is_action_just_pressed(nom)
+
+
+## Il recule de `distance` pixels dans `sens`, en 0,15 s (les obstacles l'arrêtent).
 func projeter(sens: Vector2, distance: float) -> void:
 	_annuler_recolte()
 	_projection_reste = 0.15

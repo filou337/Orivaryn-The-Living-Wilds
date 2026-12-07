@@ -17,6 +17,8 @@ const CHOIX := {
 	"taille_interface": ["normale", "grande"],
 	"horloge": [true, false],
 	"vibrations": [true, false],
+	"volume_effets": ["100", "75", "50", "25", "0"],   # en %, gardé en texte
+	"tremblement": [true, false],
 }
 
 var valeurs := {}

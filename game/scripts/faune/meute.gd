@@ -264,9 +264,8 @@ func _charger(heros: Heros) -> void:
 
 
 func _mordre(heros: Heros) -> void:
-	if not EtatJoueur.invulnerable and not heros.est_perche():
-		EtatJoueur.modifier_jauges(-Reglages.difficulte("degats_loup"))
-		heros.projeter(heros.global_position - _attaquant.global_position, 12.0)
+	if not heros.est_perche() and \
+			heros.recevoir_coup(Reglages.difficulte("degats_loup"), heros.global_position - _attaquant.global_position, 12.0):
 		Parametres.vibrer(150)
 		_morsures += 1
 	_reculer(heros)

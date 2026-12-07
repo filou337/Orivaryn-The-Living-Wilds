@@ -16,8 +16,8 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 25 / 71 faits, 11 en partie
-  PARTIE 3 — V1 PC ................ 8 / 57 faits, 2 en partie
+  PARTIE 2 — DÉMO itch.io ......... 26 / 71 faits, 12 en partie
+  PARTIE 3 — V1 PC ................ 9 / 57 faits, 1 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                25 / 71 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io                                                26 / 71 faits, 12 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -313,8 +313,8 @@ RÉSUMÉ
   [~] Particules : feu, éclaboussures, poussière de roulade, feuilles
         [x] fiche (feu_de_camp.md, eau.md)  [~] dessin  [~] jeu  [~] test
         Fait : étincelles et fumée du feu, éclaboussures du gué. Reste : roulade, feuilles.
-  [ ] Impact de frappe, flash quand on est touché
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Impact de frappe, flash quand on est touché (recul, arrêt sur image, tremblement, bord rouge, chute) · 2026-12-07 · COMMIT
+        [x] fiche (impact.md)  [x] dessin  [x] jeu  [x] test
 
   AUDIO  (CC0 / CC-BY seulement, tout noté dans audio/CREDITS.md au moment de l'ajout)
 
@@ -328,8 +328,9 @@ RÉSUMÉ
         [ ] fiche  — dessin  [ ] jeu  [ ] test
   [ ] Boire, manger, fabriquer, feu qui crépite
         [ ] fiche  — dessin  [ ] jeu  [ ] test
-  [ ] Frappe, roulade, dégât, mort
-        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [~] Frappe, roulade, dégât, mort
+        [x] fiche (impact.md)  — dessin  [~] jeu  [~] test
+        Fait : les chocs (bois, pierre, coups, feuillage ; Kenney CC0). Reste : roulade, mort.
   [ ] Interface : clic, ouvrir le sac, objet fabriqué
         [ ] fiche  — dessin  [ ] jeu  [ ] test
 
@@ -424,7 +425,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         8 / 57 faits, 2 en partie
+  PARTIE 3 — V1 PC                                                         9 / 57 faits, 1 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -453,9 +454,9 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Fin du jeu, générique
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [~] Options : volume, vibration, taille de l'interface, commandes
-        [x] fiche (parametres.md)  [x] dessin  [~] jeu  [x] test
-        Fait : tout sauf le volume (le son n'existe pas encore).
+  [x] Options : volume, vibration, taille de l'interface, commandes · 2026-12-07 · COMMIT
+        [x] fiche (parametres.md, impact.md)  [x] dessin  [x] jeu  [x] test
+        Le volume des effets et le tremblement de l'écran s'ajoutent avec les premiers sons.
   [x] PC : changer les touches du clavier (fenêtre Touches des Paramètres) ......... 2026-12-07 · dc808da
         [x] fiche (parametres.md)  [x] dessin  [x] jeu  [x] test
   [ ] Équilibrage dans les fichiers de données
@@ -537,7 +538,7 @@ RÉSUMÉ
         [x] fiche (cerf.md)  [x] dessin  [x] jeu  [x] test
   [x] Loups : meute, hurlement, grognement, charge ; feu, torche, coups la repoussent · 2026-12-07 · 9e98c81
         [x] fiche (loup.md)  [x] dessin  [x] jeu  [x] test
-  [x] Ours : défend son coin, fausse charge, charge ; feu, torche, recul le calment · 2026-12-07 · 2b44b64
+  [x] Ours : défend son coin, fausse charge, charge ; feu, torche, recul le calment · 2026-12-07 · 2b44b64 (plus agressif : 215c220)
         [x] fiche (ours.md)  [x] dessin  [x] jeu  [x] test
   [x] Moutons : enclos, apprivoiser, tondre (laine → corde), bêlent ; les loups peuvent en tuer un · 2026-12-07 · e69866e
         [x] fiche (mouton.md)  [x] dessin  [x] jeu  [x] test

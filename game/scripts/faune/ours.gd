@@ -26,6 +26,8 @@ enum Etat { VIT, DORT, DRESSE, GROGNE, FIXE, CHARGE, RENTRE, FEU, SECOUE, MITIS,
 const NOMS := ["VIT", "DORT", "DRESSE", "GROGNE", "FIXE", "CHARGE", "RENTRE", "FEU", "SECOUE", "MITIS", "PARTI",
 	"COIN", "REPRISE"]
 const ENCRE := Color("2A2620")
+## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
+const matiere := "ours"
 const CASE := 16.0
 const ANIMATIONS := {"marche": 0.18, "charge": 0.09, "dresse": 0.7, "grogne": 0.15, "patte": 0.1, "mange": 0.4,
 	"peche": 0.5, "dort": 1.0}
@@ -338,10 +340,9 @@ func _charger() -> void:
 func _coup_de_patte(heros: Heros) -> void:
 	_a_frappe = true
 	_minuteur = 0.4   # le temps du coup de patte
-	if not EtatJoueur.invulnerable and not heros.est_perche():
-		EtatJoueur.modifier_jauges(-Reglages.difficulte("degats_ours"))
-		heros.projeter(heros.global_position - global_position, _r("projection_cases") * CASE)
-		Parametres.vibrer(250)
+	if not heros.est_perche() and heros.recevoir_coup(Reglages.difficulte("degats_ours"),
+			heros.global_position - global_position, _r("projection_cases") * CASE, true):
+		Parametres.vibrer(250)   # il tombe
 
 
 ## Après une charge (touché ou manqué) : le héros encore dans son coin et des coups en réserve : il recharge

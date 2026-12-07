@@ -99,6 +99,23 @@
 		"croissance_jours": 5,
 		"troupeau_max": 5
 	},
+	"impact": {
+		"_aide": "Le poids des coups (fiche docs/fiches/impact.md). cibles : ce qui se passe quand le héros frappe, selon ce qu'il touche : recul_cases (la cible recule), arret_s (le jeu se fige un instant), tremble_px / tremble_s (l'écran tremble), flash_s (la cible devient blanche), morceaux (poils, feuilles, brins, poussiere) et leur nombre et couleur, son (famille de sons : bois, bois_leger, pierre, chair, chair_fort, feuillage). heros : quand le héros est touché : arrêt, tremblement (tremble_px_ours pour l'ours), flash, bord rouge de l'écran (bord_s), sonné (sonne_s : ni bouger ni agir), invulnérable ensuite (invulnerable_s) ; l'ours le fait tomber : au_sol_s allongé, releve_s pour se relever. son_db : volume de base des sons ; variation_hauteur : hauteur au hasard (± 8 %).",
+		"cibles": {
+			"loup": {"recul_cases": 0.5, "arret_s": 0.05, "tremble_px": 1, "tremble_s": 0.1, "flash_s": 0.1, "morceaux": "poils", "nombre": 3, "couleur": "8A8378", "son": "chair"},
+			"mouton": {"recul_cases": 0.5, "arret_s": 0.05, "tremble_px": 1, "tremble_s": 0.1, "flash_s": 0.1, "morceaux": "poils", "nombre": 3, "couleur": "E3CD8B", "son": "chair"},
+			"ours": {"recul_cases": 0.15, "arret_s": 0.06, "tremble_px": 1, "tremble_s": 0.1, "flash_s": 0.1, "morceaux": "poils", "nombre": 3, "couleur": "6E4A38", "son": "chair_fort"},
+			"mitis": {"recul_cases": 1, "arret_s": 0.07, "tremble_px": 2, "tremble_s": 0.15, "flash_s": 0.1, "morceaux": "poils", "nombre": 3, "couleur": "2A2620", "son": "chair_fort"},
+			"arbre": {"arret_s": 0.03, "tremble_px": 1, "tremble_s": 0.1, "son": "bois"},
+			"buisson": {"son": "feuillage"},
+			"herbes": {"son": "feuillage"},
+			"rocher": {"arret_s": 0.03, "tremble_px": 1, "tremble_s": 0.1, "morceaux": "poussiere", "nombre": 3, "couleur": "B3AC9E", "son": "pierre"},
+			"souche": {"son": "bois_leger"}
+		},
+		"heros": {"arret_s": 0.08, "tremble_px": 3, "tremble_px_ours": 4, "tremble_s": 0.25, "flash_s": 0.12, "bord_s": 0.4, "sonne_s": 0.3, "invulnerable_s": 0.6, "au_sol_s": 0.8, "releve_s": 0.15},
+		"son_db": -6,
+		"variation_hauteur": 0.08
+	},
 	"ours": {
 		"_aide": "Ours (fiche docs/fiches/ours.md). Distances en cases, vitesses en px/s, durées en secondes. Les distances d'alerte (se dresse, grogne), la durée où il fixe le héros et son agressivité dans son coin dépendent de la difficulté (difficulte.json, ours_*). S'éloigner en marchant au-delà de calme_cases le calme (hors de son coin). recharge_s : dans son coin, il recharge si tôt après un coup. voit_cases : dans son coin, il voit le héros si près. charge_max_s : durée de la vraie charge. projection_cases : le héros est projeté. ignore_apres_coup_s : après un coup ou une charge, il rentre et ignore le héros. distance_feu_cases / attente_feu_s : feu ou torche. secoue_s : il secoue l'arbre-refuge. mitis_cases / retour_mitis_s : il part quand Mitis approche, revient après. cercle_cases : son coin. reveil_cases : courir si près le réveille la nuit. mange_s / peche_s : durée d'un repas, d'une pêche. arbres_griffes : troncs griffés autour de son coin.",
 		"calme_cases": 6,
