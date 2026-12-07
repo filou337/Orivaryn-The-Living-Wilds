@@ -13,6 +13,7 @@ const DUREE_IMAGE_FROLEE := 0.12 # secondes par image quand le héros marche ded
 var _sprite: Sprite2D
 var _temps := 0.0
 var _image := 0
+var _secousse := 0.0   # > 0 : frappée, elle ondule vite et tremble (secondes restantes)
 
 
 func _ready() -> void:
@@ -23,12 +24,15 @@ func _ready() -> void:
 	_sprite.offset = Vector2(-8, -16)
 	add_child(_sprite)
 	add_to_group("herbes_hautes")
+	add_to_group("frappables")
 	add_child(Recoltable.new("herbes_hautes", 12))  # on peut en arracher des fibres
 	_temps = randf() * DUREE_IMAGE_CALME  # chaque touffe ondule à son rythme
 
 
 func _process(delta: float) -> void:
-	var duree := DUREE_IMAGE_FROLEE if _heros_bouge_dedans() else DUREE_IMAGE_CALME
+	_secousse = maxf(_secousse - delta, 0.0)
+	_sprite.position.x = roundf(sin(_secousse * 60.0)) if _secousse > 0.0 else 0.0
+	var duree := DUREE_IMAGE_FROLEE if _heros_bouge_dedans() or _secousse > 0.0 else DUREE_IMAGE_CALME
 	_temps += delta
 	if _temps >= duree:
 		_temps = 0.0
@@ -45,6 +49,14 @@ func quand_recolte() -> void:
 func quand_repousse() -> void:
 	visible = true
 	add_to_group("herbes_hautes")
+
+
+## Frappée : les brins bougent (effet visuel seulement).
+func recevoir_frappe() -> bool:
+	if not visible:
+		return false
+	_secousse = 0.35
+	return true
 
 
 ## Le héros est-il dans cette case ?

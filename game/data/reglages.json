@@ -71,6 +71,12 @@
 		"battement_lent_s": 0.9,
 		"battement_rapide_s": 0.35
 	},
+	"frappe": {
+		"_aide": "Frappe du héros (touche F). portee_cases : distance devant lui ; duree : le coup (il ne bouge pas) ; recharge : temps avant le coup suivant. Fiche : docs/fiches/frappe.md",
+		"portee_cases": 1.5,
+		"duree": 0.25,
+		"recharge": 0.5
+	},
 	"roulade": {
 		"_aide": "Roulade du héros (C à l'arrêt). distance en pixels, durées en secondes. Fiche : docs/fiches/roulade.md",
 		"distance": 32,
