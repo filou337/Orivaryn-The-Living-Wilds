@@ -9,9 +9,11 @@ difficile), puis charge et mord ; le feu, la torche, l'arbre-refuge et deux bons
 Moins dangereuse que Mitis, qui reste la menace du jeu.
 
 ## Apparence (aperçu : `art/export/personnages/loup/apercu_loup.png`)
-- ≈ 22 × 14 px de profil (case de 32 × 20), retourné pour aller à gauche. Pelage **taupe**, dos et queue **gris
-  foncé**, dessous du museau et ventre **sable**, œil **abricot** : la nuit, ses **yeux brillent** (2 pixels visibles
-  même dans le noir).
+- ≈ 24 × 16 px de profil (case de 32 × 20), retourné pour aller à gauche. Version détaillée (2026-12-07, demandée
+  par le porteur) : tête dessinée pixel par pixel (oreilles pointues, museau long, truffe, joue claire), pelage en
+  4 gris (dos sombre en « selle », flancs gris, poitrail et ventre clairs frangés), cuisses épaisses et pieds clairs,
+  pattes du côté loin plus sombres, queue touffue au bout foncé ; au grognement, babines retroussées et crocs.
+  Œil **abricot** : la nuit, ses **yeux brillent** (2 pixels visibles même dans le noir ; pas quand il dort).
 - Animations : marche (4), course (4 : trot, charge, fuite), assis (1), hurle (2), gronde (2, poils hérissés),
   dort (1). Outil : `art/outils/generer_loup.py`.
 
