@@ -18,3 +18,6 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
 - **Mitis et les obstacles** (remarqué le 2026-12-07) : elle peut lancer son signal à travers un arbre ou un rocher
   (à 3 cases) ; son bond s'arrête alors contre l'obstacle et ne touche pas. À décider : exiger une ligne libre
   pour le signal, ou garder (l'obstacle protège).
+- **Usages des objets de l'établi** (demandés le 2026-12-07, chacun sa fiche) : hache (couper les arbres → bois,
+  planches), pioche et pic (casser les rochers), pelle (creuser), couteau, gourde (remplir, boire, eau bouillie),
+  planches / colle / cordes pour **construire petit à petit une cabane ou une tente**.

@@ -9,6 +9,8 @@ extends Node2D
 ## Deux onglets en haut : « Sac » et « Fabriquer » (toucher le nom, ou R). Fabriquer (fiche docs/fiches/fabrication.md) :
 ## les recettes à la main en cases (grisées s'il manque quelque chose) ; la recette choisie montre ses ingrédients
 ## (ce qu'on a / ce qu'il faut) ; « Fabriquer » ou Action : le sac se ferme et le héros commence.
+## Près d'un établi, un 3e onglet « Établi » (fiche docs/fiches/etabli.md) : ses recettes, qui peuvent demander
+## un outil (« outil : hache », pas retiré). Un objet « à poser » (établi, feu de camp) : bouton « Poser ».
 ## Le contenu vient de EtatJoueur.sac. Fiches : docs/fiches/recolte.md, docs/fiches/jauges_survie.md
 
 const COLONNES := 4
@@ -20,7 +22,6 @@ const PAPIER := Color("F9F6EF")
 const SABLE := Color("E3CD8B")
 const ABRICOT := Color("F0BE86")
 const GRIS := Color("8A8378")
-const ONGLETS := ["Sac", "Fabriquer"]
 
 var ouvert := false
 var onglet := "Sac"
@@ -40,8 +41,11 @@ func _process(_delta: float) -> void:
 		ouvert = not ouvert
 		visible = ouvert
 		_choisie = -1
+	if ouvert and not onglet in _onglets():
+		_changer_onglet("Sac")   # on s'est éloigné de l'établi
 	if ouvert and Input.is_action_just_pressed("onglet"):
-		_changer_onglet("Fabriquer" if onglet == "Sac" else "Sac")
+		var liste := _onglets()
+		_changer_onglet(liste[(liste.find(onglet) + 1) % liste.size()])
 	if veut_action() and Input.is_action_just_pressed("action"):
 		_agir()
 	if ouvert:
@@ -58,9 +62,9 @@ func _input(evenement: InputEvent) -> void:
 		if chiffre >= 0 and chiffre < _nombre_cases():
 			_choisie = chiffre
 	if evenement is InputEventScreenTouch and evenement.pressed:
-		for i in ONGLETS.size():
+		for i in _onglets().size():
 			if _rect_onglet(i).has_point(evenement.position - position):
-				_changer_onglet(ONGLETS[i])
+				_changer_onglet(_onglets()[i])
 				get_viewport().set_input_as_handled()
 				return
 	if evenement is InputEventScreenTouch and evenement.pressed and veut_action() \
@@ -84,18 +88,44 @@ func _input(evenement: InputEvent) -> void:
 func veut_action() -> bool:
 	if not ouvert or _choisie == -1:
 		return false
-	if onglet == "Fabriquer":
+	if onglet != "Sac":
 		return EtatJoueur.peut_fabriquer(_recettes()[_choisie])
-	return not EtatJoueur.sac[_choisie].is_empty() and EtatJoueur.est_mangeable(EtatJoueur.sac[_choisie].id)
+	if EtatJoueur.sac[_choisie].is_empty():
+		return false
+	return EtatJoueur.est_mangeable(EtatJoueur.sac[_choisie].id) or _a_poser()
 
 
-## Action ou le bouton : manger (onglet Sac) ; fabriquer (onglet Fabriquer : le sac se ferme, le héros commence).
+## L'objet choisi dans le sac se pose dans le monde (établi, feu de camp).
+func _a_poser() -> bool:
+	return onglet == "Sac" and _choisie != -1 and not EtatJoueur.sac[_choisie].is_empty() \
+		and Reglages.objet(EtatJoueur.sac[_choisie].id).get("a_poser", false)
+
+
+## Les onglets : « Établi » seulement à côté d'un établi.
+func _onglets() -> Array:
+	var heros := get_tree().get_first_node_in_group("heros")
+	if heros and heros.etabli_proche():
+		return ["Sac", "Fabriquer", "Établi"]
+	return ["Sac", "Fabriquer"]
+
+
+## Appelée par l'établi (Action près de lui) : le sac s'ouvre sur cet onglet.
+func ouvrir_onglet(nom: String) -> void:
+	ouvert = true
+	visible = true
+	_changer_onglet(nom)
+
+
+## Action ou le bouton : manger ou poser (onglet Sac) ; fabriquer (sinon : le sac se ferme, le héros commence).
 func _agir() -> void:
-	if onglet == "Sac":
+	var heros := get_tree().get_first_node_in_group("heros")
+	if _a_poser():
+		if heros:
+			heros.commencer_pose(EtatJoueur.sac[_choisie].id)   # un fantôme suit le héros ; Action : posé
+	elif onglet == "Sac":
 		EtatJoueur.manger(EtatJoueur.sac[_choisie].id)
 		return
-	var heros := get_tree().get_first_node_in_group("heros")
-	if heros:
+	elif heros:
 		heros.commencer_fabrication(_recettes()[_choisie])
 	ouvert = false
 	visible = false
@@ -109,7 +139,7 @@ func _changer_onglet(nom: String) -> void:
 
 
 func _recettes() -> Array:
-	return Reglages.recettes_a_la_main()
+	return Reglages.recettes_etabli() if onglet == "Établi" else Reglages.recettes_a_la_main()
 
 
 ## Nombre de cases de l'onglet ouvert (places du sac, ou recettes).
@@ -119,8 +149,11 @@ func _nombre_cases() -> int:
 
 ## Le nom d'un onglet, en haut (zone à toucher un peu plus grande que le texte).
 func _rect_onglet(i: int) -> Rect2:
-	var x := MARGE + (0 if i == 0 else Texte.largeur("Sac") + 8)
-	return Rect2(x - 2, 0, Texte.largeur(ONGLETS[i]) + 4, MARGE + 8)
+	var liste := _onglets()
+	var x := MARGE
+	for j in i:
+		x += Texte.largeur(liste[j]) + 8
+	return Rect2(x - 2, 0, Texte.largeur(liste[i]) + 4, MARGE + 8)
 
 
 ## La place choisie, si le sac est ouvert et qu'elle contient un objet qu'on peut tenir en main (-1 sinon).
@@ -139,21 +172,34 @@ func _rect_bouton_main(main: String) -> Rect2:
 	return Rect2(x, taille.y - MARGE - 8, largeur, 10)
 
 
-## « Manger » (sur la ligne du nom) ou « Fabriquer » (sur la dernière ligne).
+## « Manger » / « Poser » (sur la ligne du nom) ou « Fabriquer » (sur la dernière ligne).
 func _rect_bouton_manger() -> Rect2:
 	var taille := _taille()
-	var texte := "Manger" if onglet == "Sac" else "Fabriquer"
+	var texte := _texte_bouton()
 	var largeur := Texte.largeur(texte) + 6
 	return Rect2(taille.x - MARGE - largeur, taille.y - MARGE - (20 if onglet == "Sac" else 8), largeur, 10)
 
 
+func _texte_bouton() -> String:
+	if onglet != "Sac":
+		return "Fabriquer"
+	return "Poser" if _a_poser() else "Manger"
+
+
 func _rangees() -> int:
-	return ceili(EtatJoueur.sac.size() / float(COLONNES))
+	return ceili(_nombre_cases() / float(COLONNES))
 
 
+## Sac : la grille, le nom, la ligne des mains. Recettes : la grille, puis assez de lignes pour la recette la
+## plus longue (nom, ingrédients, outils) et le bouton.
 func _taille() -> Vector2:
-	return Vector2(MARGE * 2 + COLONNES * CASE + (COLONNES - 1) * ECART,
-		MARGE * 2 + 9 + _rangees() * CASE + (_rangees() - 1) * ECART + 10 + 12)   # + 12 : la ligne des mains
+	var grille := MARGE * 2 + 9 + _rangees() * CASE + (_rangees() - 1) * ECART
+	if onglet == "Sac":
+		return Vector2(MARGE * 2 + COLONNES * CASE + (COLONNES - 1) * ECART, grille + 10 + 12)   # + 12 : les mains
+	var lignes := 1
+	for recette in _recettes():
+		lignes = maxi(lignes, 1 + recette.ingredients.size() + recette.get("outils", {}).size())
+	return Vector2(MARGE * 2 + COLONNES * CASE + (COLONNES - 1) * ECART, grille + 4 + lignes * 8 + 12)
 
 
 func _coin_place(i: int) -> Vector2:
@@ -171,13 +217,14 @@ func _draw() -> void:
 	var taille := _taille()
 	draw_rect(Rect2(Vector2.ZERO, taille), Color(PAPIER, 0.95))
 	draw_rect(Rect2(Vector2(0.5, 0.5), taille - Vector2.ONE), ENCRE, false, 1.0)
-	for i in ONGLETS.size():   # l'onglet ouvert en encre et souligné, l'autre en gris
+	var liste := _onglets()
+	for i in liste.size():   # l'onglet ouvert en encre et souligné, les autres en gris
 		var rect := _rect_onglet(i)
-		var actif: bool = ONGLETS[i] == onglet
-		Texte.dessiner(self, ONGLETS[i], rect.position + Vector2(2, MARGE - 1), ENCRE if actif else GRIS, false)
+		var actif: bool = liste[i] == onglet
+		Texte.dessiner(self, liste[i], rect.position + Vector2(2, MARGE - 1), ENCRE if actif else GRIS, false)
 		if actif:
-			draw_rect(Rect2(rect.position + Vector2(2, MARGE + 6), Vector2(Texte.largeur(ONGLETS[i]) - 1, 1)), ENCRE)
-	if onglet == "Fabriquer":
+			draw_rect(Rect2(rect.position + Vector2(2, MARGE + 6), Vector2(Texte.largeur(liste[i]) - 1, 1)), ENCRE)
+	if onglet != "Sac":
 		_dessiner_fabriquer(taille)
 		return
 	for i in EtatJoueur.sac.size():
@@ -198,7 +245,7 @@ func _draw() -> void:
 		var id: String = EtatJoueur.sac[_choisie].id
 		Texte.dessiner(self, Reglages.objet(id).get("nom", id), Vector2(MARGE, taille.y - MARGE - 18), ENCRE, false)
 	if veut_action():
-		_dessiner_bouton(_rect_bouton_manger(), "Manger")
+		_dessiner_bouton(_rect_bouton_manger(), _texte_bouton())
 	if place_placable() != -1:
 		Texte.dessiner(self, "Main", Vector2(MARGE, taille.y - MARGE - 6), ENCRE, false)
 		_dessiner_bouton(_rect_bouton_main("gauche"), "Gauche")
@@ -215,11 +262,11 @@ func _dessiner_fabriquer(taille: Vector2) -> void:
 		draw_rect(Rect2(coin, Vector2(CASE, CASE)), Color(SABLE, 0.45))
 		draw_rect(Rect2(coin + Vector2(0.5, 0.5), Vector2(CASE - 1, CASE - 1)), ABRICOT if i == _choisie else ENCRE, false, 1.0)
 		draw_texture(icone_objet(recettes[i].donne), coin + Vector2(2, 2), Color(1, 1, 1, 1.0 if possible else 0.35))
+	var y := MARGE + 9 + _rangees() * (CASE + ECART) + 2   # sous la grille
 	if _choisie == -1:
-		Texte.dessiner(self, "Choisis une recette", Vector2(MARGE, MARGE + 9 + CASE + 4), GRIS, false)
+		Texte.dessiner(self, "Choisis une recette", Vector2(MARGE, y), GRIS, false)
 		return
 	var recette: Dictionary = recettes[_choisie]
-	var y := MARGE + 9 + CASE + 4
 	var nom: String = Reglages.objet(recette.donne).get("nom", recette.donne)
 	Texte.dessiner(self, "%s (%d s)" % [nom, int(recette.duree_s)], Vector2(MARGE, y), ENCRE, false)
 	for id in recette.ingredients:
@@ -228,6 +275,10 @@ func _dessiner_fabriquer(taille: Vector2) -> void:
 		var a := EtatJoueur.quantite(id)
 		var ligne := "%d/%d %s" % [a, faut, Reglages.objet(id).get("nom" if faut == 1 else "pluriel", id)]
 		Texte.dessiner(self, ligne, Vector2(MARGE + 2, y), ENCRE if a >= faut else GRIS, false)
+	for outil in recette.get("outils", {}):   # un outil : il faut l'avoir, il n'est pas retiré
+		y += 8
+		var nom_outil: String = Reglages.objet(outil).get("nom", outil)
+		Texte.dessiner(self, "outil : " + nom_outil, Vector2(MARGE + 2, y), ENCRE if EtatJoueur.a_l_outil(outil) else GRIS, false)
 	if veut_action():
 		_dessiner_bouton(_rect_bouton_manger(), "Fabriquer")
 
@@ -240,7 +291,7 @@ func _dessiner_bouton(bouton: Rect2, texte: String) -> void:
 
 ## Petite barre de ce qui reste à une torche (sable sur fond encre), de `largeur` pixels.
 static func dessiner_reste(item: CanvasItem, place: Dictionary, coin: Vector2, largeur: int) -> void:
-	var part := clampf(float(place.reste) / Reglages.val("torche", "duree_s"), 0.0, 1.0)
+	var part := clampf(float(place.reste) / float(Reglages.objet(place.id).get("duree_s", 180)), 0.0, 1.0)
 	item.draw_rect(Rect2(coin, Vector2(largeur, 2)), Color(ENCRE, 0.7))
 	item.draw_rect(Rect2(coin, Vector2(roundi(largeur * part), 2)), SABLE)
 

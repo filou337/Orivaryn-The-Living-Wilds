@@ -18,6 +18,8 @@ var _monde: Node2D
 var _heros: Heros
 var _depart := Vector2.ZERO
 var _baluchon: Baluchon   # le baluchon laissé à la dernière mort (null : aucun)
+## Ce que le joueur a posé (établis, feux) : case (Vector2i) → le nœud. Fiche docs/fiches/etabli.md
+var _poses := {}
 ## Vrai pour le fond du menu principal : pas de héros, pas de sauvegarde lue, une caméra qui glisse seule.
 var decor := false
 var _camera_decor: Camera2D
@@ -165,6 +167,9 @@ func sauvegarder() -> void:
 	for objet in get_tree().get_nodes_in_group("recoltables"):
 		if not objet.disponible:
 			recoltes[objet.identifiant()] = objet.etat()
+	var poses := []
+	for case in _poses:
+		poses.append({"id": "etabli" if _poses[case] is Etabli else "feu_de_camp", "x": case.x, "y": case.y})
 	var baluchon = null
 	if is_instance_valid(_baluchon):
 		baluchon = {"x": _baluchon.position.x, "y": _baluchon.position.y, "contenu": _baluchon.contenu}
@@ -175,6 +180,7 @@ func sauvegarder() -> void:
 		"feux": feux,
 		"recoltes": recoltes,
 		"baluchon": baluchon,
+		"poses": poses,
 	})
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 
@@ -187,6 +193,8 @@ func _charger() -> void:
 	EtatJoueur.depuis_dict(donnees.get("joueur", {}))
 	Temps.secondes = float(donnees.get("temps", {}).get("secondes", 0.0))
 	Temps.total = float(donnees.get("temps", {}).get("total", 0.0))
+	for pose in donnees.get("poses", []):   # avant les feux : un feu posé reprend ensuite son état
+		poser(pose.id, Vector2i(int(pose.x), int(pose.y)))
 	var feux: Dictionary = donnees.get("feux", {})
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feux.has(feu.identifiant):
@@ -238,7 +246,66 @@ func lettre(position_px: Vector2) -> String:
 func est_praticable(position_px: Vector2) -> bool:
 	if lettre(position_px - Vector2(CASE, 0)) in ["=", "&"]:
 		return false  # moitié droite d'une bûche
+	if _poses.has(case_de(position_px)):
+		return false  # un établi ou un feu posé par le joueur
 	return not lettre(position_px) in ["#", "~", "A", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F"]
+
+
+## La case (sur la grille de la carte) qui contient ce point.
+func case_de(position_px: Vector2) -> Vector2i:
+	return Vector2i(floori(position_px.x / CASE), floori(position_px.y / CASE))
+
+
+## Le pied d'un objet posé sur cette case (comme les objets de la carte).
+func pied_de(case: Vector2i) -> Vector2:
+	return Vector2(case.x * CASE + 8, case.y * CASE + 14)
+
+
+## Peut-on poser un établi ou un feu sur cette case ? Herbe, terre ou chemin, rien dessus (fiche docs/fiches/etabli.md).
+func case_libre(case: Vector2i) -> bool:
+	var centre := Vector2(case.x * CASE + 8, case.y * CASE + 8)
+	if not est_praticable(centre) or lettre(centre) in ["h", "r", "c", ",", "L", "M"]:
+		return false
+	# Rien de solide ni de récoltable à cet endroit (brindilles, branches tombées, baluchon, autre objet…).
+	var forme := RectangleShape2D.new()
+	forme.size = Vector2(14, 10)
+	var requete := PhysicsShapeQueryParameters2D.new()
+	requete.shape = forme
+	requete.transform = Transform2D(0.0, pied_de(case) - Vector2(0, 4))
+	for trouve in get_world_2d().direct_space_state.intersect_shape(requete):
+		if not trouve.collider is Heros:
+			return false
+	for groupe in ["recoltables", "interactifs"]:
+		for objet in get_tree().get_nodes_in_group(groupe):
+			if objet.global_position.distance_to(pied_de(case)) < 10.0:
+				return false
+	return true
+
+
+## Pose un objet « à poser » (« etabli » ou « feu_de_camp ») sur une case. Renvoie le nœud posé.
+func poser(id: String, case: Vector2i) -> Node2D:
+	var objet: Node2D
+	if id == "etabli":
+		objet = Etabli.new()
+		objet.zone = self
+	else:
+		objet = FeuDeCamp.new()
+		objet.zone = self
+		objet.pose = true
+	_placer(objet, pied_de(case))
+	_poses[case] = objet
+	if _chemins:
+		_chemins.set_point_solid(case, true)
+	return objet
+
+
+## Retire un objet posé (démonté).
+func retirer_pose(objet: Node2D) -> void:
+	var case := case_de(objet.position)
+	_poses.erase(case)
+	if _chemins:
+		_chemins.set_point_solid(case, not praticable_mitis(Vector2(case.x * CASE + 8, case.y * CASE + 8)))
+	objet.queue_free()
 
 
 ## Mitis peut-elle aller là ? Comme un animal, mais l'eau ne l'arrête pas (fiche docs/fiches/mitis.md).

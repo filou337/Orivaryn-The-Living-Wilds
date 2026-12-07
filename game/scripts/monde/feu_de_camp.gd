@@ -22,6 +22,8 @@ var combustible := 0.0   # secondes de jeu avant qu'il s'éteigne
 ## Pour le héros : on peut toujours interagir avec un feu ; hauteur de l'icône « main ».
 var disponible := true
 var hauteur := 14.0
+## Posé par le joueur (fiche docs/fiches/etabli.md) : éteint, on peut le démonter (appui long).
+var pose := false
 
 var _foyer: Sprite2D
 var _flammes: Sprite2D
@@ -112,6 +114,17 @@ func interagir() -> void:
 	_mettre_a_jour_aspect()
 	EtatJoueur.dernier_feu = identifiant
 	zone.sauvegarder()
+
+
+## Démonter un feu posé et éteint : 3 pierres (appelée par le héros après un appui long).
+func demonter() -> void:
+	if not pose or allume:
+		return
+	if not EtatJoueur.ajouter_objet("pierre", 3):
+		EtatJoueur.message.emit("Sac plein", ABRICOT)
+		return
+	EtatJoueur.message.emit("Feu démonté : +3 pierres", SABLE)
+	zone.retirer_pose(self)
 
 
 ## Pour la sauvegarde.

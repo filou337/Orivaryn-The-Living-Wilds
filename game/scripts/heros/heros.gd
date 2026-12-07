@@ -23,9 +23,14 @@ const ANIMATIONS := {
 	"grimpe_haut": 0.15,                                                # fiche docs/fiches/arbre_refuge.md
 	"frappe_bas": 0.083, "frappe_haut": 0.083, "frappe_cote": 0.083, # fiche docs/fiches/frappe.md
 	"fabrique_bas": 0.15,                                               # fiche docs/fiches/fabrication.md
+	"travaille_haut": 0.2,                                              # fiche docs/fiches/etabli.md
 }
 const PORTEE_RECOLTE := 18.0   # distance (pixels) jusqu'à laquelle on peut ramasser
 const DUREE_RAMASSE := 0.3     # le temps de se baisser
+# Les fantômes des objets à poser. Gardés ici (preload) : une image chargée juste pour un dessin serait libérée
+# aussitôt, et le jeu dessinerait un rectangle blanc à sa place.
+const IMAGE_ETABLI := preload("res://assets/sprites/decors/etabli.png")
+const IMAGE_FOYER := preload("res://assets/sprites/decors/feu/foyer_eteint.png")
 const DUREE_MESSAGE := 1.2
 const PAPIER := Color("F9F6EF")
 const ABRICOT := Color("F0BE86")
@@ -76,8 +81,16 @@ var _refuge_reste := 0.0               # temps restant de la montée ou de la de
 # Torche (fiche docs/fiches/torche.md, réglages : section "torche" de reglages.json)
 var _torches := {}                     # main → Sprite2D : la torche dessinée dans sa main
 var _lumiere_torche: PointLight2D      # le halo de la torche allumée
-var _allumage: FeuDeCamp               # près d'un feu, on tient Action : le feu (null : rien)
-var _allumage_temps := 0.0
+# Maintien d'Action sur un feu ou un établi : appui court = interagir() ; appui long (cercle) = _maintien_long.
+# Feu allumé : allumer une torche ; feu posé éteint, établi : démonter (fiches torche.md, etabli.md).
+var _maintien: Node2D                  # ce sur quoi on tient Action (null : rien)
+var _maintien_temps := 0.0
+var _maintien_duree := 0.0
+var _maintien_long: Callable
+# Objet à poser (fiche docs/fiches/etabli.md) : « etabli » ou « feu_de_camp » ("" : rien). Un fantôme le montre.
+var _pose_id := ""
+var _pose_relachee := false
+var _copeaux: Array[Dictionary] = []   # à l'établi : petits copeaux qui sautent { pos, vitesse, age }
 # Fabrication à la main (fiche docs/fiches/fabrication.md) : la recette en cours (vide : rien) et son avancement.
 var _fabrication: Dictionary = {}
 var _fabrication_temps := 0.0
@@ -197,8 +210,8 @@ func _physics_process(delta: float) -> void:
 	if _recolte:
 		_recolter(delta)
 		return
-	if _allumage:
-		_allumer(delta)
+	if _maintien:
+		_maintenir(delta)
 		return
 	if not _fabrication.is_empty():
 		_fabriquer(delta)
@@ -245,15 +258,27 @@ func _physics_process(delta: float) -> void:
 	_point_eau = _chercher_eau() if _cible == null else Vector2.INF
 	var inventaire := get_tree().get_first_node_in_group("inventaire")
 	var sac_prend_l_action: bool = inventaire != null and inventaire.veut_action()   # manger depuis le sac
-	if Input.is_action_just_pressed("action") and not sac_prend_l_action:
+	if _pose_id != "" and Input.is_action_just_pressed("inventaire"):
+		_pose_id = ""   # rouvrir le sac annule la pose
+	if _pose_id != "" and EtatJoueur.quantite(_pose_id) == 0:
+		_pose_id = ""   # l'objet n'est plus dans le sac (mort, baluchon…)
+	if not Input.is_action_pressed("action"):
+		_pose_relachee = true
+	if Input.is_action_just_pressed("action") and not sac_prend_l_action and _pose_id != "":
+		if _pose_relachee:
+			_poser()
+	elif Input.is_action_just_pressed("action") and not sac_prend_l_action:
 		if _cible is ArbreRefuge:
 			_commencer_montee(_cible)
 		elif _cible is Recoltable:
 			_recolte = _cible   # il commence à se baisser ; tant qu'on tient Action, le cercle se remplit
 			_recolte_temps = 0.0
 		elif _cible is FeuDeCamp and _cible.allume and EtatJoueur.peut_allumer_torche():
-			_allumage = _cible   # appui court : nourrir le feu ; appui long : allumer une torche (voir _allumer)
-			_allumage_temps = 0.0
+			_commencer_maintien(_cible, Reglages.val("torche", "allumer_s"), EtatJoueur.allumer_torche)
+		elif _cible is FeuDeCamp and _cible.pose and not _cible.allume:
+			_commencer_maintien(_cible, 1.0, _cible.demonter)
+		elif _cible is Etabli:
+			_commencer_maintien(_cible, 1.0, _cible.demonter)
 		elif _cible:
 			_ramasse = DUREE_RAMASSE   # on se baisse (allumer le feu, reprendre le baluchon…)
 			_cible.call("interagir")
@@ -275,6 +300,11 @@ func _process(delta: float) -> void:
 	_animer_eclaboussures(delta)
 	_animer_poussiere(delta)
 	_surveiller_instinct(delta)
+	for copeau in _copeaux:
+		copeau.age += delta
+		copeau.vitesse.y += 90.0 * delta
+		copeau.pos += copeau.vitesse * delta
+	_copeaux = _copeaux.filter(func(c): return c.age < 0.5)
 	for message in _messages:
 		message.age += delta
 	_messages = _messages.filter(func(m): return m.age < DUREE_MESSAGE)
@@ -342,26 +372,68 @@ func _recolter(delta: float) -> void:
 		_ramasser(objet)
 
 
-## Près d'un feu allumé, Action tenue : lâchée avant allumer_s, on nourrit le feu (comme un appui court) ;
-## tenue jusqu'au bout, on allume une torche (EtatJoueur.allumer_torche). Bouger : annulé.
-func _allumer(delta: float) -> void:
+func _commencer_maintien(cible: Node2D, duree: float, long: Callable) -> void:
+	_maintien = cible
+	_maintien_temps = 0.0
+	_maintien_duree = duree
+	_maintien_long = long
+
+
+## Action tenue sur un feu ou un établi : lâchée avant la durée, c'est un appui court (cible.interagir()) ;
+## tenue jusqu'au bout (le cercle se remplit), on fait l'action longue. Bouger : annulé.
+func _maintenir(delta: float) -> void:
 	velocity = Vector2.ZERO
 	bruit = Bruit.IMMOBILE
-	if Commandes.direction() != Vector2.ZERO or not _allumage.allume:
-		_allumage = null
+	if Commandes.direction() != Vector2.ZERO or not is_instance_valid(_maintien):
+		_maintien = null
 		return
 	if not Input.is_action_pressed("action"):
 		_ramasse = DUREE_RAMASSE
-		_allumage.interagir()
-		_allumage = null
+		var cible := _maintien
+		_maintien = null
+		cible.interagir()
 		return
-	_allumage_temps += delta
+	_maintien_temps += delta
 	for sprite in [_sprite_jour, _sprite_nuit]:
 		sprite.play("penche_" + regard)
-	if _allumage_temps >= Reglages.val("torche", "allumer_s"):
-		_allumage = null
+	if _maintien_temps >= _maintien_duree:
+		_maintien = null
 		_ramasse = DUREE_RAMASSE
-		EtatJoueur.allumer_torche()
+		_maintien_long.call()
+
+
+## Appelée par le sac (bouton « Poser ») : un fantôme de l'objet suit le héros, 1 case devant lui.
+func commencer_pose(id: String) -> void:
+	_pose_id = id
+	_pose_relachee = false   # l'appui qui a fermé le sac ne doit pas poser aussitôt : il faut d'abord lâcher Action
+
+
+## La case où l'objet serait posé : 1 case devant le héros.
+func case_de_pose() -> Vector2i:
+	var devant := _direction_regard()
+	return zone.case_de(global_position + Vector2(0, -6) + devant * 16.0)
+
+
+func _poser() -> void:
+	var case := case_de_pose()
+	if not zone.case_libre(case):
+		_afficher_message("Pas ici", ABRICOT)
+		return
+	if not EtatJoueur.retirer_objet(_pose_id, 1):
+		_pose_id = ""
+		return
+	zone.poser(_pose_id, case)
+	_afficher_message("%s posé" % Reglages.objet(_pose_id).get("nom", _pose_id).capitalize(), SABLE)
+	_pose_id = ""
+	_ramasse = DUREE_RAMASSE
+
+
+## Un établi tout près (l'onglet « Établi » du sac n'apparaît qu'à côté d'un établi) ; null sinon.
+func etabli_proche() -> Node2D:
+	for etabli in get_tree().get_nodes_in_group("etablis"):
+		if etabli.global_position.distance_to(global_position) < 28.0:
+			return etabli
+	return null
 
 
 ## Appelée par le sac (onglet « Fabriquer ») : il s'accroupit et commence la recette.
@@ -371,7 +443,9 @@ func commencer_fabrication(recette: Dictionary) -> void:
 	_annuler_recolte()
 	_fabrication = recette
 	_fabrication_temps = 0.0
-	regard = "bas"
+	regard = "haut" if recette.get("etabli", false) else "bas"   # à l'établi : face à lui (de dos pour nous)
+	_sprite_jour.flip_h = false
+	_sprite_nuit.flip_h = false
 
 
 ## Accroupi, il bricole : la barre se remplit. Bouger annule (frapper, rouler, être touché aussi : _annuler_recolte).
@@ -382,8 +456,12 @@ func _fabriquer(delta: float) -> void:
 		_fabrication = {}
 		return
 	_fabrication_temps += delta
+	var a_l_etabli: bool = _fabrication.get("etabli", false)
 	for sprite in [_sprite_jour, _sprite_nuit]:
-		sprite.play("fabrique_bas")
+		sprite.play("travaille_haut" if a_l_etabli else "fabrique_bas")
+	if a_l_etabli and randf() < delta * 3.0:   # un copeau saute de temps en temps
+		_copeaux.append({"pos": global_position + Vector2(randf_range(-6, 6), -16), "age": 0.0,
+			"vitesse": Vector2(randf_range(-25, 25), randf_range(-35, -15))})
 	if _fabrication_temps >= float(_fabrication.duree_s):
 		var recette := _fabrication
 		_fabrication = {}
@@ -406,14 +484,15 @@ func _animer_torches() -> void:
 	for main in _torches:
 		var torche: Sprite2D = _torches[main]
 		var tenu: Dictionary = EtatJoueur.mains[main]
-		torche.visible = tenu.get("id", "") in ["torche", "baton_taille"] and _refuge_etape != "perche"
+		var dessin: String = Reglages.objet(tenu.get("id", "")).get("tenu", "")   # objets.json : le dessin tenu
+		torche.visible = dessin != "" and _refuge_etape != "perche"
 		if not torche.visible:
 			continue
 		var allumee: bool = tenu.get("allumee", false)
-		if tenu.id == "baton_taille":
-			torche.texture = load("res://assets/sprites/objets/baton/baton_taille.png")
-		else:
+		if dessin == "torche":
 			torche.texture = load("res://assets/sprites/objets/torche/torche_%s.png" % ("allumee" if allumee else "eteinte"))
+		else:
+			torche.texture = load("res://assets/sprites/objets/%s.png" % dessin)
 		torche.hframes = 3 if allumee else 1
 		torche.frame = (Time.get_ticks_msec() / 120) % 3 if allumee else 0
 		var place: Array = MAINS_TORCHE[sens][main]
@@ -426,7 +505,8 @@ func _animer_torches() -> void:
 	var reste: float = EtatJoueur.mains[main_allumee].reste
 	var fin := clampf(reste / Reglages.val("torche", "fin_s"), 0.0, 1.0)   # 1 = vive ; vers 0 = elle va s'éteindre
 	var vacille := 0.1 if fin >= 1.0 else 0.35 * randf()
-	_lumiere_torche.texture_scale = Reglages.val("torche", "halo_cases") * 16.0 * 2.0 / 64.0 * lerpf(0.5, 1.0, fin)
+	var halo := float(Reglages.objet(EtatJoueur.mains[main_allumee].id).get("halo_cases", 2.5))
+	_lumiere_torche.texture_scale = halo * 16.0 * 2.0 / 64.0 * lerpf(0.5, 1.0, fin)
 	_lumiere_torche.energy = Temps.facteur_nuit * (0.9 - vacille + 0.1 * sin(Time.get_ticks_msec() / 110.0))
 	_lumiere_torche.position = (point_vise() - global_position) if _refuge else leve + Vector2(0, -14)
 
@@ -438,7 +518,7 @@ func _duree_recolte() -> float:
 func _annuler_recolte() -> void:
 	_recolte = null
 	_recolte_temps = 0.0
-	_allumage = null
+	_maintien = null
 	_fabrication = {}
 
 
@@ -468,14 +548,14 @@ func _dessiner_indications() -> void:
 		var coin := (global_position + Vector2(-8, -27)).round()
 		_indications.draw_rect(Rect2(coin, Vector2(16, 3)), Color("2A2620", 0.8))
 		_indications.draw_rect(Rect2(coin + Vector2(1, 1), Vector2(roundi(14 * part_fab), 1)), PAPIER)
-		if _fabrication.donne == "torche":
+		if Reglages.objet(_fabrication.donne).get("tenu", "") == "torche":
 			for i in 3:
 				if randf() < 0.5:
 					var etincelle := global_position + Vector2(randf_range(-9, 9), randf_range(-7, -1))
 					_indications.draw_rect(Rect2(etincelle.round(), Vector2.ONE), ABRICOT if randf() < 0.5 else SABLE)
-	elif _allumage:
-		var centre_feu := (_allumage.global_position - Vector2(0, _allumage.hauteur + 5)).round()
-		var part_feu := clampf(_allumage_temps / Reglages.val("torche", "allumer_s"), 0.0, 1.0)
+	elif _maintien:
+		var centre_feu := (_maintien.global_position - Vector2(0, float(_maintien.get("hauteur")) + 5)).round()
+		var part_feu := clampf(_maintien_temps / _maintien_duree, 0.0, 1.0)
 		_indications.draw_arc(centre_feu, 4.0, 0.0, TAU, 16, Color(PAPIER, 0.3), 1.0)
 		_indications.draw_arc(centre_feu, 4.0, -PI / 2.0, -PI / 2.0 + TAU * part_feu, 16, PAPIER, 1.0)
 	elif _recolte:
@@ -493,6 +573,16 @@ func _dessiner_indications() -> void:
 		if _point_eau != global_position:
 			pos = _point_eau + (_point_eau - global_position).normalized() * 6.0 - Vector2(4, 12 + flotte)
 		_indications.draw_texture(_icone_main, pos.round())
+	if _pose_id != "":
+		# Le fantôme de l'objet à poser : clair si la place est libre, teinté abricot sinon.
+		var case := case_de_pose()
+		var libre := zone.case_libre(case)
+		var image: Texture2D = IMAGE_ETABLI if _pose_id == "etabli" else IMAGE_FOYER
+		var decalage := Vector2(-14, -18) if _pose_id == "etabli" else Vector2(-10, -13)
+		var teinte := Color(1, 1, 1, 0.55) if libre else Color(1.0, 0.55, 0.3, 0.55)
+		_indications.draw_texture(image, zone.pied_de(case) + decalage, teinte)
+	for copeau in _copeaux:
+		_indications.draw_rect(Rect2(copeau.pos.round(), Vector2.ONE), SABLE)
 	if _frappe_faite and _frappe_reste > Reglages.val("frappe", "duree") / 3.0:
 		# La traînée du coup : un arc papier de 1 px devant lui, le temps de l'image 2.
 		var angle := _direction_regard().angle()

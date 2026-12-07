@@ -116,3 +116,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : indices de Mitis : oiseaux qui fuient, buissons qui tremblent la nuit, yeux qui clignent, empreintes sur les chemins (1 jour).
 - 2026-12-07 : torche et mains : branche allumée au feu (appui long), tenue en main, 3 min, halo ; Mitis tourne autour à 3 cases ; fabrication et établi notés pour la suite.
 - 2026-12-07 : fabrication à la main : écorce de bouleau, onglet Fabriquer du sac, torche / corde / bâton taillé (frappe à 2 cases).
+- 2026-12-07 : l'établi : fabriqué à la main, posé avec un fantôme (papier / abricot), démontable ; onglet « Établi » avec 12 recettes (feu de camp à poser, hache, pioche, pic, couteau, pelle, planche, cordes, colle, gourde, torche longue) ; outils nécessaires non consommés.

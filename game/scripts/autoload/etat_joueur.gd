@@ -385,7 +385,7 @@ func main_torche_allumee() -> String:
 ## Près d'un feu : y a-t-il de quoi allumer une torche (une torche éteinte en main, ou une branche) ?
 func peut_allumer_torche() -> bool:
 	for main in mains:
-		if mains[main].get("id", "") == "torche" and not mains[main].allumee:
+		if mains[main].has("allumee") and not mains[main].allumee:
 			return true
 	return quantite("branche") > 0
 
@@ -394,7 +394,7 @@ func peut_allumer_torche() -> bool:
 ## dans une main libre (gauche d'abord), ou dans le sac, éteinte, si les deux mains sont prises.
 func allumer_torche() -> void:
 	for main in mains:
-		if mains[main].get("id", "") == "torche" and not mains[main].allumee:
+		if mains[main].has("allumee") and not mains[main].allumee:
 			mains[main].allumee = true
 			message.emit("Torche allumée", PAPIER)
 			inventaire_change.emit()
@@ -405,10 +405,10 @@ func allumer_torche() -> void:
 		ajouter_objet("branche", 1)   # pas de place : on rend la branche
 
 
-## Une torche neuve, allumée, dans une main libre (gauche d'abord) ; mains pleines : dans le sac, éteinte.
-## Renvoie false (et ne donne rien) si le sac est plein aussi.
-func donner_torche_allumee() -> bool:
-	var torche := {"id": "torche", "quantite": 1, "reste": Reglages.val("torche", "duree_s"), "allumee": true}
+## Une torche neuve (« torche » ou « torche_longue »), allumée, dans une main libre (gauche d'abord) ;
+## mains pleines : dans le sac, éteinte. Renvoie false (et ne donne rien) si le sac est plein aussi.
+func donner_torche_allumee(id := "torche") -> bool:
+	var torche := {"id": id, "quantite": 1, "reste": float(Reglages.objet(id).get("duree_s", 180)), "allumee": true}
 	for main in ["gauche", "droite"]:
 		if mains[main].is_empty():
 			mains[main] = torche
@@ -423,12 +423,20 @@ func donner_torche_allumee() -> bool:
 	return false
 
 
-## A-t-on tous les ingrédients de cette recette (recettes.json) ?
+## A-t-on tous les ingrédients de cette recette (recettes.json), et ses outils ?
 func peut_fabriquer(recette: Dictionary) -> bool:
 	for id in recette.ingredients:
 		if quantite(id) < int(recette.ingredients[id]):
 			return false
+	for outil in recette.get("outils", {}):
+		if not a_l_outil(outil):
+			return false
 	return true
+
+
+## Un outil, dans le sac ou dans une main (fiche docs/fiches/etabli.md : il n'est pas retiré).
+func a_l_outil(id: String) -> bool:
+	return quantite(id) > 0 or mains.gauche.get("id", "") == id or mains.droite.get("id", "") == id
 
 
 ## Fin de la fabrication (fiche docs/fiches/fabrication.md) : retire les ingrédients et donne le résultat.
@@ -438,7 +446,7 @@ func fabriquer(recette: Dictionary) -> bool:
 		message.emit("Il manque quelque chose", ABRICOT)
 		return false
 	var resultat: String = recette.donne
-	var torche := resultat == "torche"
+	var torche: bool = Reglages.objet(resultat).get("tenu", "") == "torche"
 	var place_ok: bool = (mains.gauche.is_empty() or mains.droite.is_empty() or sac.any(func(p): return p.is_empty())) if torche \
 		else place_libre(resultat) >= int(recette.quantite)
 	if not place_ok:
@@ -447,10 +455,12 @@ func fabriquer(recette: Dictionary) -> bool:
 	for id in recette.ingredients:
 		retirer_objet(id, int(recette.ingredients[id]))
 	if torche:
-		donner_torche_allumee()
+		donner_torche_allumee(resultat)
 	else:
 		ajouter_objet(resultat, int(recette.quantite))
-		message.emit("+1 " + str(Reglages.objet(resultat).get("nom", resultat)), PAPIER)
+		var fiche := Reglages.objet(resultat)
+		var nom: String = fiche.get("nom", resultat) if int(recette.quantite) == 1 else fiche.get("pluriel", resultat)
+		message.emit("+%d %s" % [int(recette.quantite), nom], PAPIER)
 	return true
 
 
