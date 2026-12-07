@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 4 / 68 faits, 10 en partie
+  PARTIE 2 — DÉMO itch.io ......... 6 / 68 faits, 10 en partie
   PARTIE 3 — V1 PC ................ 1 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                4 / 68 faits, 10 en partie
+  PARTIE 2 — DÉMO itch.io                                                6 / 68 faits, 10 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -258,8 +258,8 @@ RÉSUMÉ
         [~] fiche  — dessin  [~] jeu  [~] test
   [ ] Sauvegarde automatique quand le téléphone interrompt le jeu
         [x] fiche (mort_reapparition.md)  — dessin  [ ] jeu  [ ] test
-  [ ] Menu principal (Continuer / Nouvelle partie / Paramètres / Quitter)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Menu principal (Continuer / Nouvelle partie / Paramètres / Quitter) . 2026-12-07 · f83bfdd
+        [x] fiche (menu_principal.md)  [x] dessin  [x] jeu  [x] test
   [x] PC : ouvrir les Paramètres avec Entrée ; dedans, Entrée valide la ligne choisie ... 2026-12-07 · 62d11c5
         [x] fiche (parametres.md)  — dessin  [x] jeu  [x] test
 
@@ -290,8 +290,8 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Police libre (licence OFL) à la place de la police maison 3 × 5 (décidé le 2026-12-07)
         [ ] fiche (choix de la police, noté dans audio/CREDITS.md)  — dessin  [ ] jeu  [ ] test
-  [ ] Écran titre « Orivaryn · Hushwild »
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Écran titre « Orivaryn · Hushwild » (logo, lierre, lucioles) ...... 2026-12-07 · f83bfdd
+        [x] fiche (titre.md)  [x] dessin  [x] jeu  [x] test
 
   EFFETS VISUELS
 
