@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 9 / 69 faits, 13 en partie
+  PARTIE 2 — DÉMO itch.io ......... 10 / 69 faits, 13 en partie
   PARTIE 3 — V1 PC ................ 1 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                9 / 69 faits, 13 en partie
+  PARTIE 2 — DÉMO itch.io                                                10 / 69 faits, 13 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -272,7 +272,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [x] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) ........ 2026-12-07 · 68513c6
         [x] fiche (mitis_apparence.md)  [x] dessin  [x] jeu  [x] test
-  [x] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile) ... 2026-12-07 · COMMIT
+  [x] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile) ... 2026-12-07 · a9b6926
         [x] fiche (mitis_apparence.md, mitis_chiffres.md)  [x] dessin  [x] jeu  [x] test
   [x] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière .. 2026-12-07 · 68513c6
         [x] fiche (mitis.md, mitis_chiffres.md)  — dessin  [x] jeu  [x] test (F8 fait venir Mitis)
