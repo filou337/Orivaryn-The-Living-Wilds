@@ -399,23 +399,68 @@ func allumer_torche() -> void:
 			message.emit("Torche allumée", PAPIER)
 			inventaire_change.emit()
 			return
-	if quantite("branche") == 0:
+	if not retirer_objet("branche", 1):
 		return
+	if not donner_torche_allumee():
+		ajouter_objet("branche", 1)   # pas de place : on rend la branche
+
+
+## Une torche neuve, allumée, dans une main libre (gauche d'abord) ; mains pleines : dans le sac, éteinte.
+## Renvoie false (et ne donne rien) si le sac est plein aussi.
+func donner_torche_allumee() -> bool:
 	var torche := {"id": "torche", "quantite": 1, "reste": Reglages.val("torche", "duree_s"), "allumee": true}
 	for main in ["gauche", "droite"]:
 		if mains[main].is_empty():
-			retirer_objet("branche", 1)
 			mains[main] = torche
 			message.emit("Torche allumée", PAPIER)
 			inventaire_change.emit()
-			return
+			return true
 	torche.allumee = false
-	retirer_objet("branche", 1)
 	if ajouter_place(torche):
 		message.emit("Mains pleines : torche dans le sac", ABRICOT)
-	else:
-		ajouter_objet("branche", 1)
+		return true
+	message.emit("Sac plein", ABRICOT)
+	return false
+
+
+## A-t-on tous les ingrédients de cette recette (recettes.json) ?
+func peut_fabriquer(recette: Dictionary) -> bool:
+	for id in recette.ingredients:
+		if quantite(id) < int(recette.ingredients[id]):
+			return false
+	return true
+
+
+## Fin de la fabrication (fiche docs/fiches/fabrication.md) : retire les ingrédients et donne le résultat.
+## Pas assez d'ingrédients, ou pas de place pour le résultat : rien ne change, renvoie false.
+func fabriquer(recette: Dictionary) -> bool:
+	if not peut_fabriquer(recette):
+		message.emit("Il manque quelque chose", ABRICOT)
+		return false
+	var resultat: String = recette.donne
+	var torche := resultat == "torche"
+	var place_ok: bool = (mains.gauche.is_empty() or mains.droite.is_empty() or sac.any(func(p): return p.is_empty())) if torche \
+		else place_libre(resultat) >= int(recette.quantite)
+	if not place_ok:
 		message.emit("Sac plein", ABRICOT)
+		return false
+	for id in recette.ingredients:
+		retirer_objet(id, int(recette.ingredients[id]))
+	if torche:
+		donner_torche_allumee()
+	else:
+		ajouter_objet(resultat, int(recette.quantite))
+		message.emit("+1 " + str(Reglages.objet(resultat).get("nom", resultat)), PAPIER)
+	return true
+
+
+## Jusqu'où porte la frappe (en cases) : le plus long des objets tenus (bâton taillé : 2), sinon le bâton de base.
+func portee_frappe_cases() -> float:
+	var portee := Reglages.val("frappe", "portee_cases")
+	for main in mains:
+		if not mains[main].is_empty():
+			portee = maxf(portee, float(Reglages.objet(mains[main].id).get("portee_frappe_cases", 0.0)))
+	return portee
 
 
 ## Retire des objets (en vidant les dernières places d'abord). Renvoie false s'il n'y en a pas assez.

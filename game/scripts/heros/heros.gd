@@ -22,6 +22,7 @@ const ANIMATIONS := {
 	"penche_bas": 0.5, "penche_haut": 0.5, "penche_cote": 0.5,       # fiche docs/fiches/recolte_progressive.md
 	"grimpe_haut": 0.15,                                                # fiche docs/fiches/arbre_refuge.md
 	"frappe_bas": 0.083, "frappe_haut": 0.083, "frappe_cote": 0.083, # fiche docs/fiches/frappe.md
+	"fabrique_bas": 0.15,                                               # fiche docs/fiches/fabrication.md
 }
 const PORTEE_RECOLTE := 18.0   # distance (pixels) jusqu'à laquelle on peut ramasser
 const DUREE_RAMASSE := 0.3     # le temps de se baisser
@@ -77,6 +78,9 @@ var _torches := {}                     # main → Sprite2D : la torche dessinée
 var _lumiere_torche: PointLight2D      # le halo de la torche allumée
 var _allumage: FeuDeCamp               # près d'un feu, on tient Action : le feu (null : rien)
 var _allumage_temps := 0.0
+# Fabrication à la main (fiche docs/fiches/fabrication.md) : la recette en cours (vide : rien) et son avancement.
+var _fabrication: Dictionary = {}
+var _fabrication_temps := 0.0
 ## Où est la main dans l'image du héros (16 × 18), selon la direction et la main ; et si la torche passe
 ## derrière lui (de profil, la main du fond). « droite » / « gauche » : de profil, tourné vers la droite / gauche.
 ## Mêmes valeurs que l'aperçu (art/outils/generer_torche.py).
@@ -195,6 +199,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _allumage:
 		_allumer(delta)
+		return
+	if not _fabrication.is_empty():
+		_fabriquer(delta)
 		return
 	if _ramasse > 0.0:
 		# Accroupi : on ne bouge pas le temps de ramasser.
@@ -357,13 +364,40 @@ func _allumer(delta: float) -> void:
 		EtatJoueur.allumer_torche()
 
 
+## Appelée par le sac (onglet « Fabriquer ») : il s'accroupit et commence la recette.
+func commencer_fabrication(recette: Dictionary) -> void:
+	if _refuge or not EtatJoueur.peut_fabriquer(recette):
+		return
+	_annuler_recolte()
+	_fabrication = recette
+	_fabrication_temps = 0.0
+	regard = "bas"
+
+
+## Accroupi, il bricole : la barre se remplit. Bouger annule (frapper, rouler, être touché aussi : _annuler_recolte).
+func _fabriquer(delta: float) -> void:
+	velocity = Vector2.ZERO
+	bruit = Bruit.IMMOBILE   # (mais Mitis l'entend comme une récolte : ramasse_en_cours)
+	if Commandes.direction() != Vector2.ZERO:
+		_fabrication = {}
+		return
+	_fabrication_temps += delta
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.play("fabrique_bas")
+	if _fabrication_temps >= float(_fabrication.duree_s):
+		var recette := _fabrication
+		_fabrication = {}
+		_ramasse = DUREE_RAMASSE
+		EtatJoueur.fabriquer(recette)
+
+
 ## Tient-il une torche allumée ? (Mitis garde ses distances, son oiseau ne pique pas.)
 func torche_allumee() -> bool:
 	return EtatJoueur.main_torche_allumee() != ""
 
 
-## La torche dans sa main : placée selon la direction et la main (derrière lui de profil pour la main du fond),
-## la flamme qui danse ; le halo la nuit, qui rétrécit et vacille les dernières secondes.
+## Ce qu'il tient dans ses mains (torche, bâton taillé) : placé selon la direction et la main (derrière lui
+## de profil pour la main du fond), la flamme qui danse ; le halo la nuit, qui rétrécit et vacille à la fin.
 func _animer_torches() -> void:
 	var sens: String = regard
 	if regard == "cote":
@@ -372,11 +406,14 @@ func _animer_torches() -> void:
 	for main in _torches:
 		var torche: Sprite2D = _torches[main]
 		var tenu: Dictionary = EtatJoueur.mains[main]
-		torche.visible = tenu.get("id", "") == "torche" and _refuge_etape != "perche"
+		torche.visible = tenu.get("id", "") in ["torche", "baton_taille"] and _refuge_etape != "perche"
 		if not torche.visible:
 			continue
-		var allumee: bool = tenu.allumee
-		torche.texture = load("res://assets/sprites/objets/torche/torche_%s.png" % ("allumee" if allumee else "eteinte"))
+		var allumee: bool = tenu.get("allumee", false)
+		if tenu.id == "baton_taille":
+			torche.texture = load("res://assets/sprites/objets/baton/baton_taille.png")
+		else:
+			torche.texture = load("res://assets/sprites/objets/torche/torche_%s.png" % ("allumee" if allumee else "eteinte"))
 		torche.hframes = 3 if allumee else 1
 		torche.frame = (Time.get_ticks_msec() / 120) % 3 if allumee else 0
 		var place: Array = MAINS_TORCHE[sens][main]
@@ -402,6 +439,7 @@ func _annuler_recolte() -> void:
 	_recolte = null
 	_recolte_temps = 0.0
 	_allumage = null
+	_fabrication = {}
 
 
 func _ramasser(objet: Recoltable) -> void:
@@ -424,6 +462,17 @@ func _dessiner_indications() -> void:
 	var flotte: float = round(sin(Time.get_ticks_msec() / 250.0))   # petit mouvement de haut en bas
 	if _refuge:
 		pass   # perché : pas d'icône main
+	elif not _fabrication.is_empty():
+		# La barre de fabrication au-dessus de sa tête (papier sur fond encre) ; torche : des étincelles.
+		var part_fab := clampf(_fabrication_temps / float(_fabrication.duree_s), 0.0, 1.0)
+		var coin := (global_position + Vector2(-8, -27)).round()
+		_indications.draw_rect(Rect2(coin, Vector2(16, 3)), Color("2A2620", 0.8))
+		_indications.draw_rect(Rect2(coin + Vector2(1, 1), Vector2(roundi(14 * part_fab), 1)), PAPIER)
+		if _fabrication.donne == "torche":
+			for i in 3:
+				if randf() < 0.5:
+					var etincelle := global_position + Vector2(randf_range(-9, 9), randf_range(-7, -1))
+					_indications.draw_rect(Rect2(etincelle.round(), Vector2.ONE), ABRICOT if randf() < 0.5 else SABLE)
 	elif _allumage:
 		var centre_feu := (_allumage.global_position - Vector2(0, _allumage.hauteur + 5)).round()
 		var part_feu := clampf(_allumage_temps / Reglages.val("torche", "allumer_s"), 0.0, 1.0)
@@ -447,7 +496,7 @@ func _dessiner_indications() -> void:
 	if _frappe_faite and _frappe_reste > Reglages.val("frappe", "duree") / 3.0:
 		# La traînée du coup : un arc papier de 1 px devant lui, le temps de l'image 2.
 		var angle := _direction_regard().angle()
-		var rayon := Reglages.val("frappe", "portee_cases") * 16.0 * 0.8
+		var rayon := EtatJoueur.portee_frappe_cases() * 16.0 * 0.8
 		_indications.draw_arc(global_position + Vector2(0, -7), rayon, angle - 1.0, angle + 1.0, 9, PAPIER, 1.0)
 	if _alerte > 0.0:   # le « ! » de l'instinct, au-dessus de la tête
 		Texte.dessiner(_indications, "!", (point_vise() + Vector2(-1, -20 - flotte)).round(), ABRICOT)
@@ -608,7 +657,7 @@ func _frapper(delta: float) -> void:
 ## à portée. Chacun décide de ce qui lui arrive (fonction recevoir_frappe). Ce qui est collé à lui
 ## (l'oiseau qui pique sur sa tête) est touché quelle que soit la direction.
 func _toucher() -> void:
-	var portee := Reglages.val("frappe", "portee_cases") * 16.0
+	var portee := EtatJoueur.portee_frappe_cases() * 16.0   # 2 cases avec le bâton taillé
 	var devant := _direction_regard()
 	for cible in get_tree().get_nodes_in_group("frappables"):
 		var vers: Vector2 = cible.global_position - global_position
@@ -800,7 +849,7 @@ func _dessiner_poussiere() -> void:
 
 ## Est-il en train de ramasser ? (Mitis entend la récolte de plus loin.)
 func ramasse_en_cours() -> bool:
-	return _ramasse > 0.0 or _recolte != null
+	return _ramasse > 0.0 or _recolte != null or not _fabrication.is_empty()
 
 
 ## Touché par Mitis : il recule de `distance` pixels dans `sens`, en 0,15 s (les obstacles l'arrêtent).

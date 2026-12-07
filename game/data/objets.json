@@ -1,5 +1,5 @@
 {
-	"_aide": "Objets du jeu et ce que donne chaque source à récolter. nourrit : ce que l'objet rend quand on le mange (faim, soif). pile_max : combien d'objets identiques tiennent dans une place du sac. repousse_jours : délai avant que la source réapparaisse (1 jour de jeu = jour + crépuscule + nuit + aube, voir reglages.json). Fiche : docs/fiches/recolte.md. duree_s : temps à tenir Action pour ramasser (fiche docs/fiches/recolte_progressive.md). crue : se mange crue, avec le même risque d'être malade que l'eau non bouillie (fiche docs/fiches/frappe.md). placable : peut se tenir dans une main (fiche docs/fiches/torche.md).",
+	"_aide": "Objets du jeu et ce que donne chaque source à récolter. nourrit : ce que l'objet rend quand on le mange (faim, soif). pile_max : combien d'objets identiques tiennent dans une place du sac. repousse_jours : délai avant que la source réapparaisse (1 jour de jeu = jour + crépuscule + nuit + aube, voir reglages.json). Fiche : docs/fiches/recolte.md. duree_s : temps à tenir Action pour ramasser (fiche docs/fiches/recolte_progressive.md). crue : se mange crue, avec le même risque d'être malade que l'eau non bouillie (fiche docs/fiches/frappe.md). placable : peut se tenir dans une main (fiche docs/fiches/torche.md). portee_frappe_cases : tenu en main, la frappe porte jusque-là (fiche docs/fiches/fabrication.md).",
 	"objets": {
 		"pierre": {"nom": "pierre", "pluriel": "pierres", "pile_max": 20},
 		"bois": {"nom": "bois", "pluriel": "bois", "pile_max": 20},
@@ -8,7 +8,10 @@
 		"baie": {"nom": "baie", "pluriel": "baies", "pile_max": 20, "nourrit": {"faim": 8, "soif": 3}},
 		"viande_crue": {"nom": "viande crue", "pluriel": "viandes crues", "pile_max": 10, "nourrit": {"faim": 10, "soif": 0}, "crue": true},
 		"branche": {"nom": "branche", "pluriel": "branches", "pile_max": 10},
-		"torche": {"nom": "torche", "pluriel": "torches", "pile_max": 1, "placable": true}
+		"torche": {"nom": "torche", "pluriel": "torches", "pile_max": 1, "placable": true},
+		"ecorce": {"nom": "écorce", "pluriel": "écorces", "pile_max": 20},
+		"corde": {"nom": "corde", "pluriel": "cordes", "pile_max": 10},
+		"baton_taille": {"nom": "bâton taillé", "pluriel": "bâtons taillés", "pile_max": 1, "placable": true, "portee_frappe_cases": 2.0}
 	},
 	"sources": {
 		"caillou": {"donne": "pierre", "quantite": 1, "repousse_jours": 2, "duree_s": 0.5},
@@ -17,6 +20,7 @@
 		"herbes_hautes": {"donne": "fibres", "quantite": 1, "repousse_jours": 1, "duree_s": 0.6},
 		"champignons": {"donne": "champignon", "quantite": 2, "repousse_jours": 2, "duree_s": 0.5},
 		"buisson_baies": {"donne": "baie", "quantite": 3, "repousse_jours": 1, "duree_s": 0.8},
-		"branche": {"donne": "branche", "quantite": 1, "repousse_jours": 0, "duree_s": 0.4}
+		"branche": {"donne": "branche", "quantite": 1, "repousse_jours": 0, "duree_s": 0.4},
+		"ecorce": {"donne": "ecorce", "quantite": 1, "repousse_jours": 1, "duree_s": 0.8}
 	}
 }

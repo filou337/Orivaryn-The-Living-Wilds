@@ -247,8 +247,9 @@ RÉSUMÉ
 
   SYSTÈMES
 
-  [ ] Fabrication (recettes lues dans game/data/recettes.json)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Fabrication (recettes lues dans game/data/recettes.json)
+        [x] fiche (fabrication.md)  [x] dessin  [~] jeu  [x] test
+        Fait : à la main (torche, corde, bâton taillé) le 2026-12-07 · COMMIT. Reste : l'établi.
   [ ] Outils : hache, pioche ; récolte selon l'outil
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Lumière : torche, feu, obscurité des grottes
@@ -291,8 +292,8 @@ RÉSUMÉ
 
   [x] Jauges finales en pixel art (les icônes cœur, pain, goutte sont gardées) ...... 2026-12-06 · f5a8b3d (validé le 2026-12-07)
         [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
-  [ ] Fenêtre de fabrication
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Fenêtre de fabrication (onglet « Fabriquer » du sac) · 2026-12-07 · COMMIT
+        [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Écran de mort (à la place du fondu noir provisoire), écran de chargement
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Police libre (licence OFL) à la place de la police maison 3 × 5 (décidé le 2026-12-07)
@@ -375,8 +376,8 @@ RÉSUMÉ
   [~] Fibres : branches souples de saule (osier) → cordes, bandages, paniers, sacs
         [~] fiche (recolte.md)  [ ] dessin  [ ] jeu  [ ] test
         Fait : fibres des roseaux et herbes hautes. Reste : l'osier du saule.
-  [ ] Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre) · 2026-12-07 · COMMIT
+        [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [~] Champignons comestibles ET toxiques (à apprendre à reconnaître)
         [~] fiche (recolte.md)  [~] dessin  [~] jeu  [ ] test
         Fait : une sorte, comestible. Reste : la sorte toxique.
@@ -388,11 +389,12 @@ RÉSUMÉ
   [ ] Gourde (transporter de l'eau)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [x] Torche (lumière, éloigne les créatures, s'use) · 2026-12-07 · d411839
-        [x] fiche (torche.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu ; fabrication à la main : à venir)
+        [x] fiche (torche.md, fabrication.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu, ou fabriquée à la main)
   [ ] Hache (couper le bois)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Bâton / lance (la frappe)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Bâton / lance (la frappe)
+        [x] fiche (fabrication.md)  [x] dessin  [~] jeu  [x] test
+        Fait : bâton taillé (frappe à 2 cases) · COMMIT. Reste : la lance.
 
 --------------------------------------------------------------------------------
   ZONE : SOUS-SOL — Grotte 1 : la Gueule (sombre, peu profonde, torche indispensable)
@@ -432,8 +434,8 @@ RÉSUMÉ
 
   [ ] Dormir au feu de camp (passer la nuit)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Fabriquer (animation courte)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Fabriquer (animation courte) · 2026-12-07 · COMMIT
+        [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Animations d'ambiance : bâillement, regarder autour (reprendre la mascotte)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
@@ -467,8 +469,8 @@ RÉSUMÉ
 
   [ ] Pioche (casser la pierre, accès à la ressource rare)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Corde (fibres)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Corde (fibres) · 2026-12-07 · COMMIT
+        [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Bandage (soigne la vie)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Repas cuits au feu : baies cuites, champignons grillés, viande, poisson

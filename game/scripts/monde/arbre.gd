@@ -7,6 +7,9 @@ extends StaticBody2D
 ## Frappé (fiche docs/fiches/recolte_progressive.md) : il tremble, perd des feuilles ; au 3e coup, une branche
 ## tombe à son pied (au plus 2 branches, qui repoussent en 1 jour de jeu). Le soir et la nuit, le coup attire Mitis.
 ##
+## Bouleau (fiche docs/fiches/fabrication.md) : on pèle son écorce (Action tenue au pied) ; pelé, une petite tache
+## caramel reste sur le tronc jusqu'à ce que l'écorce repousse (1 jour).
+##
 ## L'origine est au pied du tronc (bas de l'image).
 
 const DUREE_IMAGE_VENT := 0.45   # secondes par image d'ondulation
@@ -66,6 +69,7 @@ var _coups := 0                   # coups reçus depuis la dernière branche
 var _branches := BRANCHES_MAX     # branches qu'il peut encore donner
 var _repousse_a := 0.0            # moment (Temps.total) où ses branches auront repoussé
 var _secousse := 0.0              # > 0 : frappé, le feuillage tremble (secondes restantes)
+var _pelure: Node2D               # bouleau : la tache claire de l'écorce pelée (cachée tant qu'il a son écorce)
 
 
 func _init(quelle_espece := "chene", quelle_taille := "grand") -> void:
@@ -80,6 +84,13 @@ func _ready() -> void:
 	_couche_feuilles = Node2D.new()
 	_couche_feuilles.draw.connect(_dessiner_feuilles)
 	add_child(_tronc)
+	if espece == "bouleau":
+		_pelure = Node2D.new()
+		_pelure.position = _tache_ecorce()
+		_pelure.visible = false
+		_pelure.draw.connect(_dessiner_pelure)
+		add_child(_pelure)   # sur le tronc, sous le feuillage
+		add_child(Recoltable.new("ecorce", 16))
 	add_child(_feuillage)
 	add_child(_couche_feuilles)
 	var forme := CollisionShape2D.new()
@@ -103,6 +114,37 @@ func _process(delta: float) -> void:
 		_feuillage.position.x = roundf(sin(_secousse * 60.0)) if _secousse > 0.0 else 0.0
 	if _branches < BRANCHES_MAX and Temps.total >= _repousse_a:
 		_branches = BRANCHES_MAX
+
+
+## Bouleau : où mettre la tache d'écorce pelée (au milieu du tronc, 12 px au-dessus du pied).
+func _tache_ecorce() -> Vector2:
+	var image := _tronc.texture.get_image()
+	var y := image.get_height() - 13
+	var gauche := -1
+	var droite := -1
+	for x in image.get_width():
+		if image.get_pixel(x, y).a > 0.5:
+			if gauche == -1:
+				gauche = x
+			droite = x
+	var milieu := (gauche + droite) / 2
+	return Vector2(milieu - image.get_width() / 2 - 1, -14)
+
+
+## La tache : 2 × 3 pixels, caramel et bois en damier (le bois sous l'écorce).
+func _dessiner_pelure() -> void:
+	for y in 3:
+		for x in 2:
+			_pelure.draw_rect(Rect2(x, y, 1, 1), Color("C18845") if (x + y) % 2 == 0 else Color("8F6243"))
+
+
+## Appelées par le Recoltable de l'écorce (bouleau seulement).
+func quand_recolte() -> void:
+	_pelure.visible = true
+
+
+func quand_repousse() -> void:
+	_pelure.visible = false
 
 
 ## Le héros le frappe : il tremble, quelques feuilles tombent ; au 3e coup, une branche (s'il en reste).
