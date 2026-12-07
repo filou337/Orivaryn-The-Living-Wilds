@@ -4,9 +4,12 @@
 Concept : docs/fiches/mitis.md
 
 ## Mitis
-- Quadrupède maigre et bas, long cou, **cases de 24 × 16** ; contour encre.
+- Quadrupède maigre et bas, long cou, **cases de 32 × 24** (deux fois la masse du héros ; agrandie le 2026-12-07
+  pour être plus imposante) ; contour encre.
+- **Épaules massives, dos voûté**, hanches maigres ; pattes avant plus épaisses, avec des **griffes couleur os** ;
+  **cou épais**.
 - **Tête cachée sous une crinière** vert nuit : on ne voit que les **yeux sable pâle** qui dépassent.
-- Corps écorce sombre, dessus taupe ; **pelage hérissé** (pointes) sur le dos, qui se **dresse pendant le signal** ;
+- Corps écorce sombre, dessus taupe ; **crête de pointes** sur le dos, plus haute sur les épaules, qui se **dresse pendant le signal** ;
   **mousse et petites feuilles** sur le dos (camouflage) ; **longue queue fine** qui ondule.
 - **Les yeux brillent la nuit** : dessinés à part par le jeu, ils ne sont pas assombris par la nuit.
 
