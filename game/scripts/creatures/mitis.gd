@@ -15,6 +15,8 @@ extends Node2D
 ##   ABSENTE  partie ; elle réapparaît à sa cachette après un moment
 ##   RECULE   elle est entrée dans la lumière d'un feu : elle recule 3 à 5 s (une fois par poursuite), puis revient
 ## Elle contourne les obstacles (chemin calculé par la zone) et traverse l'eau.
+## Le héros perché dans un arbre-refuge : elle ne peut pas l'atteindre ; elle tourne autour du pied et gratte
+## le tronc, jusqu'à la fin de sa poursuite (fiche docs/fiches/arbre_refuge.md).
 ## Une poursuite dure au plus poursuite_s (difficulte.json : 30 / 45 / 60 s) ; ensuite elle renonce
 ## (elle cherche, puis repart rôder) et ignore le héros pendant renonce_s.
 ## Le groupe "mitis" et les variables `repere` / `en_signal` sont lus par l'instinct (instinct.gd).
@@ -53,6 +55,9 @@ var _renonce_reste := 0.0         # > 0 : elle vient de renoncer et ignore le h�
 var _repoussee := false           # le feu l'a déjà fait reculer pendant cette poursuite
 var _feu_point := Vector2.ZERO    # le feu qui l'a fait reculer
 var _feu_portee := 0.0            # la portée de sa lumière à ce moment-là
+var _angle_tour := 0.0            # au pied d'un arbre-refuge : où elle en est de son tour
+var _gratte := false              # au pied d'un arbre-refuge : elle gratte le tronc (sinon elle tourne)
+var _tour_minuteur := 0.0
 var _regard := "cote"
 var _corps: AnimatedSprite2D
 var _yeux: AnimatedSprite2D       # les yeux, à part : ils brillent la nuit (voir _process)
@@ -108,6 +113,16 @@ func _process(delta: float) -> void:
 			_feu_portee = feu.portee()
 			_repoussee = true
 			_aller(Etat.RECULE)
+	# Le héros est perché tout près : elle tourne au pied de l'arbre, tant que dure sa poursuite.
+	if heros and heros.est_perche() and _poursuite_reste > 0.0 and etat in [Etat.APPROCHE, Etat.CHERCHE] \
+			and global_position.distance_to(heros.global_position) < 4 * CASE:
+		etat = Etat.APPROCHE
+		_tourner_au_pied(heros, delta)
+		en_signal = false
+		_mettre_a_jour_sprites()
+		return
+	_corps.position.x = 0.0
+	_yeux.position.x = 0.0
 	match etat:
 		Etat.CACHEE:
 			_jouer("tapie")
@@ -209,6 +224,7 @@ func _entend(heros: Heros) -> bool:
 ## (ensuite il ne l'arrête plus : il lui a seulement fait perdre quelques secondes).
 func _peut_attaquer(heros: Heros) -> bool:
 	return global_position.distance_to(heros.global_position) <= _r("signal_cases") * CASE \
+		and not heros.est_perche() \
 		and (_repoussee or not _dans_la_lumiere(heros.global_position))
 
 
@@ -221,6 +237,32 @@ func _feu_qui_eclaire(point: Vector2) -> Node2D:
 		if feu.protege(point):
 			return feu
 	return null
+
+
+## Au pied de l'arbre-refuge : 3 s à tourner autour (une ellipse autour du tronc), puis 1 s à gratter le tronc
+## (elle s'arrête face à lui et tremble), et ainsi de suite.
+func _tourner_au_pied(heros: Heros, delta: float) -> void:
+	var tronc := heros.global_position - Vector2(0, 6)   # le héros grimpé a sa position juste devant le tronc
+	_tour_minuteur -= delta
+	if _tour_minuteur <= 0.0:
+		_gratte = not _gratte
+		_tour_minuteur = 1.0 if _gratte else 3.0
+	if _gratte:
+		_direction = (tronc - global_position).normalized()
+		_jouer("rode")
+		var tremble := roundf(sin(Time.get_ticks_msec() / 25.0))
+		_corps.position.x = tremble
+		_yeux.position.x = tremble
+		return
+	_corps.position.x = 0.0
+	_yeux.position.x = 0.0
+	_angle_tour += 0.9 * delta
+	var point := tronc + Vector2(cos(_angle_tour) * 26.0, sin(_angle_tour) * 14.0)
+	var pas := (point - global_position).limit_length(_r("vitesse_rode") * 1.5 * delta)
+	if pas.length() > 0.01 and zone.praticable_mitis(global_position + pas):
+		global_position += pas
+		_direction = pas.normalized()
+	_jouer("rode")
 
 
 ## Commence (ou continue) une poursuite vers `point`. Le temps de poursuite ne repart pas à zéro tant
@@ -292,7 +334,7 @@ func _bondir(heros: Heros, delta: float) -> void:
 	var suivant := global_position + _direction * vitesse * delta
 	if zone.praticable_mitis(suivant):
 		global_position = suivant
-	if heros and EtatJoueur.en_vie and not _a_touche \
+	if heros and EtatJoueur.en_vie and not _a_touche and not heros.est_perche() \
 			and global_position.distance_to(heros.global_position) < PORTEE_TOUCHE:
 		_a_touche = true
 		if not EtatJoueur.invulnerable:

@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 			if not vivant or _minuteur <= 0.0 or _dans_la_lumiere(heros.global_position):
 				etat = Etat.RETOUR
 				return
-			var cible := heros.global_position + Vector2(0, -10)
+			var cible := heros.point_vise()   # sa tête, au sol ou en haut de l'arbre-refuge
 			global_position = global_position.move_toward(cible, VITESSE_VOL * 1.4 * delta)
 			_corps.flip_h = cible.x < global_position.x
 			_yeux.flip_h = _corps.flip_h
@@ -95,6 +95,8 @@ func recevoir_frappe() -> bool:
 
 ## Il voit le héros : assez près, pas caché dans les herbes hautes, pas dans la lumière d'un feu.
 func _voit(heros: Heros) -> bool:
+	if heros.est_perche():
+		return false   # caché dans le feuillage de l'arbre-refuge
 	if global_position.distance_to(heros.global_position) > Reglages.val("oiseau_mitis", "vue_cases") * CASE:
 		return false
 	for herbes in get_tree().get_nodes_in_group("herbes_hautes"):

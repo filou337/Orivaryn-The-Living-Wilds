@@ -20,6 +20,7 @@ const ANIMATIONS := {
 	"course_bas": 0.08, "course_haut": 0.08, "course_cote": 0.08,   # fiche docs/fiches/course_heros.md
 	"roulade_bas": 0.07, "roulade_haut": 0.07, "roulade_cote": 0.07, # fiche docs/fiches/roulade.md
 	"penche_bas": 0.5, "penche_haut": 0.5, "penche_cote": 0.5,       # fiche docs/fiches/recolte_progressive.md
+	"grimpe_haut": 0.15,                                                # fiche docs/fiches/arbre_refuge.md
 	"frappe_bas": 0.083, "frappe_haut": 0.083, "frappe_cote": 0.083, # fiche docs/fiches/frappe.md
 }
 const PORTEE_RECOLTE := 18.0   # distance (pixels) jusqu'à laquelle on peut ramasser
@@ -67,6 +68,10 @@ var _coup_bruyant := false             # le coup a touché un arbre : il s'enten
 # Récolte progressive (fiche docs/fiches/recolte_progressive.md) : on maintient Action, un cercle se remplit.
 var _recolte: Recoltable               # ce qu'il est en train de ramasser (null : rien)
 var _recolte_temps := 0.0              # depuis combien de temps il tient Action dessus
+# Arbre-refuge (fiche docs/fiches/arbre_refuge.md, réglages : section "refuge" de reglages.json)
+var _refuge: ArbreRefuge               # l'arbre où il grimpe, est perché ou redescend (null : au sol)
+var _refuge_etape := ""                # "monte", "perche" ou "descend"
+var _refuge_reste := 0.0               # temps restant de la montée ou de la descente
 # Instinct (fiche docs/fiches/instinct.md)
 var _projection_reste := 0.0           # > 0 : il est projeté (touché par Mitis)
 var _alerte := 0.0                     # > 0 : le « ! » est affiché au-dessus de la tête (secondes restantes)
@@ -129,6 +134,8 @@ func limiter_camera(taille: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not EtatJoueur.en_vie:
+		if _refuge:
+			_quitter_refuge()
 		velocity = Vector2.ZERO
 		EtatJoueur.en_course = false
 		return
@@ -137,6 +144,9 @@ func _physics_process(delta: float) -> void:
 		_projection_reste -= delta
 		move_and_slide()
 		bruit = Bruit.MARCHE
+		return
+	if _refuge:
+		_gerer_refuge(delta)
 		return
 	_dash_recharge = maxf(_dash_recharge - delta, 0.0)
 	_roulade_recharge = maxf(_roulade_recharge - delta, 0.0)
@@ -202,7 +212,9 @@ func _physics_process(delta: float) -> void:
 	var inventaire := get_tree().get_first_node_in_group("inventaire")
 	var sac_prend_l_action: bool = inventaire != null and inventaire.veut_action()   # manger depuis le sac
 	if Input.is_action_just_pressed("action") and not sac_prend_l_action:
-		if _cible is Recoltable:
+		if _cible is ArbreRefuge:
+			_commencer_montee(_cible)
+		elif _cible is Recoltable:
 			_recolte = _cible   # il commence à se baisser ; tant qu'on tient Action, le cercle se remplit
 			_recolte_temps = 0.0
 		elif _cible:
@@ -219,6 +231,9 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_sprite_nuit.modulate.a = Temps.facteur_nuit
+	# Perché : la vue s'élargit doucement (en 0,5 s) ; au sol, elle revient.
+	var zoom_cible := 1.0 / Reglages.val("refuge", "zoom") if _refuge_etape == "perche" else 1.0
+	_camera.zoom = _camera.zoom.move_toward(Vector2.ONE * zoom_cible, delta / 0.5 * absf(1.0 - 1.0 / Reglages.val("refuge", "zoom")))
 	_animer_eclaboussures(delta)
 	_animer_poussiere(delta)
 	_surveiller_instinct(delta)
@@ -316,7 +331,9 @@ func _afficher_message(texte: String, couleur: Color) -> void:
 ## Icône « main » qui flotte au-dessus de l'objet à ramasser ; messages qui montent et s'effacent.
 func _dessiner_indications() -> void:
 	var flotte: float = round(sin(Time.get_ticks_msec() / 250.0))   # petit mouvement de haut en bas
-	if _recolte:
+	if _refuge:
+		pass   # perché : pas d'icône main
+	elif _recolte:
 		# Le cercle de récolte : un fond léger, et l'arc papier qui se remplit (part du haut, sens horaire).
 		var centre := (_recolte.global_position - Vector2(0, _recolte.hauteur + 5)).round()
 		var part := clampf(_recolte_temps / _duree_recolte(), 0.0, 1.0)
@@ -337,7 +354,7 @@ func _dessiner_indications() -> void:
 		var rayon := Reglages.val("frappe", "portee_cases") * 16.0 * 0.8
 		_indications.draw_arc(global_position + Vector2(0, -7), rayon, angle - 1.0, angle + 1.0, 9, PAPIER, 1.0)
 	if _alerte > 0.0:   # le « ! » de l'instinct, au-dessus de la tête
-		Texte.dessiner(_indications, "!", (global_position + Vector2(-1, -30 - flotte)).round(), ABRICOT)
+		Texte.dessiner(_indications, "!", (point_vise() + Vector2(-1, -20 - flotte)).round(), ABRICOT)
 	for message in _messages:
 		var avance: float = message.age / DUREE_MESSAGE
 		var opacite := clampf((DUREE_MESSAGE - message.age) / 0.4, 0.0, 1.0)
@@ -508,6 +525,91 @@ func _toucher() -> void:
 			_coup_bruyant = true
 
 
+## Perché (ou en train de grimper / de redescendre) : Mitis ne peut pas l'atteindre.
+func est_perche() -> bool:
+	return _refuge != null
+
+
+## Le point que visent l'oiseau et le « ! » : sa tête, au sol ou dans l'arbre.
+func point_vise() -> Vector2:
+	if _refuge and _refuge_etape == "perche":
+		return _refuge.global_position + ArbreRefuge.SIEGE + Vector2(0, -6)
+	return global_position + Vector2(0, -10)
+
+
+## Grimper : il se place au pied du tronc et monte (impossible si Mitis a déjà bondi : trop tard).
+func _commencer_montee(arbre: ArbreRefuge) -> void:
+	for mitis in get_tree().get_nodes_in_group("mitis"):
+		if mitis.etat == Mitis.Etat.BOND:
+			return
+	_annuler_recolte()
+	_refuge = arbre
+	_refuge_etape = "monte"
+	_refuge_reste = Reglages.val("refuge", "montee_s")
+	position = arbre.position + Vector2(0, 6)   # juste devant le tronc
+	velocity = Vector2.ZERO
+	regard = "haut"
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.flip_h = false
+		sprite.play("grimpe_haut")
+
+
+## Monter, rester perché, redescendre. Pendant tout ce temps il ne bouge pas (sa position reste au pied) :
+## seul son sprite monte le long du tronc ; perché, il est caché et c'est l'arbre qui le dessine assis.
+func _gerer_refuge(delta: float) -> void:
+	velocity = Vector2.ZERO
+	bruit = Bruit.IMMOBILE
+	EtatJoueur.en_course = false
+	var hauteur_siege := ArbreRefuge.SIEGE.y - 6.0 + 3.0   # du pied du héros au siège (il est 6 px devant l'arbre)
+	match _refuge_etape:
+		"monte":
+			_refuge_reste -= delta
+			var avance := 1.0 - maxf(_refuge_reste, 0.0) / Reglages.val("refuge", "montee_s")
+			_placer_sprites(hauteur_siege * avance)
+			if _refuge_reste <= 0.0:
+				_refuge_etape = "perche"
+				_montrer_sprites(false)
+				_refuge.montrer_heros(true)
+		"perche":
+			if Input.is_action_just_pressed("action") or Commandes.direction() != Vector2.ZERO:
+				_refuge_etape = "descend"
+				_refuge_reste = Reglages.val("refuge", "descente_s")
+				_refuge.montrer_heros(false)
+				_montrer_sprites(true)
+				for sprite in [_sprite_jour, _sprite_nuit]:
+					sprite.play("grimpe_haut")
+		"descend":
+			_refuge_reste -= delta
+			_placer_sprites(hauteur_siege * maxf(_refuge_reste, 0.0) / Reglages.val("refuge", "descente_s"))
+			if _refuge_reste <= 0.0:
+				_quitter_refuge()
+	# La caméra se recentre sur lui, en haut de l'arbre.
+	var vers := Vector2(0, hauteur_siege) if _refuge_etape == "perche" else Vector2.ZERO
+	_camera.offset = _camera.offset.lerp(vers, 4.0 * delta)
+
+
+func _quitter_refuge() -> void:
+	if _refuge:
+		_refuge.montrer_heros(false)
+	_refuge = null
+	_refuge_etape = ""
+	_placer_sprites(0.0)
+	_montrer_sprites(true)
+	regard = "bas"
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.play("repos_bas")
+
+
+func _placer_sprites(hauteur: float) -> void:
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.position.y = hauteur
+
+
+func _montrer_sprites(oui: bool) -> void:
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.visible = oui
+
+
 ## Une petite bouffée de poussière au pied (pas dans l'eau).
 func _bouffee_simple() -> void:
 	if zone != null and zone.lettre(global_position) in ["~", "n", "o", "g"]:
@@ -624,7 +726,8 @@ func _surveiller_instinct(delta: float) -> void:
 	elif EtatJoueur.instinct < Reglages.val("instinct", "seuil_reset"):
 		_alerte_armee = true
 	if EtatJoueur.instinct >= Reglages.val("instinct", "seuil_alerte") and velocity.length() < 4.0 \
-			and _ramasse <= 0.0 and _dash_reste <= 0.0 and _roulade_reste <= 0.0 and _releve_reste <= 0.0 and _frappe_reste <= 0.0:
+			and _ramasse <= 0.0 and _dash_reste <= 0.0 and _roulade_reste <= 0.0 and _releve_reste <= 0.0 and _frappe_reste <= 0.0 \
+			and _refuge == null:
 		var mitis := _mitis_proche()
 		if mitis:
 			_regarder_vers(mitis.global_position - global_position)

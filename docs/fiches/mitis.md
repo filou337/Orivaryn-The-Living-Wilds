@@ -73,4 +73,5 @@ cherche puis perd la trace, signal, bond, fuite, absente). Cachette : lettre **M
   au total (le temps ne repart pas à zéro quand elle réentend le héros). Ensuite elle **renonce** : elle cherche sur place,
   repart rôder, et **ignore le héros 20 s** (`renonce_s`), même s'il fait encore du bruit.
 - Le feu : voir « La lumière » plus haut (`recul_min_s` / `recul_max_s`).
+- L'arbre-refuge : voir docs/fiches/arbre_refuge.md (elle tourne au pied et gratte le tronc, sans attaquer).
 

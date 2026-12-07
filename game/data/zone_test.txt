@@ -10,6 +10,7 @@
 #   u  buisson à baies    F  foyer (feu de camp, éteint au départ)
 #   L  lapin        O  endroit où des oiseaux peuvent se poser
 #   M  cachette de Mitis (la créature cachée)
+#   A  arbre-refuge (on y grimpe pour échapper à Mitis)
 #   @  départ du héros
 # Les lignes qui commencent par # sont ignorées. Toutes les lignes de carte doivent avoir la même longueur.
 TTtTtTtTtTtTtTtTtTtTtTtTtTtTt~~~TpPpPpPP
@@ -21,10 +22,10 @@ T...c.....t.....O....=.......r~~~r...R.P
 T....T........G...R........P.r~~~......P
 T.........F.@......b..........~o~S.....P
 T..R.....c..............p...Tr~~~...u..P
-T......t......u..L.......X....r~~~p....P
-T...........B...c......b.O....s~~~..P..P
+T......t......u..L..A....X....r~~~p....P
+T........A..B...c......b.O....s~~~..P..P
 T..L..:::::::::::::::::::::::::ggg::::.P
-T.....::R...::::::.B......P....ggg.....P
+T.....::R...::::::.B......P....ggg...A.P
 T...T.::..............R.......S~~~.R&..P
 T.=...::.u.O......b.........T..~~~r..P.P
 T.....:t.......R.....c........~o~hh....P
