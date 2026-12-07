@@ -100,3 +100,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : marche corrigée (membres qui se détachaient de profil) ; vraie animation de course + poussière ; dash noté pour la démo.
 - 2026-12-07 : dash (3 cases, C / bouton >>>, recharge 1 s, fantômes, traits, poussière).
 - 2026-12-07 : roulade (C à l'arrêt, 2 cases, invulnérable, relevé, recharge 0,8 s).
+- 2026-12-07 : C en marchant (ou immobile) = roulade dans le sens de la marche ; C en courant = dash.

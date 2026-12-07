@@ -17,8 +17,8 @@ Une roulade courte vers l'avant qui rend le héros invulnérable : la parade con
 | Bruit | comme la marche |
 
 ## Commande
-- **Même touche que le dash** : C (ou le bouton « >>> »). **En se déplaçant → dash ; à l'arrêt → roulade**
-  vers là où il regarde. Dans Paramètres → Touches, la ligne s'appelle « Dash / roulade ».
+- **Même touche que le dash** : C (ou le bouton « >>> »). **En courant → dash ; en marchant → roulade dans le
+  sens de la marche ; immobile → roulade vers là où il regarde** (changé le 2026-12-07 à la demande du porteur). Dans Paramètres → Touches, la ligne s'appelle « Dash / roulade ».
 - Un obstacle l'arrête (il glisse contre).
 
 ## Animation (6 images, 3 directions, jour et nuit)
