@@ -25,8 +25,8 @@ JEU = os.path.join(RACINE, "game", "assets", "sprites", "mitis")
 H = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 ENCRE, ECORCE, TAUPE, KRAFT = H("2A2620"), H("3B2A22"), H("6A645A"), H("6E4A38")
 NUIT, PROFOND, MOUSSE, TENDRE = H("233026"), H("34472F"), H("4A5E3C"), H("7E8F55")
-SABLE = H("E3CD8B")
-L, HT = 24, 16   # taille d'une case de Mitis
+SABLE, OS = H("E3CD8B"), H("B3AC9E")
+L, HT = 32, 24   # taille d'une case de Mitis (deux fois la masse du héros)
 
 
 class Calque:
@@ -70,154 +70,166 @@ class Calque:
 
 
 # ---------------------------------------------------------------- Mitis de profil (tournée vers la droite)
-def profil(corps_y=9.5, tete=(19.5, 5.5), pattes=((6, 0), (8, 0), (12, 0), (14, 0)), sol=14,
-           pointes=1, queue=0.0, etire=0.0, yeux=True, crin=0):
-    """Une pose de profil.
-    corps_y : hauteur du centre du corps ; tete : centre de la crinière ; pattes : (x du haut, décalage du pied)
-    pour patte arrière fond, arrière, avant fond, avant ; sol : rangée des pieds ; pointes : hauteur des pointes
-    du dos (1 = couchées, 2-3 = dressées) ; queue : phase de l'ondulation ; etire : allonge le corps (bond) ;
-    yeux : ouverts ou fermés ; crin : gonfle la crinière."""
+def profil(corps_y=14.0, tete=(26.0, 6.0), pattes=((8, 0), (10, 0), (17, 0), (19, 0)), sol=22,
+           pointes=0, queue=0.0, etire=0.0, yeux=True, crin=0):
+    """Une pose de profil (case 32 × 24).
+    corps_y : hauteur du centre des hanches (les épaules sont plus hautes : dos voûté) ; tete : centre de la
+    crinière ; pattes : (x du haut, décalage du pied) pour patte arrière fond, arrière, avant fond, avant ;
+    sol : rangée des pieds ; pointes : longueur en plus des pointes du dos (0 = au repos, 2-3 = dressées) ;
+    queue : phase de l'ondulation ; etire : allonge le corps (bond) ; yeux : ouverts ou fermés ; crin : gonfle la crinière."""
     c = Calque()
-    oy = Calque()   # les yeux, à part
-    # Queue : trait fin qui part de l'arrière du corps et ondule vers la gauche.
-    x0 = 4 - etire
-    for i in range(7):
-        x = x0 - i
-        y = corps_y - 0.5 + i * 0.35 + math.sin(queue + i * 0.9) * 0.9 * (i / 6)
-        c.point(x, y, ECORCE)
-    # Pattes (fines), d'abord celles du fond (plus sombres), puis le corps par-dessus, puis celles de devant.
-    def patte(x, decalage, couleur):
-        c.trait(x, corps_y + 1, x + decalage, sol, couleur)
-    patte(pattes[0][0] - etire, pattes[0][1], NUIT)
-    patte(pattes[2][0] + etire, pattes[2][1], NUIT)
-    # Corps : ellipse écorce, dos taupe.
-    c.ellipse(10, corps_y, 5.5 + etire, 2.4, ECORCE, haut=TAUPE)
-    patte(pattes[1][0] - etire, pattes[1][1], ECORCE)
-    patte(pattes[3][0] + etire, pattes[3][1], ECORCE)
-    # Cou : trait épais de l'avant du corps à la tête.
-    c.trait(14 + etire, corps_y - 1, tete[0] - 2, tete[1] + 1.5, ECORCE, 2)
-    # Mousse et feuilles sur le dos.
-    dos = corps_y - 2.4
-    for x, couleur in ((6, MOUSSE), (7, TENDRE), (9, MOUSSE), (12, MOUSSE), (13, TENDRE)):
-        c.point(x - (etire if x < 10 else -etire) * 0.5, dos, couleur)
-    # Pointes du dos (pelage hérissé) : sur la partie arrière et le milieu.
-    for x in (5, 8, 11):
-        for h in range(1, pointes + 1):
-            c.point(x - (etire * 0.5 if x < 11 else -etire * 0.5), dos - h, NUIT if h < pointes or pointes == 1 else PROFOND)
-    # Tête sous la crinière : boule vert nuit, mèches qui pendent dessous.
+    oy = Calque()
+    epaules_y = corps_y - 2.0
+    # Queue : trait fin qui part des hanches et ondule vers la gauche.
+    x0 = 4.5 - etire
+    for i in range(9):
+        y = corps_y - 1 + i * 0.4 + math.sin(queue + i * 0.8) * 1.2 * (i / 8)
+        c.point(x0 - i * 0.55, y, ECORCE)
+    # Pattes : celles du fond d'abord (plus sombres), puis le corps, puis celles de devant.
+    # Les pattes avant (sous les épaules) sont plus épaisses et ont des griffes couleur os.
+    def patte(x, decalage, couleur, haut, avant):
+        c.trait(x, haut, x + decalage, sol, couleur, 2 if avant else 1)
+        if avant:
+            c.point(x + decalage + 2, sol, OS)
+            c.point(x + decalage + 2.6, sol - 0.4, OS)
+    patte(pattes[0][0] - etire, pattes[0][1], NUIT, corps_y + 1, False)
+    patte(pattes[2][0] + etire, pattes[2][1], NUIT, epaules_y + 2, True)
+    # Corps : hanches maigres derrière, épaules massives et plus hautes devant (dos voûté).
+    c.ellipse(9.5 - etire * 0.5, corps_y, 5 + etire * 0.5, 2.8, ECORCE, haut=TAUPE)
+    c.ellipse(16.5 + etire * 0.5, epaules_y, 5.5 + etire * 0.3, 4.2, ECORCE, haut=TAUPE)
+    patte(pattes[1][0] - etire, pattes[1][1], ECORCE, corps_y + 1, False)
+    patte(pattes[3][0] + etire, pattes[3][1], ECORCE, epaules_y + 2, True)
+    # Cou : épais, part du haut des épaules vers la tête.
+    c.trait(20 + etire * 0.5, epaules_y - 2, tete[0] - 2.5, tete[1] + 1.5, ECORCE, 3)
+    # Mousse et petites feuilles sur le dos.
+    for x, dy, couleur in ((8, 2.6, MOUSSE), (10, 2.8, TENDRE), (13, 4.6, MOUSSE), (15, 4.9, TENDRE), (18, 4.6, MOUSSE)):
+        base_y = (corps_y if x < 12 else epaules_y) - dy + 0.4
+        c.point(x + (etire * 0.5 if x > 12 else -etire * 0.5), base_y, couleur)
+    # Pointes du dos : une crête qui suit la courbe du dos, plus haute sur les épaules.
+    for x, base in ((9, 2.8), (11, 3.4), (13, 4.8), (15, 5.2), (17, 5.2), (19, 4.6)):
+        haut_dos = (corps_y if x < 12 else epaules_y) - base
+        longueur = (2 if x >= 13 else 1) + pointes
+        for h in range(1, longueur + 1):
+            c.point(x + (etire * 0.5 if x > 12 else -etire * 0.5), haut_dos - h + 0.5, NUIT if h < longueur else PROFOND)
+    # Tête sous la crinière : boule vert nuit, mèches qui pendent dessous, museau qui dépasse.
     tx, ty = tete
-    c.ellipse(tx, ty, 2.6 + crin * 0.4, 2.2 + crin * 0.3, NUIT, haut=PROFOND)
-    for dx in (-1, 0.5, 2):
-        c.point(tx + dx, ty + 2.6 + crin * 0.3, NUIT)
-    c.point(tx + 3 + crin * 0.4, ty + 1, ECORCE)   # le bout du museau qui dépasse
+    c.ellipse(tx, ty, 3.4 + crin * 0.5, 2.9 + crin * 0.4, NUIT, haut=PROFOND)
+    for dx in (-2, -0.5, 1, 2.5):
+        c.point(tx + dx, ty + 3.3 + crin * 0.4 + (0.6 if dx in (-0.5, 2.5) else 0), NUIT)
+    c.point(tx + 3.8 + crin * 0.5, ty + 1.2, ECORCE)
+    c.point(tx + 3.8 + crin * 0.5, ty + 2, ECORCE)
     if yeux:
-        oy.point(tx + 1.4, ty + 0.4, SABLE)
+        oy.point(tx + 2, ty + 0.4, SABLE)
     return c.image(), oy
 
 
 def poses_profil():
     p = {}
-    # Tapie : corps au sol, cou allongé devant, pattes repliées (cachées sous le corps).
-    tapie = dict(corps_y=12, tete=(20.5, 11.5), pattes=((6, 0), (8, 0), (12, 0), (14, 0)), sol=13, pointes=1)
+    # Tapie : corps au sol, cou allongé devant, pattes repliées sous le corps.
+    tapie = dict(corps_y=19, tete=(26.5, 18.5), pattes=((8, 0), (10, 0), (17, 0), (19, 0)), sol=21)
     p["tapie"] = [dict(tapie, queue=0.0), dict(tapie, queue=1.6, yeux=False)]
-    # Rôde : marche lente, pattes en diagonale (arrière fond + avant proche ensemble).
+    # Rôde : marche lente, pattes en diagonale (arrière fond + avant proche ensemble), tête qui balance.
     p["rode"] = [
-        dict(pattes=((6, -1), (8, 1), (12, 1), (14, -1)), tete=(20, 3.5), queue=0.0),
-        dict(corps_y=9, pattes=((6, 0), (8, 0), (12, 0), (14, 0)), tete=(20, 3), queue=0.8),
-        dict(pattes=((6, 1), (8, -1), (12, -1), (14, 1)), tete=(20, 3.5), queue=1.6),
-        dict(corps_y=9, pattes=((6, 0), (8, 0), (12, 0), (14, 0)), tete=(20, 3), queue=2.4),
+        dict(pattes=((8, -1), (10, 1), (17, 1), (19, -1)), tete=(26, 6), queue=0.0),
+        dict(corps_y=13.5, pattes=((8, 0), (10, 0), (17, 0), (19, 0)), tete=(26, 5.5), queue=0.8),
+        dict(pattes=((8, 1), (10, -1), (17, -1), (19, 1)), tete=(26, 6), queue=1.6),
+        dict(corps_y=13.5, pattes=((8, 0), (10, 0), (17, 0), (19, 0)), tete=(26, 5.5), queue=2.4),
     ]
     # Signal : ramassée, pointes dressées, crinière gonflée, tête basse et en avant.
-    signal = dict(corps_y=10.5, tete=(20.5, 7), pattes=((6, -1), (8, -1), (12, 1), (14, 1)), pointes=3, crin=1)
-    p["signal"] = [dict(signal, queue=0.5), dict(signal, pointes=2, queue=2.0, tete=(20.5, 6.5))]
+    signal = dict(corps_y=15.5, tete=(27, 11), pattes=((8, -1), (10, -1), (17, 1), (19, 1)), pointes=3, crin=1)
+    p["signal"] = [dict(signal, queue=0.5), dict(signal, pointes=2, queue=2.0, tete=(27, 10.5))]
     # Bond : étirée en l'air ; puis atterrissage, pattes ramenées.
     p["bond"] = [
-        dict(corps_y=7.5, tete=(21, 4), pattes=((6, -3), (8, -2), (12, 3), (14, 3)), sol=12, etire=1.5, pointes=2, queue=3.0),
-        dict(corps_y=9.5, tete=(20.5, 5), pattes=((6, 1), (8, 1), (12, -1), (14, -1)), etire=0.5, pointes=2, queue=1.0),
+        dict(corps_y=11, tete=(28, 7), pattes=((8, -4), (10, -3), (17, 4), (19, 4)), sol=19, etire=1.5, pointes=2, queue=3.0),
+        dict(corps_y=14.5, tete=(27, 9), pattes=((8, 1), (10, 1), (17, -1), (19, -1)), etire=0.5, pointes=2, queue=1.0),
     ]
-    # Touchée : recule, tête rejetée en arrière (plus haut, plus près du corps), yeux fermés.
-    p["touchee"] = [dict(corps_y=9.5, tete=(18, 2.5), pattes=((6, 1), (8, 1), (12, -1), (14, -1)), pointes=3, yeux=False, queue=2.5)]
+    # Touchée : recule, tête rejetée en arrière, yeux fermés.
+    p["touchee"] = [dict(corps_y=14, tete=(24, 3.5), pattes=((8, 1), (10, 1), (17, -1), (19, -1)), pointes=3, yeux=False, queue=2.5)]
     return p
 
 
 # ---------------------------------------------------------------- Mitis de face (bas) et de dos (haut)
-CX = 11.5   # le milieu de la case (Mitis est symétrique de face et de dos)
+CX = 15.5   # le milieu de la case (Mitis est symétrique de face et de dos)
 
 
-def face_dos(dos=False, corps_y=9.5, tete_y=3.5, levees=(0, 0, 0, 0), sol=14, pointes=1, queue=0.0,
+def face_dos(dos=False, corps_y=14.0, tete_y=6.0, levees=(0, 0, 0, 0), sol=22, pointes=0, queue=0.0,
              etire=0.0, yeux=True, crin=0, couchee=False):
-    """Une pose de face (dos=False : elle vient vers nous) ou de dos.
+    """Une pose de face (dos=False : elle vient vers nous) ou de dos (case 32 × 24).
     levees : de combien chaque patte est levée (avant gauche, avant droite, arrière gauche, arrière droite) ;
-    etire : allonge le corps (bond) ; couchee : corps aplati et élargi (tapie) ;
-    les autres nombres comme pour le profil."""
+    etire : allonge le corps (bond) ; couchee : corps aplati et élargi (tapie) ; le reste comme le profil."""
     c = Calque()
     oy = Calque()
     if dos:
-        # Queue : elle part du bas du corps, descend vers nous et s'enroule sur le côté en ondulant.
-        for i in range(8):
-            c.point(CX + i * 0.7 + math.sin(queue + i * 0.9) * 1.2 * (i / 7), corps_y + 2 + etire + i * 0.6, ECORCE)
-    # Pattes : de face, les avant (proches) devant le corps ; de dos, les arrière sont les proches.
-    # Les pattes s'écartent un peu vers l'extérieur (elle est basse et large sur ses pattes).
-    def patte(x, levee, couleur, longueur=0):
+        # Queue : elle part des hanches, descend vers nous et s'enroule sur le côté en ondulant.
+        for i in range(10):
+            c.point(CX + i * 0.7 + math.sin(queue + i * 0.8) * 1.4 * (i / 9), corps_y + 3 + etire + i * 0.6, ECORCE)
+
+    def patte(x, levee, couleur, avant, longueur=0):
         ecart = 1 if x > CX else -1
-        c.trait(x, corps_y + 1, x + ecart, sol - levee - longueur, couleur)
+        c.trait(x, corps_y, x + ecart, sol - levee - longueur, couleur, 2 if avant else 1)
+        if avant and not dos:   # griffes, vues de face
+            for dx in (-0.5, 1.5):
+                c.point(x + ecart + dx, sol - levee + 0.4, OS)
     if not couchee:
-        patte(CX - 2, levees[2], NUIT, 1)
-        patte(CX + 2, levees[3], NUIT, 1)
+        patte(CX - 3, levees[2], NUIT, False, 1)
+        patte(CX + 3, levees[3], NUIT, False, 1)
     if couchee:
-        c.ellipse(CX, corps_y, 6.5, 1.8, ECORCE, haut=TAUPE)
+        c.ellipse(CX, corps_y, 9, 2.6, ECORCE, haut=TAUPE)
     else:
-        c.ellipse(CX, corps_y, 4.5, 2.7 + etire, ECORCE, haut=TAUPE)
-        patte(CX - 3.5, levees[0], ECORCE)
-        patte(CX + 3.5, levees[1], ECORCE)
+        # Les épaules massives (plus larges) ; de dos, les hanches maigres passent devant.
+        c.ellipse(CX, corps_y - 1.5, 6.5, 3.8 + etire, ECORCE, haut=TAUPE)
+        if dos:
+            c.ellipse(CX, corps_y + 1.5, 4.5, 2.6 + etire, ECORCE, haut=TAUPE)
+        patte(CX - 5.5, levees[0], ECORCE, True)
+        patte(CX + 4.5, levees[1], ECORCE, True)
+    haut_corps = corps_y - (2.6 if couchee else 5.3)
     if dos:
-        # De dos : la crête de pointes court le long de l'échine, la mousse de chaque côté.
-        for y in range(int(corps_y - 2), int(corps_y + 2 + etire)):
+        # La crête de pointes le long de l'échine, la mousse de chaque côté, la tête (crinière) au fond.
+        for y in range(int(haut_corps), int(corps_y + 3 + etire)):
             c.point(CX - 0.5, y, NUIT)
             c.point(CX + 0.5, y, NUIT)
-            if pointes > 1 and y % 2 == 0:
-                c.point(CX - 1.5, y - 1, NUIT)
-                c.point(CX + 1.5, y - 1, NUIT)
-            if pointes > 2:
-                c.point(CX - 0.5, corps_y - 3, PROFOND)
-        for dx, dy, couleur in ((-2.5, -1, MOUSSE), (2.5, 0, TENDRE), (-2.5, 1, TENDRE), (2.5, 1.5, MOUSSE)):
+            if y % 2 == 0:
+                for h in range(1, 2 + pointes):
+                    c.point(CX - 0.5 - h, y - h * 0.5, NUIT)
+                    c.point(CX + 0.5 + h, y - h * 0.5, NUIT)
+        for dx, dy, couleur in ((-4, -2, MOUSSE), (4, -1, TENDRE), (-3.5, 1, TENDRE), (3.5, 2, MOUSSE)):
             c.point(CX + dx, corps_y + dy, couleur)
-        # Le cou monte vers la tête (vue de derrière : la crinière, sans les yeux).
-        c.trait(CX - 0.5, corps_y - 2, CX - 0.5, tete_y + 1, ECORCE, 2)
-        c.ellipse(CX, tete_y, 2.6 + crin * 0.4, 2.2 + crin * 0.3, NUIT, haut=PROFOND)
+        c.trait(CX - 1, haut_corps, CX - 1, tete_y + 1, ECORCE, 3)
+        c.ellipse(CX, tete_y, 3.3 + crin * 0.5, 2.8 + crin * 0.4, NUIT, haut=PROFOND)
         return c.image(), oy
-    # De face : pointes sur les épaules, cou qui descend de la tête au corps, la tête par-dessus.
-    largeur_epaules = 5 if couchee else 3.5
-    for dx in (-largeur_epaules, -largeur_epaules + 1.5, largeur_epaules - 1.5, largeur_epaules):
-        for h in range(1, pointes + 1):
-            c.point(CX + dx, corps_y - (1.8 if couchee else 2.7) - h + (0.5 if abs(dx) < 3 else 0), NUIT)
-    c.point(CX - 2, corps_y - 2, MOUSSE)
-    c.point(CX + 2, corps_y - 1.6, TENDRE)
-    c.trait(CX - 0.5, tete_y + 1, CX - 0.5, corps_y - 1, ECORCE, 2)
-    c.ellipse(CX, tete_y, 3 + crin * 0.4, 2.4 + crin * 0.3, NUIT, haut=PROFOND)
-    for dx in (-2, 0, 2):
-        c.point(CX + dx - 0.5 + 0.5, tete_y + 2.7 + crin * 0.3, NUIT)
+    # De face : pointes au-dessus des épaules, cou épais, la tête par-dessus.
+    largeur = 8 if couchee else 5.5
+    for dx in (-largeur, -largeur + 2, largeur - 2, largeur):
+        longueur = (1 if abs(dx) == largeur else 2) + pointes
+        for h in range(1, longueur + 1):
+            c.point(CX + dx, haut_corps + (1.2 if abs(dx) == largeur else 0) - h + 0.5, NUIT)
+    c.point(CX - 3, haut_corps + 1.5, MOUSSE)
+    c.point(CX + 3, haut_corps + 2, TENDRE)
+    c.trait(CX - 1, tete_y + 1, CX - 1, haut_corps + 2, ECORCE, 3)
+    c.ellipse(CX, tete_y, 3.8 + crin * 0.5, 3.1 + crin * 0.4, NUIT, haut=PROFOND)
+    for dx in (-2.5, -0.5, 1.5, 3):
+        c.point(CX + dx - 0.5, tete_y + 3.4 + crin * 0.4 + (0.6 if dx in (-0.5, 3) else 0), NUIT)
     if yeux:
-        oy.point(CX - 1.5, tete_y + 0.5, SABLE)
-        oy.point(CX + 1.5, tete_y + 0.5, SABLE)
+        oy.point(CX - 1.6, tete_y + 0.6, SABLE)   # deux yeux, séparés par deux pixels de crinière
+        oy.point(CX + 1.6, tete_y + 0.6, SABLE)
     return c.image(), oy
 
 
 def poses_face_dos():
     p = {}
-    p["tapie"] = [dict(corps_y=11.5, tete_y=11.5, sol=13, queue=0.0, couchee=True),
-                  dict(corps_y=11.5, tete_y=11.5, sol=13, queue=1.6, yeux=False, couchee=True)]
+    p["tapie"] = [dict(corps_y=18.5, tete_y=18, sol=21, queue=0.0, couchee=True),
+                  dict(corps_y=18.5, tete_y=18, sol=21, queue=1.6, yeux=False, couchee=True)]
     p["rode"] = [
         dict(levees=(1, 0, 0, 1), queue=0.0),
-        dict(corps_y=9, tete_y=3, queue=0.8),
+        dict(corps_y=13.5, tete_y=5.5, queue=0.8),
         dict(levees=(0, 1, 1, 0), queue=1.6),
-        dict(corps_y=9, tete_y=3, queue=2.4),
+        dict(corps_y=13.5, tete_y=5.5, queue=2.4),
     ]
-    p["signal"] = [dict(corps_y=10, tete_y=7, pointes=3, crin=1, queue=0.5),
-                   dict(corps_y=10, tete_y=6.5, pointes=2, crin=1, queue=2.0)]
-    p["bond"] = [dict(corps_y=7, tete_y=3, levees=(2, 2, 1, 1), sol=13, etire=1, pointes=2, queue=3.0),
-                 dict(corps_y=9, tete_y=5, levees=(0, 0, 1, 1), pointes=2, queue=1.0)]
-    p["touchee"] = [dict(corps_y=9, tete_y=2.5, levees=(1, 1, 0, 0), pointes=3, yeux=False, queue=2.5)]
+    p["signal"] = [dict(corps_y=15.5, tete_y=10, pointes=3, crin=1, queue=0.5),
+                   dict(corps_y=15.5, tete_y=9.5, pointes=2, crin=1, queue=2.0)]
+    p["bond"] = [dict(corps_y=11, tete_y=5, levees=(3, 3, 2, 2), sol=20, etire=1, pointes=2, queue=3.0),
+                 dict(corps_y=14.5, tete_y=8, levees=(0, 0, 1, 1), pointes=2, queue=1.0)]
+    p["touchee"] = [dict(corps_y=14, tete_y=3.5, levees=(1, 1, 0, 0), pointes=3, yeux=False, queue=2.5)]
     return p
 
 
@@ -313,8 +325,10 @@ def main():
     for b, direction in enumerate(("cote", "bas", "haut")):
         scene = fusion(*toutes[("rode", direction)][0])
         perche = fusion(*oiseaux["perche"])
-        scene.alpha_composite(perche, (6, 0) if direction == "cote" else (8, 1))
+        scene.alpha_composite(perche, (10, 2) if direction == "cote" else (12, 2))
         apercu.alpha_composite(scene, (b * largeur_bloc + 70, 5 * (HT + 2)))
+        heros = Image.open(os.path.join(RACINE, "art", "export", "personnages", "heros", "jour", "heros_repos_bas.png")).convert("RGBA")
+        apercu.alpha_composite(heros, (b * largeur_bloc + 104, 5 * (HT + 2) + 5))
     nuit = Image.new("RGBA", (largeur_bloc * 3, HT + 2), H("233026"))
     for b, direction in enumerate(("cote", "bas", "haut")):
         nuit.alpha_composite(fusion(*toutes[("tapie", direction)][0]), (b * largeur_bloc, 1))

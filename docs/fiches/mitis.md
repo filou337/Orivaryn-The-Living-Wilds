@@ -11,7 +11,7 @@ dans le sous-bois et les grottes, surtout la nuit, et qui bondit par surprise su
 ## Apparence
 - **Pas un vrai animal** : une bête qu'on ne sait pas nommer. Quadrupède **maigre et bas, long cou**,
   entre un loup très maigre et un gros lézard ; elle se faufile dans les fourrés.
-- Taille : environ **24 × 16 px** (un peu plus longue que le héros, moins haute).
+- Taille : **32 × 24 px** (deux fois la masse du héros ; d'abord 24 × 16, agrandie le 2026-12-07).
 - Couleurs de sous-bois : **vert nuit, écorce sombre, taupe** ; elle se fond dans la forêt.
   Seuls ses **yeux clairs** (sable ou vert lumière) se voient dans le noir.
 - Le dessin viendra avec sa propre fiche d'animations (cachée, rôde, signal, bond, touchée, fuit).

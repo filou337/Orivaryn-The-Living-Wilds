@@ -107,3 +107,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : instinct (voile côté Mitis, pâleur, « ! », cœur + vibration ; F8 = Mitis fantôme pour tester). Sons à venir.
 - 2026-12-07 : chiffres de Mitis et de son oiseau validés (ouïe, vitesses, signal, bond, dégâts, retour) et écrits dans les réglages.
 - 2026-12-07 : Mitis version simple codée (rôde, écoute, signal, bond, roulade esquive, feu = refuge, yeux la nuit ; F8 pour tester).
+- 2026-12-07 : Mitis agrandie (32 × 24, épaules massives, griffes, crête plus haute).

@@ -26,7 +26,7 @@ const VITESSE_ANIM_FUITE := 3.0
 const RAYON_RODE := 8.0 * CASE     # elle rôde à moins de 8 cases de sa cachette
 const DUREE_FUITE := 1.5
 const DUREE_TOUCHEE := 0.3
-const PORTEE_TOUCHE := 9.0          # pixels : distance à laquelle le bond touche le héros
+const PORTEE_TOUCHE := 12.0         # pixels : distance à laquelle le bond touche le héros
 
 var zone: Zone
 var etat := Etat.CACHEE
@@ -274,10 +274,10 @@ func _jouer(nom: String) -> void:
 
 ## Ombre au sol (les sprites, enfants, sont dessinés par-dessus).
 func _draw() -> void:
-	draw_colored_polygon(Decor.ellipse(Vector2.ZERO, 8, 2), Color(ENCRE, 0.3))
+	draw_colored_polygon(Decor.ellipse(Vector2.ZERO, 12, 3), Color(ENCRE, 0.3))
 
 
-## Les planches : assets/sprites/mitis/<modele % [animation, direction]>.png, cases de 24 × 16.
+## Les planches : assets/sprites/mitis/<modele % [animation, direction]>.png, cases de 32 × 24.
 func _creer_sprite(modele: String) -> AnimatedSprite2D:
 	var images := SpriteFrames.new()
 	images.remove_animation("default")
@@ -288,13 +288,13 @@ func _creer_sprite(modele: String) -> AnimatedSprite2D:
 			images.add_animation(complet)
 			images.set_animation_speed(complet, 1.0 / ANIMATIONS[nom])
 			images.set_animation_loop(complet, nom != "touchee")
-			for i in planche.get_width() / 24:
+			for i in planche.get_width() / 32:
 				var case := AtlasTexture.new()
 				case.atlas = planche
-				case.region = Rect2(i * 24, 0, 24, 16)
+				case.region = Rect2(i * 32, 0, 32, 24)
 				images.add_frame(complet, case)
 	var sprite := AnimatedSprite2D.new()
 	sprite.sprite_frames = images
-	sprite.offset = Vector2(0, -7)   # les pattes (bas de l'image) sur l'origine
+	sprite.offset = Vector2(0, -10)  # les pattes (rangée 22 de l'image) sur l'origine
 	sprite.play("tapie_cote")
 	return sprite
