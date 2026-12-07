@@ -1,0 +1,363 @@
+class_name Meute
+extends Node2D
+## Une meute de 2 ou 3 loups, et sa tanière (fiche docs/fiches/loup.md). Elle décide pour tous les loups :
+## - DORT    (jour, aube) : à la tanière, invisibles ; le héros passe à moins de 3 cases : ils se réveillent ;
+## - HURLE   (crépuscule) : assis devant la tanière, ils hurlent de temps en temps (arcs à l'écran, instinct) ;
+## - RODE    (nuit) : ils tournent en groupe sur un grand cercle autour de la tanière ;
+## - SUIT    : le héros est à 8 cases : ils le suivent à 6 cases ; trop près (4 cases) : grognement ou charge ;
+## - GRONDE  (facile, moyen) : le plus proche gronde 1,5 s ; le héros toujours près : il charge ;
+## - CHARGE  : un seul loup fonce et mord (dégâts selon la difficulté), puis RECUL de 3 cases, et 4 s d'attente ;
+## - ATTEND  : le héros est au feu, tient une torche ou est perché : ils attendent à distance 20 s, puis partent ;
+## - FUIT    : frappés (2 coups, 1 avec un outil) : toute la meute détale ;
+## - PARTIE  : invisibles à la tanière jusqu'au crépuscule suivant (après une fuite, 2 morsures, Mitis, l'attente).
+## Mitis à moins de 10 cases : ils se taisent et partent. Réglages : section « loup » de reglages.json,
+## et degats_loup, loup_previent, loup_vie_min dans difficulte.json.
+
+enum Etat { DORT, HURLE, RODE, SUIT, GRONDE, CHARGE, RECUL, ATTEND, FUIT, PARTIE }
+const NOMS := ["DORT", "HURLE", "RODE", "SUIT", "GRONDE", "CHARGE", "RECUL", "ATTEND", "FUIT", "PARTIE"]
+
+var zone: Zone
+var etat := Etat.DORT
+var loups: Array[Loup] = []
+var _taniere := Vector2.ZERO
+var _centre := Vector2.ZERO          # le point autour duquel la meute se tient
+var _angle := 0.0                    # la nuit : où elle en est sur son cercle
+var _minuteur := 0.0
+var _recharge := 0.0                 # avant de pouvoir charger de nouveau
+var _morsures := 0
+var _coups := 0
+var _image_coup := -1                # un seul coup compté par frappe, même s'il touche deux loups
+var _attaquant: Loup
+var _depart_charge := Vector2.ZERO
+var _vu_le_jour := false             # PARTIE : il faut qu'un jour passe avant de revenir
+var _prochain_hurlement := 0.0
+var _onde: Node2D                    # les arcs du hurlement, dessinés près du héros
+var _onde_age := -1.0
+var _onde_sens := Vector2.ZERO
+
+
+func _ready() -> void:
+	_taniere = position
+	_centre = position
+	add_to_group("meutes")
+	var nombre := 2 + (1 if randf() < 0.5 else 0)
+	for i in nombre:
+		var loup := Loup.new()
+		loup.meute = self
+		loup.zone = zone
+		loup.position = _taniere + _decalage(i)
+		loup.visible = false
+		get_parent().add_child.call_deferred(loup)
+		loups.append(loup)
+	_onde = Node2D.new()
+	_onde.top_level = true
+	_onde.z_index = 100
+	_onde.draw.connect(_dessiner_onde)
+	add_child(_onde)
+
+
+func _decalage(i: int) -> Vector2:
+	return [Vector2(0, 0), Vector2(-14, 8), Vector2(14, 10)][i]
+
+
+func _r(cle: String) -> float:
+	return Reglages.val("loup", cle)
+
+
+func _process(delta: float) -> void:
+	if loups.is_empty() or not loups[0].is_inside_tree():
+		return
+	_minuteur -= delta
+	_recharge -= delta
+	_animer_onde(delta)
+	var heros := get_tree().get_first_node_in_group("heros") as Heros
+	if heros == null:
+		return
+	var d := _distance(heros.global_position)
+	var actifs := not etat in [Etat.DORT, Etat.PARTIE, Etat.FUIT]
+	if actifs and _mitis_proche():
+		_partir()   # ils se taisent et s'en vont, la queue basse
+		return
+	match etat:
+		Etat.DORT:
+			_montrer(false)
+			if Temps.phase == "crepuscule":
+				etat = Etat.HURLE
+				_prochain_hurlement = 1.0
+			elif Temps.phase == "nuit":
+				etat = Etat.RODE
+			elif heros.global_position.distance_to(_taniere) < 3 * 16:
+				_montrer(true)   # réveillés en passant trop près de la tanière
+				_suivre()
+		Etat.HURLE:
+			_montrer(true)
+			_rester_autour(_taniere, delta, "assis")
+			_prochain_hurlement -= delta
+			if _prochain_hurlement <= 0.0:
+				_hurler(heros)
+			if Temps.phase == "nuit":
+				etat = Etat.RODE
+			elif Temps.phase != "crepuscule":
+				etat = Etat.DORT
+			elif d < _r("repere_cases") * 16:
+				_suivre()
+		Etat.RODE:
+			_montrer(true)
+			_angle += _r("vitesse_rode") / (_r("cercle_cases") * 16.0) * delta
+			_centre = _taniere + Vector2.from_angle(_angle) * _r("cercle_cases") * 16.0
+			if not zone.est_praticable(_centre):
+				_centre = _taniere + Vector2.from_angle(_angle) * _r("cercle_cases") * 8.0
+			_rester_autour(_centre, delta, "marche", _r("vitesse_rode"))
+			if Temps.phase != "nuit":
+				_partir()   # l'aube : ils rentrent
+			elif d < _r("repere_cases") * 16:
+				_suivre()
+		Etat.SUIT:
+			if _a_l_abri(heros):
+				etat = Etat.ATTEND
+				_minuteur = _r("attente_abri_s")
+				return
+			var sens := (_centre_meute() - heros.global_position).normalized()
+			if sens == Vector2.ZERO:
+				sens = Vector2.RIGHT
+			_rester_autour(heros.global_position + sens * _r("suivi_cases") * 16.0, delta, "marche", _r("vitesse_marche"))
+			for loup in loups:
+				if loup.global_position.distance_to(heros.global_position) < 5 * 16:
+					loup.tourner_vers(heros.global_position.x)
+			if d > _r("repere_cases") * 16 * 1.5:
+				_retour_normal()
+			elif d < _r("gronde_cases") * 16 and _recharge <= 0.0:
+				if EtatJoueur.vie <= Reglages.difficulte("loup_vie_min"):
+					_partir()   # facile : on ne meurt pas des loups
+				elif Reglages.difficulte("loup_previent") > 0.0:
+					etat = Etat.GRONDE
+					_minuteur = _r("gronde_s")
+					_attaquant = _plus_proche(heros.global_position)
+				else:
+					_charger(heros)
+		Etat.GRONDE:
+			_attaquant.jouer("gronde")
+			_attaquant.tourner_vers(heros.global_position.x)
+			if _a_l_abri(heros):
+				etat = Etat.ATTEND
+				_minuteur = _r("attente_abri_s")
+			elif _minuteur <= 0.0:
+				if d < _r("gronde_cases") * 16:
+					_charger(heros)
+				else:
+					etat = Etat.SUIT
+		Etat.CHARGE:
+			if _a_l_abri(heros):
+				etat = Etat.ATTEND
+				_minuteur = _r("attente_abri_s")
+				return
+			_attaquant.aller_vers(heros.global_position, _r("vitesse_charge"), delta, "course")
+			if _attaquant.global_position.distance_to(heros.global_position) < 8.0:
+				_mordre(heros)
+			elif _minuteur <= 0.0:
+				_reculer(heros)   # il l'a manqué (roulade, course)
+		Etat.RECUL:
+			var loin := heros.global_position + (_attaquant.global_position - heros.global_position).normalized() * _r("recul_cases") * 16.0
+			if _attaquant.aller_vers(loin, _r("vitesse_marche") * 1.5, delta, "course") or _minuteur <= 0.0:
+				if _morsures >= int(_r("morsures_max")):
+					_partir()
+				else:
+					etat = Etat.SUIT
+		Etat.ATTEND:
+			# Ils tournent à distance (hors de la lumière), chacun de son côté, puis repartent.
+			var distance := _r("distance_feu_cases") * 16.0 + _rayon_abri(heros)
+			for loup in loups:
+				var sens := (loup.global_position - heros.global_position).normalized().rotated(0.4 * delta)
+				if sens == Vector2.ZERO:
+					sens = Vector2.RIGHT
+				if loup.aller_vers(heros.global_position + sens * distance, _r("vitesse_marche"), delta):
+					loup.jouer("assis")
+				loup.tourner_vers(heros.global_position.x)
+			if _minuteur <= 0.0:
+				_partir()
+			elif not _a_l_abri(heros) and _minuteur < _r("attente_abri_s") - 1.0:
+				etat = Etat.SUIT   # il est sorti de son abri
+		Etat.FUIT:
+			for loup in loups:
+				var fuite := (loup.global_position - heros.global_position).normalized()
+				loup.aller_vers(loup.global_position + fuite * 40.0, _r("vitesse_charge"), delta, "course")
+				loup.modulate.a = clampf(_minuteur / 0.6, 0.0, 1.0)
+			if _minuteur <= 0.0:
+				_cacher_a_la_taniere()
+		Etat.PARTIE:
+			for loup in loups:
+				if loup.visible and loup.aller_vers(_taniere, _r("vitesse_marche") * 1.5, delta, "marche"):
+					loup.visible = false
+			if Temps.phase == "jour":
+				_vu_le_jour = true
+			elif Temps.phase == "crepuscule" and _vu_le_jour:
+				_vu_le_jour = false
+				etat = Etat.DORT
+
+
+## Le héros frappe un loup : au 2e coup (1 seul avec un outil ou le bâton taillé en main), la meute fuit.
+func loup_frappe(_loup: Loup) -> bool:
+	if etat in [Etat.DORT, Etat.PARTIE, Etat.FUIT]:
+		return false
+	if Engine.get_process_frames() == _image_coup:
+		return true
+	_image_coup = Engine.get_process_frames()
+	_coups += 1
+	var outil := EtatJoueur.portee_frappe_cases() > Reglages.val("frappe", "portee_cases")
+	if _coups >= (1 if outil else int(_r("coups_fuite"))):
+		etat = Etat.FUIT
+		_minuteur = 2.0
+		EtatJoueur.message.emit("Les loups s'enfuient", Color("E3CD8B"))
+	return true
+
+
+func _suivre() -> void:
+	etat = Etat.SUIT
+	_coups = 0
+
+
+func _charger(heros: Heros) -> void:
+	etat = Etat.CHARGE
+	_attaquant = _plus_proche(heros.global_position)
+	_depart_charge = _attaquant.global_position
+	_minuteur = 2.0
+
+
+func _mordre(heros: Heros) -> void:
+	if not EtatJoueur.invulnerable and not heros.est_perche():
+		EtatJoueur.modifier_jauges(-Reglages.difficulte("degats_loup"))
+		heros.projeter(heros.global_position - _attaquant.global_position, 12.0)
+		Parametres.vibrer(150)
+		_morsures += 1
+	_reculer(heros)
+
+
+func _reculer(_heros: Heros) -> void:
+	etat = Etat.RECUL
+	_minuteur = 1.5
+	_recharge = _r("recharge_s")
+
+
+## Ils s'en vont (vers la tanière) et ne reviennent qu'au crépuscule suivant.
+func _partir() -> void:
+	etat = Etat.PARTIE
+	_vu_le_jour = Temps.phase == "jour"
+	_morsures = 0
+	_coups = 0
+
+
+func _cacher_a_la_taniere() -> void:
+	for i in loups.size():
+		loups[i].global_position = _taniere + _decalage(i)
+		loups[i].modulate.a = 1.0
+	_montrer(false)
+	_partir()
+
+
+func _retour_normal() -> void:
+	etat = Etat.RODE if Temps.phase == "nuit" else (Etat.HURLE if Temps.phase == "crepuscule" else Etat.PARTIE)
+	_morsures = 0
+	_coups = 0
+
+
+## Les loups se placent autour de ce point (en léger désordre) ; arrivés, ils s'assoient (ou l'animation donnée).
+func _rester_autour(point: Vector2, delta: float, arrive: String, vitesse := 40.0) -> void:
+	for i in loups.size():
+		if loups[i] == _attaquant and etat in [Etat.GRONDE, Etat.CHARGE, Etat.RECUL]:
+			continue
+		if loups[i].aller_vers(point + _decalage(i) * 1.6, vitesse, delta, "marche"):
+			loups[i].jouer(arrive if arrive != "marche" else "assis")
+
+
+func _hurler(heros: Heros) -> void:
+	_prochain_hurlement = randf_range(8.0, 14.0)
+	for loup in loups:
+		loup.jouer("hurle")
+	if heros.global_position.distance_to(_taniere) < _r("hurlement_cases") * 16.0:
+		_onde_age = 0.0
+		_onde_sens = (_taniere - heros.global_position).normalized()
+		EtatJoueur.instinct = maxf(EtatJoueur.instinct, 30.0)   # l'instinct frémit
+
+
+func _animer_onde(delta: float) -> void:
+	if _onde_age < 0.0:
+		return
+	_onde_age += delta
+	if _onde_age > 2.0:
+		_onde_age = -1.0
+	_onde.queue_redraw()
+
+
+## Trois petits arcs papier qui montent, du côté de la meute, vers le bord de l'écran.
+func _dessiner_onde() -> void:
+	if _onde_age < 0.0:
+		return
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D
+	if heros == null:
+		return
+	var teinte := Color.WHITE
+	for lumiere in get_tree().get_nodes_in_group("lumiere_monde"):
+		teinte = (lumiere as CanvasModulate).color
+	var papier := Color(0.976 / maxf(teinte.r, 0.05), 0.965 / maxf(teinte.g, 0.05), 0.937 / maxf(teinte.b, 0.05))
+	# Du côté de la meute, mais toujours dans la vue (près du bord).
+	var vue := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	var base := heros.global_position + _onde_sens * 90.0 + Vector2(0, -20)
+	base = base.clamp(vue.position + Vector2(16, 30), vue.end - Vector2(16, 16))
+	for i in 3:
+		var t := _onde_age - i * 0.3
+		if t < 0.0 or t > 1.4:
+			continue
+		var centre := base + Vector2(0, -t * 14.0)
+		var angle := _onde_sens.angle()
+		_onde.draw_arc(centre, 3.0 + t * 4.0, angle - 0.7, angle + 0.7, 8, Color(papier, 1.0 - t / 1.4), 1.0)
+
+
+func _montrer(oui: bool) -> void:
+	for loup in loups:
+		loup.visible = oui
+
+
+func _a_l_abri(heros: Heros) -> bool:
+	if heros.est_perche() or heros.torche_allumee():
+		return true
+	for feu in get_tree().get_nodes_in_group("feux"):
+		if feu.protege(heros.global_position):
+			return true
+	return false
+
+
+func _rayon_abri(heros: Heros) -> float:
+	for feu in get_tree().get_nodes_in_group("feux"):
+		if feu.protege(heros.global_position):
+			return feu.portee()
+	return 0.0
+
+
+func _distance(point: Vector2) -> float:
+	var plus_pres := INF
+	for loup in loups:
+		if loup.visible:
+			plus_pres = minf(plus_pres, loup.global_position.distance_to(point))
+	return plus_pres
+
+
+func _plus_proche(point: Vector2) -> Loup:
+	var choisi := loups[0]
+	for loup in loups:
+		if loup.global_position.distance_to(point) < choisi.global_position.distance_to(point):
+			choisi = loup
+	return choisi
+
+
+func _centre_meute() -> Vector2:
+	var somme := Vector2.ZERO
+	for loup in loups:
+		somme += loup.global_position
+	return somme / loups.size()
+
+
+func _mitis_proche() -> bool:
+	for mitis in get_tree().get_nodes_in_group("mitis"):
+		if mitis.etat != Mitis.Etat.ABSENTE and _distance(mitis.global_position) < _r("mitis_cases") * 16.0:
+			return true
+	return false

@@ -107,6 +107,10 @@ func _ready() -> void:
 					_placer(Roseaux.new(), Vector2(x * CASE + 8, y * CASE + CASE))
 				"o":
 					_placer(Rocher.new("eau"), pied + Vector2(0, 2))
+				"W":
+					var meute := Meute.new()   # la tanière d'une meute de loups (fiche docs/fiches/loup.md)
+					meute.zone = self
+					_placer(meute, pied)
 				"D":
 					var harde := Harde.new()   # un cerf et 1 ou 2 biches (fiche docs/fiches/cerf.md)
 					harde.zone = self

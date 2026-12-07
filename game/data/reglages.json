@@ -77,6 +77,25 @@
 		"battement_lent_s": 0.9,
 		"battement_rapide_s": 0.35
 	},
+	"loup": {
+		"_aide": "Loups (fiche docs/fiches/loup.md). Distances en cases, vitesses en px/s. repere_cases : la meute repère le héros et le suit à suivi_cases. gronde_cases : plus près, grognement (gronde_s) puis charge. recul_cases / recharge_s : après une morsure. morsures_max : la meute repart après. coups_fuite : coups pour la faire fuir (1 avec un outil). distance_feu_cases : ils restent si loin du feu ou de la torche ; attente_abri_s : puis repartent. mitis_cases : Mitis si près : ils partent. hurlement_cases : le héros voit le hurlement. cercle_cases : la nuit, leur tour autour de la tanière.",
+		"repere_cases": 8,
+		"suivi_cases": 6,
+		"gronde_cases": 4,
+		"gronde_s": 1.5,
+		"vitesse_marche": 40,
+		"vitesse_rode": 30,
+		"vitesse_charge": 120,
+		"recul_cases": 3,
+		"recharge_s": 4,
+		"morsures_max": 2,
+		"coups_fuite": 2,
+		"distance_feu_cases": 3,
+		"attente_abri_s": 20,
+		"mitis_cases": 10,
+		"hurlement_cases": 20,
+		"cercle_cases": 10
+	},
 	"cerf": {
 		"_aide": "Cerf et biches (fiche docs/fiches/cerf.md). alerte_* : à cette distance (cases) la harde se fige, selon que le héros est immobile, marche ou court. fuite_cases : plus près, elle détale. calme_apres_s : le héros ne s'approche plus depuis si longtemps : elle se calme. pied_s : le cerf tape du pied avant la fuite. vitesse_* : px/s. retour_* : la harde revient après (s). mitis_cases : Mitis si près : fuite. empreinte_tous_les_cases : une empreinte de sabots sur les chemins.",
 		"alerte_immobile": 3,
