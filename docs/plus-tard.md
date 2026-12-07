@@ -23,3 +23,5 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
   planches / colle / cordes pour **construire petit à petit une cabane ou une tente**.
 - **Arracher une souche** (pelle) pour libérer la case et construire ; garder le petit baluchon de bois (sac plein)
   dans la sauvegarde.
+- **Silex** : allumer un feu (silex + bois, sans attendre) ; meilleurs outils (pointe de lance, outils en silex).
+  Argile et ver : construction, appât de pêche.

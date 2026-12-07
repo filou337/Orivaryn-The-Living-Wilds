@@ -24,6 +24,12 @@ var _poses := {}
 var decor := false
 var _camera_decor: Camera2D
 var _chemins: AStarGrid2D   # les cases où Mitis peut marcher, pour trouver un chemin (préparé au premier besoin)
+## Cases libérées (rocher cassé, souche arrachée) : on y passe, on peut y poser. Fiche docs/fiches/pioche_pelle.md
+var _liberees := {}
+var _sol: Node2D             # les marques au sol (trous, tas de terre), sous tout le reste
+var _trous := {}             # case → le trou (MarqueSol)
+var _creuse_case := Vector2i(-1, -1)   # la case qu'on est en train de creuser, et les coups déjà donnés
+var _creuse_coups := 0
 
 
 func _ready() -> void:
@@ -34,7 +40,10 @@ func _ready() -> void:
 	var riviere := Riviere.new()
 	riviere.zone = self
 	add_child(riviere)
+	add_to_group("zone")
 	add_child(Traces.new())   # les empreintes de Mitis : sur le sol, sous tout le reste
+	_sol = Node2D.new()
+	add_child(_sol)
 	_monde = Node2D.new()
 	_monde.y_sort_enabled = true
 	add_child(_monde)
@@ -167,10 +176,14 @@ func sauvegarder() -> void:
 	for objet in get_tree().get_nodes_in_group("recoltables"):
 		if not objet.disponible:
 			recoltes[objet.identifiant()] = objet.etat()
-	var arbres := {}   # les arbres coupés (souche, pousse, ou repoussés) : quand, et à quelle taille
-	for arbre in get_tree().get_nodes_in_group("frappables"):
-		if arbre is Arbre and arbre.coupe_a >= 0.0:
-			arbres[arbre.identifiant()] = {"coupe_a": arbre.coupe_a, "taille": arbre.taille_coupee}
+	var arbres := {}   # les arbres coupés (souche, pousse, repoussés, arrachés) : quand, à quelle taille
+	var rochers := {}  # les rochers cassés, les affleurements de silex entamés
+	for chose in get_tree().get_nodes_in_group("frappables"):
+		if chose is Arbre and chose.coupe_a >= 0.0:
+			arbres[chose.identifiant()] = {"coupe_a": chose.coupe_a, "taille": chose.taille_coupee,
+				"arrachee": chose.etat == "arrachee"}
+		elif chose is Rocher and not chose.etat().is_empty():
+			rochers[chose.identifiant()] = chose.etat()
 	var poses := []
 	for case in _poses:
 		poses.append({"id": "etabli" if _poses[case] is Etabli else "feu_de_camp", "x": case.x, "y": case.y})
@@ -186,6 +199,7 @@ func sauvegarder() -> void:
 		"baluchon": baluchon,
 		"poses": poses,
 		"arbres": arbres,
+		"rochers": rochers,
 	})
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 
@@ -200,6 +214,10 @@ func _charger() -> void:
 	Temps.total = float(donnees.get("temps", {}).get("total", 0.0))
 	for pose in donnees.get("poses", []):   # avant les feux : un feu posé reprend ensuite son état
 		poser(pose.id, Vector2i(int(pose.x), int(pose.y)))
+	var rochers: Dictionary = donnees.get("rochers", {})
+	for rocher in get_tree().get_nodes_in_group("frappables"):
+		if rocher is Rocher and rochers.has(rocher.identifiant()):
+			rocher.restaurer(rochers[rocher.identifiant()])
 	var arbres: Dictionary = donnees.get("arbres", {})
 	for arbre in get_tree().get_nodes_in_group("frappables"):
 		if arbre is Arbre and arbres.has(arbre.identifiant()):
@@ -257,6 +275,8 @@ func est_praticable(position_px: Vector2) -> bool:
 		return false  # moitié droite d'une bûche
 	if _poses.has(case_de(position_px)):
 		return false  # un établi ou un feu posé par le joueur
+	if _liberees.has(case_de(position_px)):
+		return true   # rocher cassé, souche arrachée
 	return not lettre(position_px) in ["#", "~", "A", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F"]
 
 
@@ -306,6 +326,55 @@ func poser(id: String, case: Vector2i) -> Node2D:
 	if _chemins:
 		_chemins.set_point_solid(case, true)
 	return objet
+
+
+## Une case libérée (rocher cassé, souche arrachée) : on peut y marcher et y poser.
+func liberer(case: Vector2i) -> void:
+	_liberees[case] = true
+	if _chemins:
+		_chemins.set_point_solid(case, false)
+
+
+## Une marque au sol (« trou », « tas_terre ») qui s'en va après ce nombre de jours.
+func marquer(image: String, point: Vector2, jours: float) -> MarqueSol:
+	var marque := MarqueSol.new(image, jours)
+	marque.position = point
+	_sol.add_child(marque)
+	return marque
+
+
+## Un coup de pelle sur le sol, à cette case. Renvoie false si on ne peut pas creuser là (eau, objet, trou).
+## Au 3e coup sur la même case : un trou (1 jour) ; argile près de l'eau, sinon parfois un ver.
+func creuser(case: Vector2i) -> bool:
+	if is_instance_valid(_trous.get(case)) or not case_libre(case):
+		return false
+	if case != _creuse_case:
+		_creuse_case = case
+		_creuse_coups = 0
+	_creuse_coups += 1
+	if _creuse_coups < int(Reglages.val("outils", "coups_trou")):
+		return true
+	_creuse_case = Vector2i(-1, -1)
+	var centre := Vector2(case.x * CASE + 8, case.y * CASE + 9)
+	_trous[case] = marquer("trou", centre, Reglages.val("outils", "trou_jours"))
+	if eau_proche(case, int(Reglages.val("outils", "eau_argile_cases"))):
+		EtatJoueur.donner_ou_deposer({"argile": 1}, centre, _monde)
+	elif randf() < Reglages.val("outils", "chance_ver"):
+		EtatJoueur.donner_ou_deposer({"ver": 1}, centre, _monde)
+	else:
+		EtatJoueur.message.emit("Rien", Color("B3AC9E"))
+	return true
+
+
+## De l'eau (rivière, gué) à moins de `rayon` cases ?
+func eau_proche(case: Vector2i, rayon: int) -> bool:
+	for dy in range(-rayon, rayon + 1):
+		for dx in range(-rayon, rayon + 1):
+			var y := case.y + dy
+			var x := case.x + dx
+			if y >= 0 and y < carte.size() and x >= 0 and x < largeur() and carte[y][x] in ["~", "n", "g", "o"]:
+				return true
+	return false
 
 
 ## Retire un objet posé (démonté).

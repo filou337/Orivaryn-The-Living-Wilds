@@ -22,7 +22,10 @@
 		"pelle": {"nom": "pelle", "pluriel": "pelles", "pile_max": 1, "placable": true, "tenu": "outils/pelle", "portee_frappe_cases": 2.0},
 		"planche": {"nom": "planche", "pluriel": "planches", "pile_max": 10},
 		"colle": {"nom": "colle", "pluriel": "colles", "pile_max": 10},
-		"gourde": {"nom": "gourde", "pluriel": "gourdes", "pile_max": 1}
+		"gourde": {"nom": "gourde", "pluriel": "gourdes", "pile_max": 1},
+		"silex": {"nom": "silex", "pluriel": "silex", "pile_max": 20},
+		"argile": {"nom": "argile", "pluriel": "argiles", "pile_max": 20},
+		"ver": {"nom": "ver", "pluriel": "vers", "pile_max": 10, "nourrit": {"faim": 2, "soif": 0}, "crue": true}
 	},
 	"sources": {
 		"caillou": {"donne": "pierre", "quantite": 1, "repousse_jours": 2, "duree_s": 0.5},
