@@ -1,0 +1,409 @@
+class_name Ours
+extends StaticBody2D
+## Un ours brun qui défend son coin (fiche docs/fiches/ours.md). Il ne chasse pas le héros.
+## Ses états :
+## - VIT     (le jour) : il va et vient autour de son coin : mange à un buisson (le vide), pêche au bord de l'eau,
+##           se repose ; la nuit, il rentre et dort ;
+## - DORT    (la nuit) : courir à moins de 3 cases ou le frapper le réveille ;
+## - DRESSE  : le héros est à 6 cases : il se dresse et le regarde ;
+## - GROGNE  : le héros est à 3 cases : grognement, puis fausse charge (il s'arrête devant) ;
+## - FIXE    : il fixe le héros 3 s ; s'éloigner en marchant le calme ; courir, rester, avancer, frapper : CHARGE ;
+## - CHARGE  : il fonce ; un coup de patte (dégâts selon la difficulté, le héros est projeté), puis RENTRE ;
+## - RENTRE  : il retourne à son coin et ignore le héros 20 s ;
+## - FEU     : le héros est au feu ou tient une torche : il s'arrête à 3 cases, grogne, rentre après 10 s ;
+## - SECOUE  : le héros est perché sur l'arbre-refuge : il secoue l'arbre 3 s, puis rentre ;
+## - MITIS   : Mitis à 10 cases : il se dresse vers elle et grogne 2 s (il montre où elle est), puis PARTI ;
+## - PARTI   : il s'en va du côté opposé, disparaît, et revient à son coin 60 s plus tard.
+## Images : assets/sprites/faune/ours/ours_<animation>.png (cases de 40 × 28, tourné vers la droite).
+## L'origine est sous ses pattes. Réglages : section « ours » de reglages.json ; degats_ours dans difficulte.json.
+
+enum Etat { VIT, DORT, DRESSE, GROGNE, FIXE, CHARGE, RENTRE, FEU, SECOUE, MITIS, PARTI }
+const NOMS := ["VIT", "DORT", "DRESSE", "GROGNE", "FIXE", "CHARGE", "RENTRE", "FEU", "SECOUE", "MITIS", "PARTI"]
+const ENCRE := Color("2A2620")
+const CASE := 16.0
+const ANIMATIONS := {"marche": 0.18, "charge": 0.09, "dresse": 0.7, "grogne": 0.15, "patte": 0.1, "mange": 0.4,
+	"peche": 0.5, "dort": 1.0}
+
+var zone: Zone
+var etat := Etat.VIT
+var rayon_frappe := 10.0
+var _sprite: AnimatedSprite2D
+var _coin := Vector2.ZERO
+var _vers_gauche := false
+var _minuteur := 0.0
+var _activite := ""                  # VIT : « aller », « mange », « peche », « repos »
+var _but := Vector2.ZERO             # où il va
+var _buisson: Node                   # le buisson qu'il va manger
+var _distance_fixe := 0.0            # FIXE : à quelle distance était le héros au début
+var _fausse_charge_faite := false
+var _a_frappe := false
+var _ignore := 0.0                   # > 0 : il ignore le héros (après un coup)
+var _mitis_vue := Vector2.ZERO
+var _depuis_empreinte := 0.0
+
+
+func _ready() -> void:
+	_coin = position
+	add_to_group("frappables")
+	add_to_group("ours")
+	_sprite = _creer_sprite()
+	add_child(_sprite)
+	var forme := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = Vector2(20, 5)
+	forme.shape = rectangle
+	forme.position = Vector2(0, -2.5)
+	add_child(forme)
+	_griffer_les_arbres.call_deferred()
+	_choisir_activite()
+
+
+func _r(cle: String) -> float:
+	return Reglages.val("ours", cle)
+
+
+func _process(delta: float) -> void:
+	_minuteur -= delta
+	_ignore -= delta
+	_sprite.flip_h = _vers_gauche
+	var heros := get_tree().get_first_node_in_group("heros") as Heros
+	if heros == null:
+		return
+	var vers_heros := heros.global_position - global_position
+	var d := vers_heros.length()
+	if not etat in [Etat.MITIS, Etat.PARTI] and _mitis_proche():
+		etat = Etat.MITIS
+		_minuteur = 2.0
+		return
+	# Torche, feu, arbre-refuge : seulement quand il s'occupe du héros.
+	if etat in [Etat.DRESSE, Etat.GROGNE, Etat.FIXE, Etat.CHARGE]:
+		if heros.est_perche():
+			etat = Etat.SECOUE
+			_minuteur = _r("secoue_s")
+		elif _a_la_lumiere(heros):
+			etat = Etat.FEU
+			_minuteur = _r("attente_feu_s")
+	match etat:
+		Etat.VIT:
+			if Temps.phase == "nuit":
+				if _aller(_coin, _r("vitesse_marche"), delta):
+					etat = Etat.DORT
+				return
+			_vivre(delta)
+			if _ignore <= 0.0 and d < _r("dresse_cases") * CASE:
+				etat = Etat.DRESSE
+				_minuteur = 2.0
+		Etat.DORT:
+			_jouer("dort")
+			if Temps.phase != "nuit":
+				etat = Etat.VIT
+				_choisir_activite()
+			elif d < _r("reveil_cases") * CASE and heros.bruit == Heros.Bruit.COURSE:
+				etat = Etat.DRESSE
+				_minuteur = 2.0
+		Etat.DRESSE:
+			_jouer("dresse")
+			_regarder(heros.global_position.x)
+			if d < _r("fausse_charge_cases") * CASE:
+				_commencer_grognement()
+			elif d > _r("dresse_cases") * CASE and _minuteur <= 0.0:
+				etat = Etat.VIT
+				_choisir_activite()
+		Etat.GROGNE:
+			# 1 s de grognement sur place, puis la fausse charge : 2 cases, il s'arrête devant le héros.
+			_regarder(heros.global_position.x)
+			if _minuteur > 0.0:
+				_jouer("grogne")
+			elif not _fausse_charge_faite:
+				if d < 1.6 * CASE or _aller(_but, _r("vitesse_charge"), delta, "charge"):
+					_fausse_charge_faite = true
+					etat = Etat.FIXE
+					_minuteur = _r("fixe_s")
+					_distance_fixe = d
+		Etat.FIXE:
+			_jouer("grogne")
+			_regarder(heros.global_position.x)
+			if heros.bruit == Heros.Bruit.COURSE or d < _distance_fixe - 6.0:
+				_charger()   # il court ou il avance
+			elif d > _r("calme_cases") * CASE:
+				etat = Etat.RENTRE   # il s'est éloigné en marchant : l'ours retourne à ses affaires
+				_ignore = 4.0
+			elif _minuteur <= 0.0:
+				if d > _distance_fixe + CASE:
+					_minuteur = 1.0   # il s'éloigne encore : on lui laisse le temps
+					_distance_fixe = d
+				else:
+					_charger()   # il est resté
+		Etat.CHARGE:
+			if _a_frappe:
+				_jouer("patte")
+				if _minuteur <= 0.0:
+					_rentrer()
+				return
+			_aller(heros.global_position, _r("vitesse_charge"), delta, "charge")
+			if d < 14.0:
+				_coup_de_patte(heros)
+			elif _minuteur <= 0.0:
+				_rentrer()
+		Etat.RENTRE:
+			if _aller(_coin, _r("vitesse_marche") * 1.5, delta):
+				etat = Etat.VIT
+				_choisir_activite()
+		Etat.FEU:
+			# Il reste hors de la lumière, face au héros, et grogne ; puis il rentre.
+			var loin := _r("distance_feu_cases") * CASE + _rayon_feu(heros)
+			var point := heros.global_position - vers_heros.normalized() * loin
+			if _aller(point, _r("vitesse_marche") * 2.0, delta):
+				_jouer("grogne")
+			_regarder(heros.global_position.x)
+			if _minuteur <= 0.0:
+				_rentrer()
+		Etat.SECOUE:
+			var refuge := heros._refuge as Node2D
+			if refuge == null:
+				_rentrer()
+				return
+			if _aller(refuge.global_position + Vector2(-14 if global_position.x < refuge.global_position.x else 14, 2), _r("vitesse_marche") * 2.0, delta):
+				_jouer("dresse")
+				_regarder(refuge.global_position.x)
+				refuge._secousse = 0.2   # l'arbre tremble
+			if _minuteur <= 0.0:
+				_rentrer()
+		Etat.MITIS:
+			var mitis := _mitis_la_plus_proche()
+			if mitis:
+				_mitis_vue = mitis.global_position
+			_regarder(_mitis_vue.x)
+			_jouer("dresse" if fmod(_minuteur, 1.0) > 0.5 else "grogne")
+			if _minuteur <= 0.0:
+				etat = Etat.PARTI
+				_minuteur = 3.0
+				_but = global_position + (global_position - _mitis_vue).normalized() * 6.0 * CASE
+		Etat.PARTI:
+			if visible:
+				_aller(_but, _r("vitesse_marche") * 3.0, delta)
+				modulate.a = clampf(_minuteur / 1.0, 0.0, 1.0)
+				if _minuteur <= 0.0:
+					_montrer(false)
+					_minuteur = _r("retour_mitis_s")
+			elif _minuteur <= 0.0 and not _mitis_proche_du_coin():
+				position = _coin
+				modulate.a = 1.0
+				_montrer(true)
+				etat = Etat.VIT
+				_choisir_activite()
+
+
+## Le jour : il va d'une occupation à l'autre (manger, pêcher, se reposer) autour de son coin.
+func _vivre(delta: float) -> void:
+	match _activite:
+		"aller":
+			if _aller(_but, _r("vitesse_marche"), delta):
+				if _buisson != null and _buisson.disponible:
+					_activite = "mange"
+					_minuteur = _r("mange_s")
+				elif zone.eau_proche(zone.case_de(global_position), 1):
+					_activite = "peche"
+					_minuteur = _r("peche_s")
+				else:
+					_activite = "repos"
+					_minuteur = randf_range(4.0, 8.0)
+		"mange":
+			_jouer("mange")
+			if _minuteur <= 0.0:
+				if _buisson != null and _buisson.disponible:
+					_buisson.vider()   # il a mangé les baies
+				_choisir_activite()
+		"peche":
+			_jouer("peche")
+			if _minuteur <= 0.0:
+				_choisir_activite()
+		_:
+			_jouer("dort")
+			if _minuteur <= 0.0:
+				_choisir_activite()
+
+
+func _choisir_activite() -> void:
+	_buisson = null
+	var tirage := randf()
+	if tirage < 0.4:
+		_buisson = _buisson_plein()
+		if _buisson != null:
+			var cote := -1.0 if _buisson.global_position.x > _coin.x else 1.0
+			_but = _buisson.global_position + Vector2(cote * 16.0, 4.0)
+			_activite = "aller"
+			return
+	if tirage < 0.75:
+		var bord := _bord_de_l_eau()
+		if bord != Vector2.INF:
+			_but = bord
+			_activite = "aller"
+			return
+	var essai := _coin + Vector2.from_angle(randf() * TAU) * randf_range(1.0, 3.0) * CASE
+	_but = essai if zone.est_praticable(essai) else _coin
+	_activite = "aller"
+
+
+func _buisson_plein() -> Node:
+	var choix: Node = null
+	for cible in get_tree().get_nodes_in_group("frappables"):
+		if cible is Buisson and cible.global_position.distance_to(_coin) < _r("cercle_cases") * CASE:
+			var recolte := cible.get_node_or_null("Recoltable")
+			for enfant in cible.get_children():
+				if enfant is Recoltable:
+					recolte = enfant
+			if recolte != null and recolte.disponible:
+				choix = recolte
+	return choix
+
+
+func _bord_de_l_eau() -> Vector2:
+	var depart := zone.case_de(_coin)
+	var rayon := int(_r("cercle_cases"))
+	for k in 30:
+		var c := depart + Vector2i(randi_range(-rayon, rayon), randi_range(-rayon, rayon))
+		if zone.case_libre(c) and zone.eau_proche(c, 1) and zone.est_praticable(zone.pied_de(c)):
+			return zone.pied_de(c)
+	return Vector2.INF
+
+
+## Va vers ce point ; true quand il y est. Il ne passe que là où c'est praticable (il essaie de côté).
+## Sur les chemins, il laisse ses empreintes.
+func _aller(point: Vector2, vitesse: float, delta: float, animation := "marche") -> bool:
+	var ecart := point - global_position
+	if ecart.length() < 3.0:
+		return true
+	var direction := ecart.normalized()
+	var pas := minf(vitesse * delta, ecart.length())
+	for essai in [direction, direction.rotated(0.7), direction.rotated(-0.7), direction.rotated(1.4), direction.rotated(-1.4)]:
+		if zone.est_praticable(global_position + essai * (pas + 10.0)):
+			global_position += essai * pas
+			_depuis_empreinte += pas
+			if _depuis_empreinte >= _r("empreinte_tous_les_cases") * CASE and zone.lettre(global_position) == ":":
+				_depuis_empreinte = 0.0
+				var traces := get_tree().get_first_node_in_group("traces")
+				if traces:
+					traces.ajouter(global_position, essai, "ours")
+			break
+	_regarder(point.x)
+	_jouer(animation)
+	return false
+
+
+func _commencer_grognement() -> void:
+	etat = Etat.GROGNE
+	_minuteur = 1.0
+	_fausse_charge_faite = false
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D
+	_but = global_position + (heros.global_position - global_position).normalized() * 2.0 * CASE
+
+
+func _charger() -> void:
+	etat = Etat.CHARGE
+	_a_frappe = false
+	_minuteur = _r("charge_max_s")
+
+
+func _coup_de_patte(heros: Heros) -> void:
+	_a_frappe = true
+	_minuteur = 0.4   # le temps du coup de patte
+	if not EtatJoueur.invulnerable and not heros.est_perche():
+		EtatJoueur.modifier_jauges(-Reglages.difficulte("degats_ours"))
+		heros.projeter(heros.global_position - global_position, _r("projection_cases") * CASE)
+		Parametres.vibrer(250)
+
+
+func _rentrer() -> void:
+	etat = Etat.RENTRE
+	_ignore = _r("ignore_apres_coup_s")
+
+
+## Le héros le frappe : il ne fuit pas, il s'énerve et charge (même endormi).
+func recevoir_frappe() -> bool:
+	if not visible or etat in [Etat.PARTI, Etat.MITIS]:
+		return false
+	if etat != Etat.CHARGE:
+		_charger()
+	return true
+
+
+func _a_la_lumiere(heros: Heros) -> bool:
+	if heros.torche_allumee():
+		return true
+	return _rayon_feu(heros) > 0.0
+
+
+func _rayon_feu(heros: Heros) -> float:
+	for feu in get_tree().get_nodes_in_group("feux"):
+		if feu.protege(heros.global_position):
+			return feu.portee()
+	return 0.0
+
+
+func _mitis_la_plus_proche() -> Node2D:
+	for mitis in get_tree().get_nodes_in_group("mitis"):
+		if mitis.etat != Mitis.Etat.ABSENTE and mitis.global_position.distance_to(global_position) < _r("mitis_cases") * CASE:
+			return mitis
+	return null
+
+
+func _mitis_proche() -> bool:
+	return visible and _mitis_la_plus_proche() != null
+
+
+func _mitis_proche_du_coin() -> bool:
+	for mitis in get_tree().get_nodes_in_group("mitis"):
+		if mitis.etat != Mitis.Etat.ABSENTE and mitis.global_position.distance_to(_coin) < _r("mitis_cases") * CASE:
+			return true
+	return false
+
+
+## Au début : il griffe 2 ou 3 troncs autour de son coin (les plus proches).
+func _griffer_les_arbres() -> void:
+	var arbres := []
+	for cible in get_tree().get_nodes_in_group("frappables"):
+		if cible is Arbre and not cible is ArbreRefuge and cible.etat == "arbre" \
+				and cible.global_position.distance_to(_coin) < _r("cercle_cases") * CASE:
+			arbres.append(cible)
+	arbres.sort_custom(func(a, b): return a.global_position.distance_to(_coin) < b.global_position.distance_to(_coin))
+	for i in mini(int(_r("arbres_griffes")), arbres.size()):
+		arbres[i].griffer()
+
+
+func _montrer(oui: bool) -> void:
+	visible = oui
+	collision_layer = 1 if oui else 0
+
+
+func _jouer(nom: String) -> void:
+	if _sprite.animation != nom:
+		_sprite.play(nom)
+
+
+func _regarder(x: float) -> void:
+	if absf(x - global_position.x) > 2.0:
+		_vers_gauche = x < global_position.x
+
+
+func _draw() -> void:
+	draw_colored_polygon(Decor.ellipse(Vector2.ZERO, 11, 2.5), Color(ENCRE, 0.3))
+
+
+func _creer_sprite() -> AnimatedSprite2D:
+	var images := SpriteFrames.new()
+	for nom in ANIMATIONS:
+		var planche: Texture2D = load("res://assets/sprites/faune/ours/ours_%s.png" % nom)
+		images.add_animation(nom)
+		images.set_animation_speed(nom, 1.0 / ANIMATIONS[nom])
+		images.set_animation_loop(nom, nom != "dort")
+		for i in planche.get_width() / 40:
+			var case := AtlasTexture.new()
+			case.atlas = planche
+			case.region = Rect2(i * 40, 0, 40, 28)
+			images.add_frame(nom, case)
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = images
+	sprite.offset = Vector2(0, -13)   # les pattes (ligne 27 de la case) sur l'origine
+	sprite.play("marche")
+	return sprite

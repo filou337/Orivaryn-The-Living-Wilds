@@ -166,6 +166,21 @@ func _dessiner_pelure() -> void:
 			_pelure.draw_rect(Rect2(x, y, 1, 1), Color("C18845") if (x + y) % 2 == 0 else Color("8F6243"))
 
 
+## L'ours a griffé ce tronc (fiche docs/fiches/ours.md) : 3 traits clairs en biais, à hauteur d'ours.
+## Posés sur l'image du tronc : ils disparaissent avec lui quand on le coupe.
+func griffer() -> void:
+	if _tronc.has_node("griffures"):
+		return
+	var griffures := Node2D.new()
+	griffures.name = "griffures"
+	griffures.position = _tache_ecorce() + Vector2(0, -3)
+	griffures.draw.connect(func():
+		for i in 3:
+			for k in 4:
+				griffures.draw_rect(Rect2(i * 2 - 2 + (1 if k >= 2 else 0), k, 1, 1), Color("DBC8B0")))
+	_tronc.add_child(griffures)
+
+
 ## Appelées par le Recoltable de l'écorce (bouleau seulement).
 func quand_recolte() -> void:
 	_pelure.visible = true

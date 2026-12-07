@@ -111,6 +111,10 @@ func _ready() -> void:
 					var meute := Meute.new()   # la tanière d'une meute de loups (fiche docs/fiches/loup.md)
 					meute.zone = self
 					_placer(meute, pied)
+				"U":
+					var ours := Ours.new()   # le coin d'un ours brun (fiche docs/fiches/ours.md)
+					ours.zone = self
+					_placer(ours, pied)
 				"D":
 					var harde := Harde.new()   # un cerf et 1 ou 2 biches (fiche docs/fiches/cerf.md)
 					harde.zone = self

@@ -11,6 +11,7 @@
 #   L  lapin        O  endroit où des oiseaux peuvent se poser
 #   D  harde de cerfs (un cerf et 1 ou 2 biches, fiche docs/fiches/cerf.md)
 #   W  tanière d'une meute de loups (2 ou 3, fiche docs/fiches/loup.md)
+#   U  coin d'un ours brun (fiche docs/fiches/ours.md)
 #   M  cachette de Mitis (la créature cachée)
 #   A  arbre-refuge (on y grimpe pour échapper à Mitis)
 #   @  départ du héros
@@ -29,8 +30,8 @@ T........A..B...c......b.O....s~~~..P..P
 T..L..:::::::::::::::::::::::::ggg::::.P
 T.....::R...::::::.B......P....ggg...A.P
 T...T.::..............R.......S~~~.R&..P
-T.=...::.u.O......b.........T..~~~r..P.P
-T.....:t...D...R.....c........~o~hh....P
+T.=...::.u.O......b......U..T..~~~r..P.P
+T.....:t...D...R.....cu.......~o~hh....P
 T..G..:.............hhh...L...~~n.h..P.P
 T..R..:..t.....&.T..hhhh...p.r~~~...F..P
 T.....:....c.........hh.t...r~~~...p...P
