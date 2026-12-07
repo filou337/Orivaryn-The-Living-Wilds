@@ -1,0 +1,668 @@
+================================================================================
+  ORIVARYN · HUSHWILD — CHECKLIST DE PRODUCTION
+  Tout ce qui doit être fait, du prototype à la mise à jour 1.1. On coche au fur et à mesure.
+================================================================================
+
+LÉGENDE
+  [x] fait        [~] en partie (voir la note)        [ ] à faire        (?) question ouverte
+  Pour chaque élément, 4 étapes :
+    fiche  = fiche écrite dans docs/fiches/ ET validée ensemble (rien ne se crée sans elle)
+    dessin = sprites dessinés (« — » quand il n'y a rien à dessiner)
+    jeu    = intégré dans le jeu
+    test   = vérifié par Claude (tests automatiques, captures d'écran)
+  Les éléments faits ont leur date et leur commit (git show <commit> pour revoir ce qui a été fait).
+  Les COMPTEURS en tête de chaque partie comptent les éléments principaux (une ligne qui commence par [x], [~] ou [ ]).
+  Les fiches validées sont dans docs/fiches/ ; les idées hors périmètre vont dans docs/plus-tard.md.
+
+RÉSUMÉ
+  PARTIE 1 — PROTOTYPE ............ 63 / 74 faits, 1 en partie
+  PARTIE 2 — DÉMO itch.io ......... 0 / 65 faits, 9 en partie
+  PARTIE 3 — V1 PC ................ 0 / 53 faits, 2 en partie
+  PARTIE 4 — PLAY STORE ........... 0 / 8 faits
+  PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
+
+
+################################################################################
+  PARTIE 1 — PROTOTYPE                                              63 / 74 faits, 1 en partie
+  Critère de passage : boire, manger et survivre une nuit est agréable
+  pendant 5 minutes pour 3 personnes extérieures.
+################################################################################
+
+--------------------------------------------------------------------------------
+  ZONE : PARTOUT (le héros, les systèmes, l'interface, valables dans toutes les zones)
+--------------------------------------------------------------------------------
+
+  HÉROS  (4 directions : bas, haut, côté ; jour = cheveux encre, nuit = cheveux brun kraft)
+
+  [x] Repos (respiration) ...................................... 2026-12-06 · 168d30f
+        [x] fiche (deplacement_heros.md)  [x] dessin  [x] jeu  [x] test
+  [x] Marche, 8 directions affichées en 4 ...................... 2026-12-06 · 168d30f
+        [x] fiche (deplacement_heros.md)  [x] dessin  [x] jeu  [x] test
+  [x] Course (touche Maj / bouton tactile), coûte de la faim et de la soif   2026-12-06 · 168d30f, f5a8b3d
+        [x] fiche (deplacement_heros.md)  [x] dessin  [x] jeu  [x] test
+  [x] Cheveux qui changent avec le jour et la nuit ............. 2026-12-06 · 168d30f
+        [x] fiche (cycle_jour_nuit.md)  [x] dessin  [x] jeu  [x] test
+  [x] Ramasser (accroupi, 3 directions) ........................ 2026-12-06 · eefc23b
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Jambes redessinées : 16 × 18, pantalon kraft, chaussures encre, genoux qui plient   2026-12-06 · 30e4c55
+        [x] fiche (jambes_heros.md)  [x] dessin  [x] jeu  [x] test
+  [x] Pieds dans l'eau et éclaboussures dans le gué ............ 2026-12-06 · 4744bc2
+        [x] fiche (eau.md)  [x] dessin  [x] jeu  [x] test
+
+  SYSTÈMES (code)
+
+  [x] Déplacement clavier (ZQSD / WASD / flèches) + joystick tactile   2026-12-06 · 168d30f
+        [x] fiche (deplacement_heros.md)  — dessin  [x] jeu  [x] test
+  [x] Collisions, caméra qui suit, tri par Y (passer devant / derrière)   2026-12-06 · 168d30f
+        [x] fiche (deplacement_heros.md)  — dessin  [x] jeu  [x] test
+  [x] Cycle jour / nuit (jour 13 min, crépuscule 1, nuit 5, aube 1), T pour accélérer   2026-12-06 · 168d30f
+        [x] fiche (cycle_jour_nuit.md)  — dessin  [x] jeu  [x] test
+  [x] Partie neuve qui commence 2 min avant le soir (pour les tests)   2026-12-06 · 6dce15c
+        [x] fiche (cycle_jour_nuit.md)  — dessin  [x] jeu  [x] test
+  [x] Interagir : un seul bouton contextuel (E / Espace / bouton main)   2026-12-06 · eefc23b
+        [x] fiche (recolte.md)  — dessin  [x] jeu  [x] test
+  [x] Récolte à la main + repousse (cailloux, brindilles, roseaux, herbes hautes, champignons)   2026-12-06 · eefc23b
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Inventaire : sac de 8 places × 20, le jeu continue pendant qu'il est ouvert   2026-12-06 · eefc23b
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Jauges vie, faim, soif qui baissent ; affaibli sous 15 % (plus lent, pas de course)   2026-12-06 · f5a8b3d
+        [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
+  [x] Boire à la rivière (+30 par gorgée, petit risque de maladie) ; manger depuis le sac   2026-12-06 · f5a8b3d
+        [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
+  [x] Maladie (les jauges baissent plus vite) .................. 2026-12-06 · f5a8b3d
+        [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
+  [x] Feu de camp : allumer (3 bois), nourrir (1 bois = ½ jour), lumière, soin × 2   2026-12-06 · 06ff683
+        [x] fiche (feu_de_camp.md)  [x] dessin  [x] jeu  [x] test
+  [x] Mort et réapparition au dernier feu ...................... 2026-12-06 · 06ff683
+        [x] fiche (mort_reapparition.md)  — dessin  [x] jeu  [x] test
+  [x] Mort selon la difficulté : objets gardés / dans un baluchon / perdus   2026-12-06 · 06ff683
+        [x] fiche (mort_reapparition.md)  [x] dessin  [x] jeu  [x] test
+  [x] Malus après la mort : vie max réduite (70 ou 40) qui remonte peu à peu   2026-12-06 · 06ff683
+        [x] fiche (mort_reapparition.md)  [x] dessin  [x] jeu  [x] test
+  [~] Sauvegarde et chargement ................................. 2026-12-06 · 06ff683
+        [x] fiche (mort_reapparition.md)  — dessin  [x] jeu  [x] test
+        Fait : au feu, à la mort, reprise automatique au lancement. Reste : quand le téléphone
+        interrompt le jeu (appel, autre appli) — dans la PARTIE 2. Pas encore vérifiée sur téléphone.
+  [x] Nouvelle partie (deux touches pour confirmer, F9 au PC) .. 2026-12-06 · 58183f8, 5125295
+        [x] fiche (parametres.md)  — dessin  [x] jeu  [x] test
+  [x] Menu Paramètres (pause, difficulté, gaucher, boutons, plein écran, interface, horloge, vibrations)   2026-12-06 · 5125295
+        [x] fiche (parametres.md)  [x] dessin  [x] jeu  [x] test
+
+  INTERFACE
+
+  [x] Jauges en haut à gauche (cœur, pain, goutte), clignotent quand elles sont basses   2026-12-06 · f5a8b3d
+        [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
+  [x] Malus visible : fin de la barre de vie hachurée .......... 2026-12-06 · 06ff683
+        [x] fiche (mort_reapparition.md)  [x] dessin  [x] jeu  [x] test
+  [x] Fenêtre du sac (icônes, quantités, nom, bouton Manger) ... 2026-12-06 · eefc23b, f5a8b3d
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Icône « main » au-dessus de ce qu'on peut prendre / utiliser   2026-12-06 · eefc23b, 58183f8
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Messages qui flottent (« +1 pierre », « Sac plein », « Partie sauvegardée »)   2026-12-06 · eefc23b
+        [x] fiche (recolte.md)  — dessin  [x] jeu  [x] test
+  [x] Police pixel maison 3 × 5, accents, symboles < > ( ) ..... 2026-12-06 · eefc23b, cc42f5b
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Horloge soleil / lune .................................... 2026-12-06 · 168d30f
+        [x] fiche (cycle_jour_nuit.md)  [x] dessin  [x] jeu  [x] test
+  [x] Commandes tactiles : joystick, Courir, Main, Sac ......... 2026-12-06 · 168d30f, eefc23b
+        [x] fiche (deplacement_heros.md, recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Écran qui s'assombrit à la mort (provisoire) ............. 2026-12-06 · f5a8b3d
+        [x] fiche (jauges_survie.md)  — dessin  [x] jeu  [x] test
+
+  PRODUCTION
+
+  [x] Chaîne Android (SDK, Java, keystore de debug) ............ 2026-12-06 · f4ffff5
+        — fiche  — dessin  [x] jeu  [x] test
+  [x] Build n°1 PC et Android .................................. 2026-12-06 · 168d30f
+        [x] fiche (build_1.md)  — dessin  [x] jeu  [x] test
+  [x] Build n°2 (survie complète) PC et Android ................ 2026-12-06 · 58183f8 (refait à chaque changement)
+        [x] fiche (build_1.md)  — dessin  [x] jeu  [x] test
+  [x] Protocole de test d'une page (docs/protocole_test.md) .... 2026-12-06 · 58183f8
+        — fiche  — dessin  — jeu  — test
+  [x] Identifiant Android com.orivaryn.hushwild ................ 2026-12-06 · b9b33aa
+        — fiche  — dessin  — jeu  — test
+
+--------------------------------------------------------------------------------
+  ZONE : SURFACE (la zone de test, au bord de la Lisière)
+--------------------------------------------------------------------------------
+
+  MONDE
+
+  [x] Zone de test dessinée en texte (game/data/zone_test.txt) : rivière, gué, chemins, arbres, 2 foyers   2026-12-06 · 168d30f … 06ff683
+        — fiche  — dessin  [x] jeu  [x] test
+
+  DÉCORS
+
+  [x] Sol : herbe (4 variantes), sous-bois sombre automatique, terre, chemins aux bords grignotés   2026-12-06 · 8fab881
+        [x] fiche (sol.md)  [x] dessin  [x] jeu  [x] test
+  [x] Petits détails au sol (fleurs mauves, brindilles, cailloux), placés automatiquement   2026-12-06 · 8fab881
+        [x] fiche (sol.md)  [x] dessin  [x] jeu  [x] test
+  [x] Eau : profondeur, courant animé, reflets, berges, gué (plus lent, pas de course)   2026-12-06 · 4744bc2
+        [x] fiche (eau.md)  [x] dessin  [x] jeu  [x] test
+  [x] Roseaux, nénuphars, rocher dans l'eau ..................... 2026-12-06 · 4744bc2
+        [x] fiche (eau.md)  [x] dessin  [x] jeu  [x] test
+  [x] Rochers : caillou, moyen, gros (cachette, transparent), silex   2026-12-06 · 48cee95
+        [x] fiche (rocher.md)  [x] dessin  [x] jeu  [x] test
+  [x] Bûches (obstacle) et bûche à champignons .................. 2026-12-06 · 8fab881
+        [x] fiche (sol.md)  [x] dessin  [x] jeu  [x] test
+  [x] Herbes hautes : bougent au passage, cachent les jambes du héros   2026-12-06 · 8fab881
+        [x] fiche (sol.md)  [x] dessin  [x] jeu  [x] test
+  [x] Brindilles à ramasser au pied des arbres .................. 2026-12-06 · eefc23b
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Foyer de feu de camp (éteint, allumé, flammes, étincelles, fumée, halo la nuit)   2026-12-06 · 06ff683
+        [x] fiche (feu_de_camp.md)  [x] dessin  [x] jeu  [x] test
+  [x] Baluchon laissé à la mort ................................. 2026-12-06 · 06ff683
+        [x] fiche (mort_reapparition.md)  [x] dessin  [x] jeu  [x] test
+
+  ARBRES ET VÉGÉTATION
+
+  [x] Chêne (2 tailles) ......................................... 2026-12-06 · 6d43211
+        [x] fiche (arbre.md)  [x] dessin  [x] jeu  [x] test
+  [x] Bouleau ................................................... 2026-12-06 · 36a9d6f
+        [x] fiche (arbre.md)  [x] dessin  [x] jeu  [x] test
+  [x] Pin (forme « sapin ») ..................................... 2026-12-06 · 58655b5
+        [x] fiche (arbre.md)  [x] dessin  [x] jeu  [x] test
+  [x] Saule pleureur au bord de l'eau ........................... 2026-12-06 · 0c6a6b4
+        [x] fiche (arbre.md)  [x] dessin  [x] jeu  [x] test
+  [x] Buisson à baies : plein, vide, repousse en 1 jour ......... 2026-12-06 · f5a8b3d
+        [x] fiche (buisson_baies.md)  [x] dessin  [x] jeu  [x] test
+
+  FAUNE
+
+  [x] Lapin : 2 pelages (taupe, caramel), repos, broute, alerte, bond ; fuit le héros   2026-12-06 · 168d30f, e74c684
+        [x] fiche (lapin.md)  [x] dessin  [x] jeu  [x] test
+  [x] Oiseau : moineau mâle et femelle, picore, sautille, s'envole ; absent la nuit   2026-12-06 · 168d30f, 6687374
+        [x] fiche (oiseau.md)  [x] dessin  [x] jeu  [x] test
+
+  RESSOURCES  (sprite dans le monde + icône 16 × 16 + entrée dans game/data/objets.json)
+
+  [x] Eau (rivière) ............................................. 2026-12-06 · f5a8b3d
+        [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
+  [x] Baies ..................................................... 2026-12-06 · f5a8b3d
+        [x] fiche (buisson_baies.md)  [x] dessin  [x] jeu  [x] test
+  [x] Bois (brindilles) ......................................... 2026-12-06 · eefc23b
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Pierre (cailloux) ......................................... 2026-12-06 · eefc23b
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Fibres (roseaux, herbes hautes) ........................... 2026-12-06 · eefc23b
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+  [x] Champignon (une sorte, comestible) ........................ 2026-12-06 · eefc23b, f5a8b3d
+        [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
+
+--------------------------------------------------------------------------------
+  TES TÂCHES (ce que toi seul peux faire) — PROTOTYPE
+--------------------------------------------------------------------------------
+
+  [x] Valider les 18 fiches du prototype ........................ 2026-12-06
+  [x] Choisir l'identifiant Android ............................. 2026-12-06
+  [ ] Retoucher les bases du héros (face, dos) dans LibreSprite
+  [ ] Réécrire docs/vision.md avec tes mots
+  [ ] Vérifier le nom « Orivaryn / Hushwild » (INPI, EUIPO, Steam, itch.io)
+  [ ] Suivre un tutoriel Godot de base avec Claude
+  [ ] Installer l'APK (builds/android/orivaryn_debug.apk) sur ton téléphone, tester le tactile
+  [ ] Vérifier la sauvegarde sur téléphone (feu, fermer l'appli, rouvrir)
+  [ ] Jouer une partie et noter ce qui ne va pas (vitesses, caméra, distances des animaux)
+  [ ] Faire tester 2 ou 3 proches avec docs/protocole_test.md, me rapporter leurs notes
+  [ ] Premier GIF (le feu qui s'allume à la tombée de la nuit)
+  [ ] CRITÈRE DE PASSAGE : 3 personnes extérieures trouvent agréables 5 minutes de survie
+
+
+################################################################################
+  PARTIE 2 — DÉMO itch.io                                                0 / 65 faits, 9 en partie
+  1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
+  Graphismes finaux, sauvegarde, 15–20 min de jeu.
+  Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
+################################################################################
+
+--------------------------------------------------------------------------------
+  ZONE : PARTOUT
+--------------------------------------------------------------------------------
+
+  HÉROS  (chaque animation : 4 directions, jour et nuit)
+
+  [ ] Roulade (esquive, invulnérable pendant la roulade)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Frappe (une attaque)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Couper (hache), casser (pioche)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Tenir la torche (marche + repos avec torche)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Grimper à l'arbre-refuge, rester perché, redescendre
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Touché (dégât), mort (animation)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Allumer le feu, s'asseoir près du feu
+        [x] fiche (feu_de_camp.md)  [~] dessin  [~] jeu  [ ] test
+        Fait : il s'accroupit pour allumer. Reste : la pose « assis » (elle existe dans la mascotte).
+
+  SYSTÈMES
+
+  [ ] Fabrication (recettes lues dans game/data/recettes.json)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Outils : hache, pioche ; récolte selon l'outil
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Lumière : torche, feu, obscurité des grottes
+        [x] fiche (feu_de_camp.md)  [~] dessin  [~] jeu  [ ] test
+        Fait : halo du feu la nuit. Reste : torche, obscurité des grottes.
+  [ ] Passage surface ↔ grotte (changement de scène, l'état du joueur suit)
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Instinct : jauge invisible + signaux (bord d'écran, battement, son, vibration)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Frappe, roulade, grimper à l'arbre-refuge (le code)
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Sauvegarde automatique quand le téléphone interrompt le jeu
+        [x] fiche (mort_reapparition.md)  — dessin  [ ] jeu  [ ] test
+  [ ] Menu principal (Continuer / Nouvelle partie / Paramètres / Quitter)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+  LA CRÉATURE CACHÉE (signature du jeu, craint la lumière)
+
+  [ ] Concept : apparence, habitat, ce qu'elle cherche (?)
+        [ ] fiche  [ ] dessin  — jeu  — test
+  [ ] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Animations : cachée, rôde, soupçonne, traque, attaque surprise, touchée, fuit, perd la trace
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Fuit la lumière (torche, feu, lanterne) ; n'entre pas dans le cercle d'un feu allumé
+        [~] fiche (feu_de_camp.md : règle notée)  — dessin  [ ] jeu  [ ] test
+  [ ] Sons : bruissements, souffle, cri d'attaque
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+
+  INTERFACE
+
+  [ ] Jauges finales en pixel art (?)
+        [x] fiche (jauges_survie.md)  [~] dessin  [x] jeu  [x] test
+        Les icônes actuelles sont déjà en pixel art : à considérer comme fait ? (voir QUESTIONS)
+  [ ] Fenêtre de fabrication
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Écran de mort (à la place du fondu noir provisoire), écran de chargement
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Écran titre « Orivaryn · Hushwild »
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+  EFFETS VISUELS
+
+  [ ] Instinct : bord d'écran qui s'assombrit, pulsation
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Halo de la torche et du feu, nuit teintée
+        [x] fiche (feu_de_camp.md, cycle_jour_nuit.md)  [x] dessin  [~] jeu  [x] test
+        Fait : nuit teintée, halo du feu. Reste : halo de la torche.
+  [~] Particules : feu, éclaboussures, poussière de roulade, feuilles
+        [x] fiche (feu_de_camp.md, eau.md)  [~] dessin  [~] jeu  [~] test
+        Fait : étincelles et fumée du feu, éclaboussures du gué. Reste : roulade, feuilles.
+  [ ] Impact de frappe, flash quand on est touché
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+  AUDIO  (CC0 / CC-BY seulement, tout noté dans audio/CREDITS.md au moment de l'ajout)
+
+  [ ] Ambiances : forêt de jour, forêt de nuit, grotte
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Musique calme d'exploration
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Instinct : battement de cœur, tension qui monte
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Pas (herbe, pierre, eau), récolte, coupe, cueillette
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Boire, manger, fabriquer, feu qui crépite
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Frappe, roulade, dégât, mort
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Interface : clic, ouvrir le sac, objet fabriqué
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+
+  PRODUCTION
+
+  [ ] Page itch.io : texte, captures, GIF ; build web
+        — fiche  — dessin  [ ] jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  ZONE : SURFACE — la Lisière (zone 1 : clairière, rivière claire, ruines effondrées, baies)
+--------------------------------------------------------------------------------
+
+  MONDE
+
+  [ ] La Lisière : la vraie zone 1, avec un tutoriel discret (boire, manger, fabriquer)
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+
+  DÉCORS
+
+  [ ] Falaises et dénivelés vus en 3/4 (bords, angles, escaliers naturels)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Entrée de grotte
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Ruines anciennes : dalles, murets écroulés, colonnes, débris
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+  ARBRES ET VÉGÉTATION
+
+  [ ] Arbre mort
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Arbre-refuge (on peut y grimper) : reconnaissable sans être trop évident
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Souche (arbre coupé), jeune pousse, arbre qui repousse
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Herbes hautes comme cachette contre la créature (seulement si elle n'a pas déjà vu le héros)
+        [x] fiche (sol.md)  [x] dessin  [~] jeu  [ ] test
+        Fait : elles cachent les jambes. Reste : la règle de la créature (elle n'existe pas encore).
+  [~] Buissons, fougères, fleurs, champignons, roseaux au bord de l'eau
+        [x] fiche (sol.md, eau.md)  [~] dessin  [~] jeu  [~] test
+        Fait : roseaux, fleurs, champignons sur bûche. Reste : fougères, buissons simples.
+
+  RESSOURCES
+
+  [~] Silex (pour le feu et les outils)
+        [x] fiche (rocher.md)  [x] dessin  [~] jeu  [ ] test
+        Fait : le rocher de silex existe dans le décor. Reste : le récolter (avec la pioche ?).
+  [~] Fibres : branches souples de saule (osier) → cordes, bandages, paniers, sacs
+        [~] fiche (recolte.md)  [ ] dessin  [ ] jeu  [ ] test
+        Fait : fibres des roseaux et herbes hautes. Reste : l'osier du saule.
+  [ ] Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Champignons comestibles ET toxiques (à apprendre à reconnaître)
+        [~] fiche (recolte.md)  [~] dessin  [~] jeu  [ ] test
+        Fait : une sorte, comestible. Reste : la sorte toxique.
+  [ ] Pommes de pin (tombent au pied des pins ; petit combustible)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+  OBJETS FABRIQUÉS  (icône 16 × 16, sprite tenu en main si besoin, recette dans game/data/recettes.json)
+
+  [ ] Gourde (transporter de l'eau)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Torche (lumière, éloigne les créatures, s'use)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Hache (couper le bois)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Bâton / lance (la frappe)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  ZONE : SOUS-SOL — Grotte 1 : la Gueule (sombre, peu profonde, torche indispensable)
+--------------------------------------------------------------------------------
+
+  [ ] La Gueule : la grotte elle-même (plan, entrée, sortie)
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Décor de grotte : sol, murs, bords, entrée vue de l'intérieur
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Obscurité : le décor n'est visible qu'à la lumière
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Stalagmites, flaques, eau souterraine
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  TES TÂCHES — DÉMO
+--------------------------------------------------------------------------------
+
+  [ ] Valider chaque fiche de la démo (créature, instinct, fabrication, grotte…)
+  [ ] Jouer la démo, noter ce qui ne va pas
+  [ ] Commencer la liste des futurs testeurs Android (12 minimum)
+  [ ] Ouvrir le compte itch.io, relire la page avant publication
+  [ ] CRITÈRE DE PASSAGE : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension
+
+
+################################################################################
+  PARTIE 3 — V1 PC                                                         0 / 53 faits, 2 en partie
+  1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
+  Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
+################################################################################
+
+--------------------------------------------------------------------------------
+  ZONE : PARTOUT
+--------------------------------------------------------------------------------
+
+  HÉROS
+
+  [ ] Dormir au feu de camp (passer la nuit)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Fabriquer (animation courte)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Animations d'ambiance : bâillement, regarder autour (reprendre la mascotte)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+  SYSTÈMES
+
+  [ ] Progression : ressource rare → nouvelle zone
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [~] Repousse des ressources
+        [x] fiche (recolte.md, buisson_baies.md)  [x] dessin  [~] jeu  [x] test
+        Fait : tout ce qui se ramasse à la main, buissons. Reste : les arbres coupés.
+  [ ] Carte et boussole
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Fin du jeu, générique
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Options : volume, vibration, taille de l'interface, commandes
+        [x] fiche (parametres.md)  [x] dessin  [~] jeu  [x] test
+        Fait : tout sauf le volume (le son n'existe pas encore).
+  [ ] Équilibrage dans les fichiers de données
+        — fiche  — dessin  [ ] jeu  [ ] test
+
+  LA CRÉATURE CACHÉE
+
+  [ ] Version complète : soupçonner, traquer, perdre la trace (mises à jour 1.0.x)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Ne repère pas le héros caché dans les herbes hautes, sauf s'il l'avait déjà vu
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+
+  OBJETS FABRIQUÉS
+
+  [ ] Pioche (casser la pierre, accès à la ressource rare)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Corde (fibres)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Bandage (soigne la vie)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Repas cuits au feu : baies cuites, champignons grillés, viande, poisson
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Canne à pêche, piège ou arc simple
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Eau bouillie (marmite ou gourde chauffée au feu)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Lanterne (lumière durable)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Sacs successifs : l'inventaire s'agrandit
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] 2 à 4 objets liés à la progression (clés, offrandes aux ruines ?) (?)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+  INTERFACE, EFFETS, AUDIO
+
+  [ ] Panneaux / inscriptions lisibles (textes des ruines)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Transitions (fondu entre zones)
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Météo : pluie, brouillard (le brouillard réduit la vue)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Musique du menu, musique de fin
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+
+  PRODUCTION
+
+  [ ] Bande-annonce courte, captures finales
+        — fiche  — dessin  — jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  ZONE : SURFACE
+--------------------------------------------------------------------------------
+
+  ZONES
+
+  [ ] Zone 2 : le Bois-Noir (forêt dense, sombre même le jour, brouillard, champignons, sangliers)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Zone 3 : le Marais des Brumes (eau non potable, sol qui ralentit, roseaux, arbre géant)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Secrets (coins cachés, objets bonus)
+        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [ ] Histoire des veilleurs : inscriptions dans les ruines, révélation de la fin
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Placement de toutes les ressources, équilibrage du parcours (1 à 2 h)
+        — fiche  — dessin  [ ] jeu  [ ] test
+
+  DÉCORS ET VÉGÉTATION
+
+  [ ] Ruines : statues, inscriptions des « veilleurs », autel / mécanisme de progression
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Lianes, racines, arbres géants près des ruines
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Feuilles qui tombent, lucioles
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+  FAUNE ET HABITANTS
+
+  [ ] Cerfs (fuient quand le héros approche)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Oiseaux qui se taisent quand une créature approche (indice d'instinct)
+        [x] fiche (oiseau.md)  — dessin  [ ] jeu  [ ] test
+  [ ] Papillons, lucioles la nuit, poissons
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Personnages secondaires (recolorations du héros) : survivant, marchand
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Chasse (lapin, cerf) et pêche
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Sanglier (Bois-Noir) : charge en ligne droite, on l'esquive par une roulade
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+  RESSOURCES
+
+  [ ] Résine de pin (torches qui durent plus longtemps)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Viande (chasse), poisson (pêche)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Eau du marais (non potable : à faire bouillir)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  ZONE : SOUS-SOL — le Sanctuaire des Veilleurs (ruine enterrée), les Racines (grotte de la fin)
+--------------------------------------------------------------------------------
+
+  [ ] Intérieur 2 : le Sanctuaire des Veilleurs
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Grotte 3 : les Racines (la fin)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Intérieur de ruine (sol, murs, porte)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Cristaux lumineux, champignons de grotte, passages étroits
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Variantes de décor pour les 3 grottes / intérieurs
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Poussière dans les grottes
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Ressource rare de grotte (× 3, une par grotte) : ouvre la zone suivante
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  TES TÂCHES — V1
+--------------------------------------------------------------------------------
+
+  [ ] Valider chaque fiche de la V1
+  [ ] Jouer la V1 en entier, noter les bugs bloquants
+  [ ] Identifier 12 testeurs Android
+  [ ] CRITÈRE DE PASSAGE : jeu complet sans bug bloquant ; 12 testeurs Android identifiés
+
+
+################################################################################
+  PARTIE 4 — PLAY STORE                                                    0 / 8 faits
+  Tactile, interface adaptée, test fermé (12 testeurs × 14 jours), publication.
+  Critère de passage : test fermé réussi ; tactile validé sur 3 téléphones.
+################################################################################
+
+--------------------------------------------------------------------------------
+  ZONE : PARTOUT
+--------------------------------------------------------------------------------
+
+  [ ] Joystick et boutons tactiles finaux, tailles adaptées aux téléphones
+        [~] fiche (parametres.md : tailles réglables)  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Icône de l'application, visuels Play Store
+        — fiche  [ ] dessin  — jeu  — test
+  [ ] Politique de confidentialité, formulaire de sécurité des données, questionnaire IARC
+        — fiche  — dessin  — jeu  — test
+  [ ] Tests sur 3 téléphones différents, performances
+        — fiche  — dessin  [ ] jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  TES TÂCHES — PLAY STORE
+--------------------------------------------------------------------------------
+
+  [ ] Compte Play Console (25 $), vérification d'identité
+  [ ] Lancer le test fermé : 12 testeurs pendant 14 jours
+  [ ] Publication
+  [ ] CRITÈRE DE PASSAGE : test fermé réussi ; tactile validé sur 3 téléphones
+
+
+################################################################################
+  PARTIE 5 — MISE À JOUR 1.1 : LA VUE DE CÔTÉ                             0 / 8 faits
+  Grottes, intérieurs, falaises, sous l'eau ; nouveau contrôleur, second tileset. (+120–170 h)
+  Rien à faire avant : seulement ne rien coder qui l'empêche (l'état du joueur reste dans EtatJoueur).
+################################################################################
+
+--------------------------------------------------------------------------------
+  ZONE : PARTOUT
+--------------------------------------------------------------------------------
+
+  [ ] Nouveau contrôleur du héros (vue de côté : saut, escalade…)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Héros dessiné de côté (toutes ses animations)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Second tileset (vue de côté)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  ZONE : SURFACE
+--------------------------------------------------------------------------------
+
+  [ ] Falaises en vue de côté
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  ZONE : SOUS-SOL
+--------------------------------------------------------------------------------
+
+  [ ] Grottes en vue de côté
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Intérieurs en vue de côté
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+--------------------------------------------------------------------------------
+  ZONE : SOUS L'EAU
+--------------------------------------------------------------------------------
+
+  [ ] Nager, plonger (respiration ?) (?)
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Décors sous l'eau
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+
+
+================================================================================
+  QUESTIONS OUVERTES (à trancher ensemble le moment venu)
+================================================================================
+
+  (?) Police : l'ancienne checklist prévoyait « une police pixel sous licence OFL ». On a fait une police
+      maison (3 × 5, pas de licence à gérer). La garder pour la démo, ou en chercher une autre ?
+  (?) Jauges : les icônes actuelles (cœur, pain, goutte) sont déjà en pixel art. Considérer
+      « jauges finales en pixel art » comme fait, ou les redessiner pour la démo ?
+  (?) La créature cachée : apparence, habitat, ce qu'elle cherche (sa fiche, au début de la démo).
+  (?) Objets de progression : clés, offrandes aux ruines ? (V1)
+  (?) La garde (se protéger) : dans plus-tard.md, sauf si frappe et roulade ne suffisent pas en test.
+  (?) Sous l'eau (1.1) : nager, plonger, respiration ?
+  (?) Silex : se récolte à la main, ou seulement avec la pioche ?
+
+  Corrigé en passant : l'ancienne checklist avait coché « Audio : boire, manger, fabriquer, feu qui
+  crépite » alors que le jeu n'a encore aucun son. C'est décoché (PARTIE 2, AUDIO).
+
+
+================================================================================
+  DÉCISIONS DÉJÀ PRISES
+================================================================================
+
+  Vue de dessus en 3/4 (comme Eastward) ; vue de côté en mise à jour 1.1.
+  Marche + course · faune paisible et personnages secondaires en V1 · ressources qui repoussent ·
+  herbes hautes = cachette si la créature ne l'a pas vu · champignons toxiques · torche qui s'use ·
+  dormir au feu de camp · carte et boussole · inventaire qui s'agrandit · météo en V1 · chasse et pêche ·
+  sanglier en V1, grizzly après · zones : Lisière → Bois-Noir → Marais des Brumes.
+  Zones de rangement de cette checklist : Partout, Surface, Sous-sol, Sous l'eau (1.1). Pas de mine
+  (idée notée dans plus-tard.md) — décidé le 2026-12-07.
+  Identifiant Android com.orivaryn.hushwild (validé le 2026-12-06, définitif une fois publié).
+  Cette checklist (docs/checklist.txt) remplace docs/checklist.md depuis le 2026-12-07.
