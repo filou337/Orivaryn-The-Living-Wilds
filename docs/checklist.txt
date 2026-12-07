@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 6 / 68 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io ......... 7 / 69 faits, 11 en partie
   PARTIE 3 — V1 PC ................ 1 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                6 / 68 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io                                                7 / 69 faits, 11 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -265,12 +265,14 @@ RÉSUMÉ
 
   LA CRÉATURE CACHÉE : MITIS (signature du jeu, craint la lumière)
 
-  [~] Concept : Mitis, bête mystérieuse qui chasse au bruit (fiche validée le 2026-12-07)
-        [x] fiche (mitis.md)  [ ] dessin  — jeu  — test
+  [x] Concept : Mitis, bête mystérieuse qui chasse au bruit ......... 2026-12-07 · 73a61dd
+        [x] fiche (mitis.md)  [x] dessin (mitis_apparence.md)  — jeu  — test
   [ ] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Animations : cachée, rôde, soupçonne, traque, attaque surprise, touchée, fuit, perd la trace
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) + son oiseau — dessinées le 2026-12-07
+        [x] fiche (mitis_apparence.md)  [x] dessin  [ ] jeu  [ ] test
+  [ ] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile)
+        [~] fiche (mitis_apparence.md : rôle décidé, chiffres à faire)  [x] dessin  [ ] jeu  [ ] test
   [ ] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière
         [ ] fiche  — dessin  [ ] jeu  [ ] test
   [ ] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge
