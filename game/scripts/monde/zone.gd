@@ -18,6 +18,9 @@ var _monde: Node2D
 var _heros: Heros
 var _depart := Vector2.ZERO
 var _baluchon: Baluchon   # le baluchon laissé à la dernière mort (null : aucun)
+## Vrai pour le fond du menu principal : pas de héros, pas de sauvegarde lue, une caméra qui glisse seule.
+var decor := false
+var _camera_decor: Camera2D
 
 
 func _ready() -> void:
@@ -102,6 +105,13 @@ func _ready() -> void:
 		groupe.zone = self
 		_monde.add_child(groupe)
 
+	if decor:
+		_camera_decor = Camera2D.new()
+		_camera_decor.limit_right = int(taille().x)
+		_camera_decor.limit_bottom = int(taille().y)
+		_camera_decor.position = taille() / 2
+		add_child(_camera_decor)
+		return
 	var heros := Heros.new()
 	_heros = heros
 	_depart = depart
@@ -185,6 +195,18 @@ func _charger() -> void:
 		_baluchon = Baluchon.new(contenu)
 		_placer(_baluchon, Vector2(baluchon.x, baluchon.y))
 	_heros.position = point_de_reapparition()
+
+
+## Menu : la caméra va et vient lentement d'un bord à l'autre de la carte (un aller-retour en 2 minutes),
+## en ondulant un peu de haut en bas.
+func _process(_delta: float) -> void:
+	if _camera_decor == null:
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	var ecran := get_viewport_rect().size
+	var marge_x := maxf(taille().x - ecran.x, 0.0) / 2.0
+	var marge_y := maxf(taille().y - ecran.y, 0.0) / 2.0
+	_camera_decor.position = taille() / 2 + Vector2(-cos(t * TAU / 120.0) * marge_x, sin(t * TAU / 47.0) * marge_y * 0.6)
 
 
 func largeur() -> int:

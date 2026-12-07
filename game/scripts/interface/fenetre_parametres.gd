@@ -17,7 +17,7 @@ const HAUT_TITRE := 14
 
 ## Les lignes : un paramètre (clé de Parametres), la difficulté, ou un bouton. "pc" : seulement sur ordinateur.
 const LIGNES := [
-	{"cle": "difficulte", "nom": "Difficulté"},
+	{"cle": "difficulte", "nom": "Difficulté", "jeu": true},
 	{"cle": "gaucher", "nom": "Gaucher"},
 	{"cle": "taille_boutons", "nom": "Taille des boutons"},
 	{"cle": "boutons_visibles", "nom": "Boutons visibles"},
@@ -27,7 +27,7 @@ const LIGNES := [
 	{"cle": "horloge", "nom": "Horloge"},
 	{"cle": "vibrations", "nom": "Vibrations"},
 	{"cle": "touches", "nom": "Touches", "bouton": true, "pc": true},
-	{"cle": "nouvelle_partie", "nom": "Nouvelle partie", "bouton": true},
+	{"cle": "menu_principal", "nom": "Menu principal", "bouton": true, "jeu": true},
 	{"cle": "reprendre", "nom": "Reprendre", "bouton": true},
 ]
 ## Ce qu'on écrit pour chaque valeur.
@@ -39,9 +39,12 @@ const TEXTES := {
 const DIFFICULTES := ["facile", "moyen", "difficile"]
 
 var ouvert := false
+## Vrai dans le menu principal : pas d'engrenage, pas de touches pour ouvrir (le menu a son bouton),
+## et pas les lignes marquées "jeu" (difficulté, menu principal).
+var dans_menu := false
 
 var _choisie := 0         # ligne choisie au clavier
-var _confirmer := 0.0     # > 0 : « Nouvelle partie » touché une fois, on attend la confirmation (secondes)
+var _confirmer := 0.0     # > 0 : « Menu principal » touché une fois, on attend la confirmation (secondes)
 var _touches: FenetreTouches   # la fenêtre « Touches » (PC), ouverte par-dessus celle-ci
 
 
@@ -57,10 +60,13 @@ func _process(delta: float) -> void:
 
 
 func _lignes() -> Array:
-	return LIGNES.filter(func(l): return not (l.get("pc", false) and Parametres.est_mobile()))
+	return LIGNES.filter(func(l): return not (l.get("pc", false) and Parametres.est_mobile()) \
+		and not (l.get("jeu", false) and dans_menu))
 
 
 func _input(evenement: InputEvent) -> void:
+	if dans_menu and not ouvert:
+		return   # dans le menu, c'est le bouton « Paramètres » qui ouvre la fenêtre
 	if evenement.is_action_pressed("entree"):
 		get_viewport().set_input_as_handled()
 		if ouvert:
@@ -73,7 +79,7 @@ func _input(evenement: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if evenement is InputEventScreenTouch and evenement.pressed:
-		if _centre_engrenage().distance_to(evenement.position) < 9.0 * Parametres.echelle_interface() * 1.5:
+		if not dans_menu and _centre_engrenage().distance_to(evenement.position) < 9.0 * Parametres.echelle_interface() * 1.5:
 			_basculer()
 			get_viewport().set_input_as_handled()
 			return
@@ -82,7 +88,7 @@ func _input(evenement: InputEvent) -> void:
 			var ligne := _ligne_sous(evenement.position)
 			if ligne != -1:
 				_choisie = ligne
-				_activer(ligne, 1)   # (« Nouvelle partie » relance la scène : ce nœud n'existe alors plus)
+				_activer(ligne, 1)   # (« Menu principal » change de scène : ce nœud n'existe alors plus)
 		return
 	if not ouvert:
 		return
@@ -103,6 +109,12 @@ func _input(evenement: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Ouvre la fenêtre (appelé par le bouton « Paramètres » du menu principal).
+func ouvrir() -> void:
+	if not ouvert:
+		_basculer()
+
+
 func _basculer() -> void:
 	ouvert = not ouvert
 	_touches.ouvert = false
@@ -120,10 +132,11 @@ func _activer(index: int, sens: int) -> void:
 			_basculer()
 		"touches":
 			_touches.ouvrir()
-		"nouvelle_partie":
+		"menu_principal":
+			# Pas de sauvegarde ici : la partie ne se sauvegarde qu'aux feux (« Continuer » reprend au dernier feu).
 			if _confirmer > 0.0:
 				get_tree().paused = false
-				Sauvegarde.nouvelle_partie(get_tree())
+				get_tree().change_scene_to_file("res://scenes/menu.tscn")
 			else:
 				_confirmer = 3.0   # 3 secondes pour confirmer, sinon le bouton revient à la normale
 		"difficulte":
@@ -158,7 +171,8 @@ func _ligne_sous(point: Vector2) -> int:
 
 
 func _draw() -> void:
-	_dessiner_engrenage()
+	if not dans_menu:
+		_dessiner_engrenage()
 	if not ouvert:
 		return
 	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(ENCRE, 0.45))   # le jeu, assombri derrière
@@ -173,7 +187,7 @@ func _draw() -> void:
 		var ligne: Dictionary = lignes[i]
 		var rect := _rect_ligne(i)
 		if ligne.get("bouton", false):
-			var attente: bool = ligne.cle == "nouvelle_partie" and _confirmer > 0.0
+			var attente: bool = ligne.cle == "menu_principal" and _confirmer > 0.0
 			draw_rect(rect, ABRICOT if attente or i == _choisie else Color(SABLE, 0.45))
 			draw_rect(Rect2(rect.position + Vector2(0.5, 0.5), rect.size - Vector2.ONE), ENCRE, false, 1.0)
 			var libelle: String = "Sûr ? Toucher encore" if attente else ligne.nom

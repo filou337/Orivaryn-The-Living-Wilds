@@ -39,11 +39,13 @@ static func effacer() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(CHEMIN))
 
 
-## Nouvelle partie : efface la sauvegarde, remet le joueur et l'heure à zéro, puis relance la scène.
-## Appelée par F9 (main.gd) et par le bouton « Nouvelle partie » du sac (inventaire.gd).
-static func nouvelle_partie(arbre: SceneTree) -> void:
+## Nouvelle partie : efface la sauvegarde, remet le joueur et l'heure à zéro, puis lance la scène du jeu.
+## Appelée par F9 (main.gd) et par le menu principal (menu.gd), qui donne la difficulté choisie.
+static func nouvelle_partie(arbre: SceneTree, difficulte := "") -> void:
 	effacer()
 	EtatJoueur.reinitialiser()
+	if difficulte != "":
+		EtatJoueur.difficulte = difficulte
 	Temps.secondes = Reglages.val("temps", "heure_depart_s")
 	Temps.total = 0.0
-	arbre.reload_current_scene()
+	arbre.change_scene_to_file("res://scenes/main.tscn")

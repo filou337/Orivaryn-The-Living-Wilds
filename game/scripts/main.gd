@@ -12,6 +12,7 @@ var _voile: ColorRect   # écran noir de la mort (provisoire)
 
 
 func _ready() -> void:
+	EtatJoueur.en_jeu = true
 	_zone = Zone.new()
 	add_child(_zone)
 	# CanvasModulate teinte tout le monde (mais pas l'interface, qui est sur un autre calque).
