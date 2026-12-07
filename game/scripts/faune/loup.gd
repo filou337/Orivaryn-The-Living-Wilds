@@ -19,6 +19,7 @@ var meute: Node2D
 var zone: Zone
 var rayon_frappe := 6.0
 var vie := 0.0               # fiche docs/fiches/chasse.md (8)
+var retenu := false          # pris dans un piège (fiche docs/fiches/pieges.md) : il ne bouge plus
 var _sprite: AnimatedSprite2D
 var _yeux: Node2D
 var _vers_gauche := false
@@ -33,6 +34,15 @@ func _ready() -> void:
 	_yeux = Node2D.new()
 	_yeux.draw.connect(_dessiner_yeux)
 	add_child(_yeux)
+
+
+## Pris dans un piège, puis libéré : c'est la meute qui décide (fiche docs/fiches/pieges.md).
+func etre_pris() -> void:
+	meute.loup_pris(self)
+
+
+func etre_libere() -> void:
+	meute.loup_libere(self)
 
 
 func vers_gauche() -> bool:
@@ -52,6 +62,9 @@ func tourner_vers(x: float) -> void:
 ## Va vers ce point, à cette vitesse ; renvoie true quand il y est. Il contourne mal : s'il est bloqué
 ## (eau, arbre, rocher), il essaie de côté.
 func aller_vers(point: Vector2, vitesse: float, delta: float, animation := "marche") -> bool:
+	if retenu:
+		jouer("gronde")
+		return false
 	var ecart := point - global_position
 	if ecart.length() < 3.0:
 		return true

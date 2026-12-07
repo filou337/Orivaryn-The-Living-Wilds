@@ -92,6 +92,20 @@ func _process(delta: float) -> void:
 
 
 ## Le héros le frappe : il meurt et donne 1 viande crue ; il « revient » (un autre lapin) comme après une fuite.
+## Là où il vit (un coin à lapins) : les collets posés près de là peuvent le prendre (fiche docs/fiches/pieges.md).
+func maison() -> Vector2:
+	return _maison
+
+
+## Pris dans les mâchoires : il disparaît (le piège garde la prise), un autre reviendra plus tard.
+func etre_pris() -> void:
+	if _bond:
+		_bond.kill()
+	etat = Etat.CACHE
+	visible = false
+	_minuteur = randf_range(Reglages.val("lapin", "retour_min_s"), Reglages.val("lapin", "retour_max_s"))
+
+
 func recevoir_frappe() -> bool:
 	if not visible or etat == Etat.CACHE:
 		return false

@@ -14,6 +14,7 @@ var zone: Zone
 var harde: Node2D
 var vie := 0.0                 # fiche docs/fiches/chasse.md (6)
 var rayon_frappe := 8.0
+var retenu := false            # pris dans un piège (fiche docs/fiches/pieges.md) : il ne bouge plus
 ## Sa matière pour le poids des coups (fiche docs/fiches/impact.md).
 const matiere := "cerf"
 var _sprite: AnimatedSprite2D
@@ -48,6 +49,15 @@ func recevoir_frappe() -> bool:
 	return harde.cerf_frappe(self)
 
 
+func etre_pris() -> void:
+	jouer("alerte")
+	harde.cerf_pris(self)
+
+
+func etre_libere() -> void:
+	harde.cerf_libere(self)
+
+
 func vers_gauche() -> bool:
 	return _vers_gauche
 
@@ -65,6 +75,8 @@ func tourner_vers(x: float) -> void:
 ## Un pas dans cette direction (s'il peut : ni eau, ni arbre, ni rocher). Renvoie false s'il est bloqué.
 ## Il laisse une empreinte de sabots tous les 2 cases, sur la terre des chemins.
 func avancer(direction: Vector2, distance: float) -> bool:
+	if retenu:
+		return false
 	var vers := position + direction * distance
 	if not zone.est_praticable(vers + direction * 8.0):
 		return false

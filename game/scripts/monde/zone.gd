@@ -225,6 +225,10 @@ func sauvegarder() -> void:
 	var fleches := []
 	for f in get_tree().get_nodes_in_group("fleches"):
 		fleches.append(f.etat())
+	var pieges := []
+	for p in get_tree().get_nodes_in_group("pieges"):
+		if not p.chantier:
+			pieges.append(p.etat())
 	var baluchon = null
 	if is_instance_valid(_baluchon):
 		baluchon = {"x": _baluchon.position.x, "y": _baluchon.position.y, "contenu": _baluchon.contenu}
@@ -242,6 +246,7 @@ func sauvegarder() -> void:
 		"faune": faune,
 		"corps": corps,
 		"fleches": fleches,
+		"pieges": pieges,
 	})
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 
@@ -279,6 +284,9 @@ func _charger() -> void:
 	for f in donnees.get("fleches", []):
 		if f is Dictionary and float(f.get("fin_a", 0.0)) > Temps.total:
 			_monde.add_child(FlechePlantee.depuis(f))
+	for p in donnees.get("pieges", []):
+		if p is Dictionary:
+			_sol.add_child(Piege.depuis(self, p))
 	var feux: Dictionary = donnees.get("feux", {})
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feux.has(feu.identifiant):
@@ -383,6 +391,13 @@ func poser(id: String, case: Vector2i) -> Node2D:
 	if _chemins:
 		_chemins.set_point_solid(case, true)
 	return objet
+
+
+## Pose un piège (fiche docs/fiches/pieges.md) dans la couche du sol : on peut marcher dessus.
+func poser_piege(id: String, case: Vector2i) -> Piege:
+	var piege := Piege.nouveau(self, id, pied_de(case))
+	_sol.add_child(piege)
+	return piege
 
 
 ## Une case libérée (rocher cassé, souche arrachée) : on peut y marcher et y poser.

@@ -40,6 +40,7 @@ var _onde_sens := Vector2.ZERO
 var _nombre := 0                    # combien de loups au départ (la meute se reforme 5 jours après un mort)
 var _mort_a := -1.0                 # Temps.total du dernier loup tué (-1 : aucun)
 var _a_garder := -1                 # partie reprise : combien de loups vivaient (les autres sont retirés)
+var _pris: Array[Loup] = []         # loups retenus par un piège (fiche docs/fiches/pieges.md) : hors de la meute
 
 
 func _ready() -> void:
@@ -120,6 +121,17 @@ func _process(delta: float) -> void:
 				_suivre()
 		Etat.RODE:
 			_montrer(true)
+			var appat := Piege.appat_proche(loups[0])
+			if appat:
+				# La viande d'un piège : le premier y va tout droit, les autres l'entourent.
+				loups[0].aller_vers(appat.global_position, _r("vitesse_rode"), delta)
+				for i in range(1, loups.size()):
+					loups[i].aller_vers(appat.global_position + _decalage(i) * 1.6, _r("vitesse_rode"), delta)
+				if Temps.phase != "nuit":
+					_partir()
+				elif d < _r("repere_cases") * 16:
+					_suivre()
+				return
 			_angle += _r("vitesse_rode") / (_r("cercle_cases") * 16.0) * delta
 			_centre = _taniere + Vector2.from_angle(_angle) * _r("cercle_cases") * 16.0
 			if not zone.est_praticable(_centre):
@@ -235,6 +247,12 @@ func _process(delta: float) -> void:
 ## Le héros frappe un loup : il perd de la vie (double s'il ne l'avait pas repéré : la meute rôde ou chasse ;
 ## fiche docs/fiches/chasse.md). Un loup tué fait fuir la meute ; sinon, elle fuit au 2e coup.
 func loup_frappe(loup: Loup) -> bool:
+	if loup in _pris:
+		# Retenu par un piège : il prend les coups, sans surprise (il voit le héros).
+		loup.vie -= EtatJoueur.degats_frappe()
+		if loup.vie <= 0.0:
+			_tuer(loup)
+		return true
 	if etat in [Etat.DORT, Etat.PARTIE, Etat.FUIT]:
 		return false
 	var surprise := etat in [Etat.RODE, Etat.CHASSE, Etat.HURLE]
@@ -262,6 +280,7 @@ func _tuer(loup: Loup) -> void:
 	Corps.poser(loup.get_parent(), loup.global_position, "loup", "res://assets/sprites/faune/loup/loup_mort.png",
 		Corps.butin_de("loup"), loup.vers_gauche())
 	loups.erase(loup)
+	_pris.erase(loup)
 	if _attaquant == loup:
 		_attaquant = null
 	loup.queue_free()
@@ -284,9 +303,38 @@ func _se_reformer() -> void:
 	_vu_le_jour = Temps.phase == "jour"
 
 
-## Pour la sauvegarde : les loups vivants, le dernier tué.
+## Un loup pris dans un piège : il quitte la meute le temps de la retenue ; les autres s'enfuient.
+func loup_pris(loup: Loup) -> void:
+	loups.erase(loup)
+	_pris.append(loup)
+	if _attaquant == loup:
+		_attaquant = null
+	_finir_chasse()
+	if loups.is_empty():
+		etat = Etat.PARTIE
+	elif not etat in [Etat.FUIT, Etat.PARTIE, Etat.DORT]:
+		etat = Etat.FUIT
+		_minuteur = 2.0
+		EtatJoueur.message.emit("Les loups s'enfuient", Color("E3CD8B"))
+
+
+## Libéré : il s'enfuit et rejoint la meute à la tanière.
+func loup_libere(loup: Loup) -> void:
+	if not loup in _pris:
+		return
+	_pris.erase(loup)
+	loups.append(loup)
+	loup.vie = Reglages.val("chasse", "vie_loup")
+	loup.global_position = _taniere + _decalage(loups.size() - 1)
+	loup.visible = false
+	if etat != Etat.FUIT:
+		etat = Etat.PARTIE
+		_vu_le_jour = Temps.phase == "jour"
+
+
+## Pour la sauvegarde : les loups vivants (les retenus comptent), le dernier tué.
 func etat_sauve() -> Dictionary:
-	return {"vivants": loups.size(), "nombre": _nombre, "mort_a": _mort_a}
+	return {"vivants": loups.size() + _pris.size(), "nombre": _nombre, "mort_a": _mort_a}
 
 
 func restaurer(donnees: Dictionary) -> void:
