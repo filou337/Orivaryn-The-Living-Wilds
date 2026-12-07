@@ -52,8 +52,7 @@ l'écran rougit, il est sonné, et le coup de l'ours le fait tomber.
   chaque cible donne sa matière (`matiere` : loup, mouton, ours, mitis, arbre, souche, buisson, herbes, rocher) et
   la section « impact » de reglages.json dit quoi faire. Un même coup qui touche deux cibles ne fige le jeu et ne
   fait trembler l'écran qu'une fois ; un seul son par famille.
-- L'arrêt sur image met le temps du jeu à 0 ; les touches appuyées pendant ce court instant sont gardées et
-  comptent à la reprise (sinon une frappe rapide serait perdue).
+- L'arrêt sur image met le temps du jeu à 0 (Godot continue de lire les touches pendant ce court instant).
 - Le recul ne traverse rien (arbres, eau, murets). Le flash passe par un petit programme
   (`scripts/effets/flash.gdshader`). Poils et poussière : `scripts/effets/morceaux.gd` ; les feuilles des arbres
   et des buissons, les copeaux et les éclats de pierre réutilisent leurs effets existants (l'arbre en lâche

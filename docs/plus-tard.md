@@ -3,6 +3,7 @@
 Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
 
 - Vue de côté (mise à jour 1.1) : grottes, intérieurs, falaises, sous l'eau.
+  Dont **l'intérieur de la cabane** : une fois construite (V1), y entrer passe en vue de côté (demandé le 2026-12-07).
 - Garde (se protéger) contre l'attaque surprise.
 - Grizzly (on lui échappe en grimpant à l'arbre-refuge).
 - D'autres espèces de créatures cachées, chacune avec sa parade (arbre, eau, lumière…).
