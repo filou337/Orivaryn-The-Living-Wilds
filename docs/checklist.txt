@@ -16,8 +16,8 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 27 / 71 faits, 11 en partie
-  PARTIE 3 — V1 PC ................ 10 / 58 faits, 5 en partie
+  PARTIE 2 — DÉMO itch.io ......... 28 / 71 faits, 11 en partie
+  PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                27 / 71 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io                                                28 / 71 faits, 11 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -390,8 +390,8 @@ RÉSUMÉ
 
   OBJETS FABRIQUÉS  (icône 16 × 16, sprite tenu en main si besoin, recette dans game/data/recettes.json)
 
-  [ ] Gourde (transporter de l'eau)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Gourde (transporter de l'eau) · 2026-12-07 · COMMIT
+        [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test   (3 gorgées, remplie à la rivière, bouillie au feu)
   [x] Torche (lumière, éloigne les créatures, s'use) · 2026-12-07 · d411839
         [x] fiche (torche.md, fabrication.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu, ou fabriquée à la main)
   [ ] Hache (couper le bois)
@@ -425,7 +425,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         10 / 58 faits, 5 en partie
+  PARTIE 3 — V1 PC                                                         12 / 58 faits, 6 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -479,15 +479,16 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [x] Corde (fibres) · 2026-12-07 · 0cd4e73
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
-  [ ] Bandage (soigne la vie)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Repas cuits au feu : baies cuites, champignons grillés, viande, poisson
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Bandage (soigne la vie) · 2026-12-07 · COMMIT
+        [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test
+  [~] Repas cuits au feu : baies cuites, champignons grillés, viande, poisson
+        [x] fiche (cuisine_soins.md)  [x] dessin  [~] jeu  [~] test
+        Fait : viande, champignons, baies, ver (au feu de camp et à la cheminée) · COMMIT. Reste : le poisson.
   [~] Canne à pêche, piège ou arc simple
         [x] fiche (arc.md, pieges.md)  [x] dessin  [~] jeu  [~] test
         Fait : arc · 4c7fd8a ; pièges (collet, assommoir, fosse, mâchoires) · 7e09e5d. Reste : la canne à pêche.
-  [ ] Eau bouillie (marmite ou gourde chauffée au feu)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Eau bouillie (marmite ou gourde chauffée au feu) · 2026-12-07 · COMMIT
+        [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test
   [ ] Lanterne (lumière durable)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Sacs successifs : l'inventaire s'agrandit

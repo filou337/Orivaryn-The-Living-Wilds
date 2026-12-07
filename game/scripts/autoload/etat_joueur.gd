@@ -55,6 +55,8 @@ var sac: Array[Dictionary] = []
 var mains := {"gauche": {}, "droite": {}}
 ## > 0 : les dégâts du coup en cours sont imposés (une flèche : ceux de l'arc, fiche docs/fiches/arc.md).
 var degats_force := -1.0
+## Le bandage en cours (fiche docs/fiches/cuisine_soins.md) : secondes de soin qui restent (0 : aucun).
+var soin_reste := 0.0
 
 
 func _ready() -> void:
@@ -92,6 +94,7 @@ func _process(delta: float) -> void:
 		-JAUGE_MAX / (_r("faim_jours") * jour) * vitesse * dt,
 		-JAUGE_MAX / (_r("soif_jours") * jour) * vitesse * dt)
 	_bruler_torches(dt)
+	_soigner_peu_a_peu(delta)
 	if vie <= 0.0:
 		en_vie = false
 		mort.emit()
@@ -142,8 +145,13 @@ func manger(id: String) -> bool:
 	if not est_mangeable(id) or not retirer_objet(id, 1):
 		return false
 	var nourrit: Dictionary = Reglages.objet(id).nourrit
-	modifier_jauges(0.0, float(nourrit.get("faim", 0)), float(nourrit.get("soif", 0)))
-	message.emit("+%d faim" % int(nourrit.get("faim", 0)), PAPIER)
+	modifier_jauges(float(nourrit.get("vie", 0)), float(nourrit.get("faim", 0)), float(nourrit.get("soif", 0)))
+	var texte := "+%d faim" % int(nourrit.get("faim", 0))
+	if int(nourrit.get("soif", 0)) > 0:
+		texte += "  +%d soif" % int(nourrit.soif)
+	if int(nourrit.get("vie", 0)) > 0:
+		texte += "  +%d vie" % int(nourrit.vie)
+	message.emit(texte, PAPIER)
 	# Crue (viande) : même risque d'être malade que l'eau non bouillie.
 	if Reglages.objet(id).get("crue", false) and randf() < Reglages.difficulte("risque_eau"):
 		tomber_malade()
@@ -186,6 +194,7 @@ func vider_sac_a_la_mort() -> Array:
 ## Reapparition au feu : faim et soif pleines, maladie effacee, vie maximale reduite (malus qui s'estompe).
 func reapparaitre() -> void:
 	instinct = 0.0
+	soin_reste = 0.0
 	malus_vie_depart = Reglages.difficulte("vie_max_apres_mort")
 	malus_duree = maxf(Reglages.difficulte("malus_duree_s"), 1.0)
 	malus_reste = malus_duree
@@ -310,9 +319,14 @@ func _place_lue(place: Dictionary) -> Dictionary:
 	return copie
 
 
+## Une place qui ne s'empile pas et garde son état : une torche (ce qui lui reste), une gourde (son eau).
+static func est_unique(place: Dictionary) -> bool:
+	return place.has("reste") or place.has("eau")
+
+
 ## Range une place entière (une torche, avec ce qui lui reste) dans le sac. Renvoie false si le sac est plein.
 func ajouter_place(place: Dictionary) -> bool:
-	if not place.has("reste"):
+	if not est_unique(place):
 		return ajouter_objet(place.id, int(place.quantite))
 	for i in sac.size():
 		if sac[i].is_empty():
@@ -322,9 +336,128 @@ func ajouter_place(place: Dictionary) -> bool:
 	return false
 
 
-## Le nom de l'icône d'une place : une torche éteinte a la sienne.
+## Le nom de l'icône d'une place : une torche éteinte a la sienne ; la gourde : vide, d'eau, d'eau bouillie.
 func icone(place: Dictionary) -> String:
+	if place.get("id", "") == "gourde" and int(place.get("eau", 0)) > 0:
+		return "gourde_bouillie" if place.get("bouillie", false) else "gourde_eau"
 	return place.id + "_eteinte" if place.has("allumee") and not place.allumee else place.id
+
+
+# --- Cuisine et soins (fiche docs/fiches/cuisine_soins.md, réglages : section « cuisine ») ----------------------
+
+func _rc(cle: String) -> float:
+	return Reglages.val("cuisine", cle)
+
+
+## La place de la gourde dans le sac (-1 : pas de gourde).
+func place_gourde() -> int:
+	for i in sac.size():
+		if sac[i].get("id", "") == "gourde":
+			return i
+	return -1
+
+
+## La gourde peut-elle encore prendre de l'eau ?
+func gourde_a_remplir() -> bool:
+	var i := place_gourde()
+	return i != -1 and int(sac[i].get("eau", 0)) < int(_rc("gorgees_gourde"))
+
+
+## Remplit la gourde à la rivière : l'eau de la rivière n'est pas bouillie (toute l'eau redevient non bouillie).
+func remplir_gourde() -> bool:
+	if not gourde_a_remplir():
+		return false
+	var gourde := sac[place_gourde()]
+	gourde["eau"] = int(_rc("gorgees_gourde"))
+	gourde["bouillie"] = false
+	message.emit("Gourde remplie", PAPIER)
+	inventaire_change.emit()
+	return true
+
+
+## Une gorgée de la gourde (bouton « Boire » du sac) : bouillie, aucun risque.
+func boire_gourde() -> bool:
+	var i := place_gourde()
+	if i == -1 or int(sac[i].get("eau", 0)) <= 0:
+		return false
+	if soif >= JAUGE_MAX:
+		message.emit("Plus soif", PAPIER)
+		return false
+	var gourde := sac[i]
+	var bouillie: bool = gourde.get("bouillie", false)
+	gourde["eau"] = int(gourde.eau) - 1
+	if gourde.eau <= 0:
+		gourde.erase("eau")
+		gourde.erase("bouillie")
+	var gorgee := _r("gorgee_soif")
+	modifier_jauges(0.0, 0.0, gorgee)
+	message.emit("+%d soif" % int(gorgee), PAPIER)
+	if not bouillie and randf() < Reglages.difficulte("risque_eau"):
+		tomber_malade()
+	inventaire_change.emit()
+	return true
+
+
+## L'eau de la gourde bout (au feu).
+func bouillir_gourde() -> void:
+	var i := place_gourde()
+	if i != -1 and int(sac[i].get("eau", 0)) > 0:
+		sac[i]["bouillie"] = true
+		message.emit("Eau bouillie", PAPIER)
+		inventaire_change.emit()
+
+
+## Ce qu'on peut faire au feu avec ce qu'on a : [{ "type": "cuire" / "bouillir", "icone", "cru"… }], dans l'ordre.
+func choses_au_feu() -> Array:
+	var liste := []
+	for entree in Reglages.au_feu:
+		if quantite(entree.cru) >= int(entree.nombre):
+			liste.append({"type": "cuire", "icone": entree.cru, "entree": entree})
+	var i := place_gourde()
+	if i != -1 and int(sac[i].get("eau", 0)) > 0 and not sac[i].get("bouillie", false):
+		liste.append({"type": "bouillir", "icone": "gourde_eau"})
+	return liste
+
+
+## Cuit un morceau : retire le cru, donne le cuit. Renvoie false s'il n'y a plus de cru (ou pas de place).
+func cuire(entree: Dictionary) -> bool:
+	var nombre := int(entree.nombre)
+	if not retirer_objet(entree.cru, nombre):
+		return false
+	if not ajouter_objet(entree.donne, 1):
+		ajouter_objet(entree.cru, nombre)
+		message.emit("Sac plein", ABRICOT)
+		return false
+	message.emit("+1 " + str(Reglages.objet(entree.donne).get("nom", entree.donne)), PAPIER)
+	return true
+
+
+## Un bandage (bouton « Soigner » du sac) : la vie remonte doucement.
+func soigner() -> bool:
+	if vie >= vie_max:
+		message.emit("Pas blessé", PAPIER)
+		return false
+	if not retirer_objet("bandage", 1):
+		return false
+	soin_reste = _rc("bandage_s")
+	message.emit("Bandage", PAPIER)
+	return true
+
+
+## Courir, frapper, être touché : le soin s'arrête (ce qui est soigné le reste).
+func arreter_soin() -> void:
+	soin_reste = 0.0
+
+
+func _soigner_peu_a_peu(delta: float) -> void:
+	if soin_reste <= 0.0:
+		return
+	if en_course:
+		arreter_soin()
+		return
+	var pas := minf(delta, soin_reste)
+	soin_reste -= pas
+	modifier_jauges(_rc("bandage_vie") / _rc("bandage_s") * pas)
 
 
 ## Tient l'objet de la place `i` du sac dans une main (« gauche » ou « droite »). Ce que la main tenait

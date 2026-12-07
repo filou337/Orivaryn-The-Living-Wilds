@@ -11,13 +11,16 @@ var donnees: Dictionary = {}
 var objets: Dictionary = {}       # contenu de objets.json : "objets" et "sources"
 var difficultes: Dictionary = {}  # contenu de difficulte.json
 var recettes: Array = []          # les recettes de recettes.json, dans l'ordre
+var au_feu: Array = []            # ce qui se cuit au feu (recettes.json, « au_feu ») : { cru, nombre, donne }
 
 
 func _ready() -> void:
 	donnees = _lire(CHEMIN)
 	objets = _lire(CHEMIN_OBJETS)
 	difficultes = _lire(CHEMIN_DIFFICULTE)
-	recettes = _lire(CHEMIN_RECETTES).get("recettes", [])
+	var lues := _lire(CHEMIN_RECETTES)
+	recettes = lues.get("recettes", [])
+	au_feu = lues.get("au_feu", [])
 
 
 ## Les recettes qui se fabriquent à la main (onglet « Fabriquer » du sac).
