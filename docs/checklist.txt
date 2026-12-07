@@ -396,7 +396,7 @@ RÉSUMÉ
         [x] fiche (torche.md, fabrication.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu, ou fabriquée à la main)
   [ ] Hache (couper le bois)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Bâton / lance (la frappe) · 2026-12-07 · COMMIT
+  [x] Bâton / lance (la frappe) · 2026-12-07 · 7d8e3e0
         [x] fiche (fabrication.md, chasse.md)  [x] dessin  [x] jeu  [x] test
         Bâton taillé (frappe à 2 cases) · 0cd4e73 ; lance (3 cases, dégâts 4, à l'établi).
 
@@ -550,7 +550,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Chasse (lapin, cerf) et pêche
         [x] fiche (chasse.md)  [x] dessin  [~] jeu  [~] test
-        Fait : vie des bêtes, loup, cerf, ours, mouton tuables, dépeçage au couteau · COMMIT. Reste : l'arc, la pêche.
+        Fait : vie des bêtes, loup, cerf, ours, mouton tuables, dépeçage au couteau · 7d8e3e0. Reste : l'arc, la pêche.
   [ ] Sanglier (Bois-Noir) : charge en ligne droite, on l'esquive par une roulade
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
@@ -560,7 +560,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Viande (chasse), poisson (pêche)
         [x] fiche (chasse.md)  [x] dessin  [~] jeu  [~] test
-        Fait : viande, peaux, bois de cerf, graisse au dépeçage · COMMIT. Reste : le poisson.
+        Fait : viande, peaux, bois de cerf, graisse au dépeçage · 7d8e3e0. Reste : le poisson.
   [ ] Eau du marais (non potable : à faire bouillir)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
