@@ -537,7 +537,7 @@ RÉSUMÉ
         [x] fiche (cerf.md)  [x] dessin  [x] jeu  [x] test
   [x] Loups : meute, hurlement, grognement, charge ; feu, torche, coups la repoussent · 2026-12-07 · 9e98c81
         [x] fiche (loup.md)  [x] dessin  [x] jeu  [x] test
-  [x] Ours : défend son coin, fausse charge, charge ; feu, torche, recul le calment · 2026-12-07 · COMMIT
+  [x] Ours : défend son coin, fausse charge, charge ; feu, torche, recul le calment · 2026-12-07 · 2b44b64
         [x] fiche (ours.md)  [x] dessin  [x] jeu  [x] test
   [x] Oiseaux qui se taisent quand une créature approche (indice d'instinct) · 2026-12-07 · 3362512
         [x] fiche (oiseau.md, indices_mitis.md)  — dessin  [x] jeu  [x] test
