@@ -9,6 +9,9 @@ extends Node2D
 ##
 ## Chaque bouton « appuie » sur une action du jeu (comme une touche du clavier) tant qu'on le touche.
 ##
+## Sac ouvert : seul le bouton « sac » reste (pas de joystick ni d'autres boutons), pour que les boutons du sac
+## (« Fabriquer », « Poser »…) ne tombent jamais sur un bouton de déplacement.
+##
 ## Paramètres (fiche docs/fiches/parametres.md) : gaucher (joystick à droite, boutons courir et main à gauche),
 ## taille et visibilité des boutons, affichage sur PC (auto / toujours / jamais), taille de l'interface (bouton sac).
 
@@ -42,13 +45,21 @@ func _boutons() -> Array:
 		action.x = taille.x - action.x
 	var dash := courir - Vector2(0, 30 * t)
 	var frapper := action - Vector2(0, 30 * t)
+	var sac := {"action": "inventaire", "centre": Vector2(taille.x - 33 * i, 12 * i), "rayon": 9.0 * i}
+	if _sac_ouvert():
+		return [sac]
 	return [
 		{"action": "courir", "centre": courir, "rayon": 14.0 * t},
 		{"action": "dash", "centre": dash, "rayon": 10.0 * t},
 		{"action": "action", "centre": action, "rayon": 14.0 * t},
 		{"action": "frapper", "centre": frapper, "rayon": 12.0 * t},
-		{"action": "inventaire", "centre": Vector2(taille.x - 33 * i, 12 * i), "rayon": 9.0 * i},
+		sac,
 	]
+
+
+func _sac_ouvert() -> bool:
+	var inventaire := get_tree().get_first_node_in_group("inventaire")
+	return inventaire != null and inventaire.ouvert
 
 
 ## Les commandes tactiles sont-elles actives ? Sur PC, « Jamais » les coupe (souris comprise).
@@ -67,6 +78,8 @@ func tout_lacher() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _sac_ouvert() and (_doigt_joystick != -1 or _doigts_boutons.keys().any(func(a): return a != "inventaire")):
+		tout_lacher()   # le sac vient de s'ouvrir : on lâche le joystick et les boutons tenus
 	queue_redraw()   # suit les changements de paramètres
 
 
@@ -90,7 +103,7 @@ func _input(evenement: InputEvent) -> void:
 			var jauges := get_tree().get_first_node_in_group("jauges")
 			if jauges and jauges.sur_une_main(evenement.position):
 				sur_bouton = true   # les places des mains (en haut à gauche) : pas le joystick
-			if not sur_bouton and _doigt_joystick == -1 and cote_joystick:
+			if not sur_bouton and _doigt_joystick == -1 and cote_joystick and not _sac_ouvert():
 				_doigt_joystick = evenement.index
 				_centre = evenement.position
 				_pouce = evenement.position
