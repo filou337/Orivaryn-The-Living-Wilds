@@ -7,7 +7,8 @@ Un engrenage en haut à droite ouvre une fenêtre Paramètres qui met le jeu en 
 tactiles, affichage, vibrations et nouvelle partie.
 
 ## Ouvrir / fermer
-- **Engrenage** (papier et encre) en haut à droite, à gauche du sac. Clavier : **Échap** ou **P**.
+- **Engrenage** (papier et encre) en haut à droite, à gauche du sac. Clavier : **Échap** ou **P**, ou **Entrée**
+  (ajouté le 2026-12-07 ; une fois la fenêtre ouverte, Entrée **valide la ligne choisie**, comme E / Espace).
 - Le **jeu se met en pause** (jauges, temps, animaux, feux) ; il reprend à la fermeture (bouton « Reprendre », Échap, P).
 - Fenêtre papier au centre de l'écran, contour encre, une ligne par réglage.
 - **Tactile / souris** : toucher une ligne fait défiler sa valeur. **Clavier** : haut / bas pour choisir la ligne,
