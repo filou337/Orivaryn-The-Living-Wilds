@@ -16,8 +16,8 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 17 / 71 faits, 11 en partie
-  PARTIE 3 — V1 PC ................ 1 / 54 faits, 2 en partie
+  PARTIE 2 — DÉMO itch.io ......... 18 / 71 faits, 11 en partie
+  PARTIE 3 — V1 PC ................ 2 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                17 / 71 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io                                                18 / 71 faits, 11 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -272,7 +272,7 @@ RÉSUMÉ
 
   [x] Concept : Mitis, bête mystérieuse qui chasse au bruit ......... 2026-12-07 · 73a61dd
         [x] fiche (mitis.md)  [x] dessin (mitis_apparence.md)  — jeu  — test
-  [x] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent · 2026-12-07 · COMMIT
+  [x] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent · 2026-12-07 · 3362512
         [x] fiche (indices_mitis.md)  [x] dessin  [x] jeu  [x] test
   [x] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) ........ 2026-12-07 · 68513c6
         [x] fiche (mitis_apparence.md)  [x] dessin  [x] jeu  [x] test
@@ -420,7 +420,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         1 / 54 faits, 2 en partie
+  PARTIE 3 — V1 PC                                                         2 / 54 faits, 2 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -531,7 +531,7 @@ RÉSUMÉ
 
   [ ] Cerfs (fuient quand le héros approche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Oiseaux qui se taisent quand une créature approche (indice d'instinct) · 2026-12-07 · COMMIT
+  [x] Oiseaux qui se taisent quand une créature approche (indice d'instinct) · 2026-12-07 · 3362512
         [x] fiche (oiseau.md, indices_mitis.md)  — dessin  [x] jeu  [x] test
   [ ] Papillons, lucioles la nuit, poissons
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
