@@ -51,3 +51,5 @@ fenêtre d'inventaire (style papier, contour encre), image « accroupi » du hé
 
 ## Questions ouvertes
 Aucune : propositions validées le 2026-12-06.
+
+> Mise à jour 2026-12-07 : la récolte est désormais progressive (tenir Action) : voir docs/fiches/recolte_progressive.md.

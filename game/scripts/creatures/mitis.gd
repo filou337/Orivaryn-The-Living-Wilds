@@ -26,6 +26,7 @@ const VITESSE_ANIM_FUITE := 3.0
 const RAYON_RODE := 8.0 * CASE     # elle rôde à moins de 8 cases de sa cachette
 const DUREE_FUITE := 1.5
 const DUREE_TOUCHEE := 0.3
+const DUREE_APPROCHE_MAX := 15.0  # au-delà, elle renonce à atteindre l'endroit du bruit
 const PORTEE_TOUCHE := 12.0         # pixels : distance à laquelle le bond touche le héros
 
 var zone: Zone
@@ -41,11 +42,13 @@ var _direction := Vector2.RIGHT   # sens du mouvement (pour choisir l'animation)
 var _depart_bond := Vector2.ZERO
 var _a_touche := false            # le bond en cours a déjà touché (ou été esquivé)
 var _retour_frappee := false
+var _appel_reste := 0.0           # > 0 : elle a entendu un coup sur un arbre et ira voir dans ce temps-là
+var _appel_point := Vector2.ZERO  # où était ce coup
 var _regard := "cote"
 var _corps: AnimatedSprite2D
 var _yeux: AnimatedSprite2D       # les yeux, à part : ils brillent la nuit (voir _process)
 var _oiseau: OiseauMitis          # perché sur son dos (son rôle dépend de la difficulté)
-var rayon_frappe := 14.0           # son corps est large : le coup l\'atteint un peu plus loin
+var rayon_frappe := 14.0           # son corps est large : le coup l'atteint un peu plus loin
 
 
 func _ready() -> void:
@@ -77,6 +80,12 @@ func _process(delta: float) -> void:
 	var vivant := heros != null and EtatJoueur.en_vie
 	# Elle repère le héros si elle l'entend, ou si son oiseau le voit (facile, difficile).
 	repere = vivant and (_entend(heros) or _oiseau.voit_heros)
+	# Un coup sur un arbre entendu le soir : le moment venu, si elle n'est pas déjà occupée, elle va voir.
+	if _appel_reste > 0.0:
+		_appel_reste -= delta
+		if _appel_reste <= 0.0 and visible and etat in [Etat.CACHEE, Etat.RODE, Etat.CHERCHE]:
+			_cible = _appel_point
+			_aller(Etat.APPROCHE)
 	match etat:
 		Etat.CACHEE:
 			_jouer("tapie")
@@ -100,7 +109,8 @@ func _process(delta: float) -> void:
 				if _peut_attaquer(heros):
 					_commencer_signal(heros)
 					return
-			if _marcher(_r("vitesse_approche"), delta):
+			# Arrivée, bloquée, ou trop longue à arriver (de l'autre côté de l'eau…) : elle cherche sur place.
+			if _marcher(_r("vitesse_approche"), delta) or _minuteur <= 0.0:
 				_aller(Etat.CHERCHE)
 		Etat.CHERCHE:
 			_jouer("tapie")
@@ -139,6 +149,17 @@ func _process(delta: float) -> void:
 	_mettre_a_jour_sprites()
 
 
+## Un coup sur un arbre (appelé par l'arbre). Le jour, ce bruit compte seulement comme une course (voir _entend).
+## Le soir et la nuit, elle l'entend jusqu'à appel_cases, et viendra voir 10 à 20 s plus tard (pas tout de suite).
+func entendre_coup(point: Vector2) -> void:
+	if Temps.facteur_nuit <= 0.0 and test_reste <= 0.0:
+		return
+	if global_position.distance_to(point) > _r("appel_cases") * CASE or _appel_reste > 0.0:
+		return
+	_appel_point = point
+	_appel_reste = randf_range(_r("appel_delai_min_s"), _r("appel_delai_max_s"))
+
+
 ## Elle entend le héros ? Ça dépend de ce qu'il fait (immobile, marche, course / dash, récolte).
 func _entend(heros: Heros) -> bool:
 	var cle: String = "alerte_recolte" if heros.ramasse_en_cours() else \
@@ -160,15 +181,23 @@ func _dans_la_lumiere(point: Vector2) -> bool:
 
 
 ## Avance vers _cible ; renvoie vrai une fois arrivée (ou bloquée : eau, arbre, lumière d'un feu).
+## Devant un obstacle, elle essaie de le longer (seulement à l'horizontale, ou seulement à la verticale).
 func _marcher(vitesse: float, delta: float) -> bool:
 	var reste := _cible - global_position
 	if reste.length() < 2.0:
 		return true
 	_direction = reste.normalized()
-	var suivant := global_position + _direction * minf(vitesse * delta, reste.length())
-	if not zone.est_praticable(suivant) or _dans_la_lumiere(suivant):
-		return true   # bloquée : elle s'arrête là
-	global_position = suivant
+	var pas := _direction * minf(vitesse * delta, reste.length())
+	var trouve := false
+	for essai in [pas, Vector2(signf(pas.x) * pas.length(), 0), Vector2(0, signf(pas.y) * pas.length())]:
+		var suivant: Vector2 = global_position + essai
+		if essai != Vector2.ZERO and zone.est_praticable(suivant) and not _dans_la_lumiere(suivant):
+			global_position = suivant
+			_direction = essai.normalized()
+			trouve = true
+			break
+	if not trouve:
+		return true   # bloquée de tous les côtés : elle s'arrête là
 	_jouer("rode")
 	return false
 
@@ -238,6 +267,8 @@ func _aller(nouvel_etat: Etat) -> void:
 			_minuteur = 0.0
 		Etat.RODE:
 			_choisir_promenade()
+		Etat.APPROCHE:
+			_minuteur = DUREE_APPROCHE_MAX
 		Etat.CHERCHE:
 			_minuteur = _r("recherche_s")
 		Etat.SIGNAL:

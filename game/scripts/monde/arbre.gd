@@ -4,10 +4,15 @@ extends StaticBody2D
 ## feuillage à moitié transparent quand le héros passe derrière.
 ## Fiche : docs/fiches/arbre.md — images : assets/sprites/decors/arbres/<espece>_<taille>_*.png
 ##
+## Frappé (fiche docs/fiches/recolte_progressive.md) : il tremble, perd des feuilles ; au 3e coup, une branche
+## tombe à son pied (au plus 2 branches, qui repoussent en 1 jour de jeu). Le soir et la nuit, le coup attire Mitis.
+##
 ## L'origine est au pied du tronc (bas de l'image).
 
 const DUREE_IMAGE_VENT := 0.45   # secondes par image d'ondulation
 const OPACITE_DERRIERE := 0.45   # opacité du feuillage quand le héros est derrière
+const COUPS_PAR_BRANCHE := 3
+const BRANCHES_MAX := 2
 ## Réglages de chaque espèce :
 ## - collision : taille de la base du tronc, par taille d'arbre
 ## - tronc_visible : hauteur de tronc visible sous le feuillage (pixels), pour la transparence
@@ -50,6 +55,11 @@ var _vent := 0.0
 var _prochaine_feuille := 0.0
 ## Feuilles en train de tomber : { "pos", "age", "sol" (hauteur où elle se pose) }
 var _feuilles: Array[Dictionary] = []
+var rayon_frappe := 6.0           # le tronc : le coup l'atteint un peu avant son pied
+var _coups := 0                   # coups reçus depuis la dernière branche
+var _branches := BRANCHES_MAX     # branches qu'il peut encore donner
+var _repousse_a := 0.0            # moment (Temps.total) où ses branches auront repoussé
+var _secousse := 0.0              # > 0 : frappé, le feuillage tremble (secondes restantes)
 
 
 func _init(quelle_espece := "chene", quelle_taille := "grand") -> void:
@@ -73,6 +83,7 @@ func _ready() -> void:
 	forme.position = Vector2(0, -rectangle.size.y / 2)
 	add_child(forme)
 	_vent = randf() * 4.0  # chaque arbre ondule à son propre rythme
+	add_to_group("frappables")
 	_prochaine_feuille = randf_range(2.0, 12.0)
 
 
@@ -81,6 +92,34 @@ func _process(delta: float) -> void:
 	_feuillage.frame = int(_vent) % 4
 	_regler_transparence(delta)
 	_faire_tomber_feuilles(delta)
+	if _secousse > 0.0:
+		_secousse = maxf(_secousse - delta, 0.0)
+		_feuillage.position.x = roundf(sin(_secousse * 60.0)) if _secousse > 0.0 else 0.0
+	if _branches < BRANCHES_MAX and Temps.total >= _repousse_a:
+		_branches = BRANCHES_MAX
+
+
+## Le héros le frappe : il tremble, quelques feuilles tombent ; au 3e coup, une branche (s'il en reste).
+## Le bruit : Mitis l'entend de loin le soir et la nuit (elle viendra voir plus tard : voir Mitis.entendre_coup).
+func recevoir_frappe() -> bool:
+	_secousse = 0.3
+	for i in 3:
+		_ajouter_feuille()
+	# Le bruit vient d'où se tient le héros (un endroit où l'on peut marcher, contrairement au tronc).
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D
+	get_tree().call_group("mitis", "entendre_coup", heros.global_position if heros else global_position)
+	if _branches <= 0:
+		return true
+	_coups += 1
+	if _coups >= COUPS_PAR_BRANCHE:
+		_coups = 0
+		_branches -= 1
+		_repousse_a = Temps.total + Temps.duree_jour()
+		var branche := BrancheTombee.new()
+		var cote := -1.0 if randf() < 0.5 else 1.0
+		branche.position = position + Vector2(cote * 10.0, 5.0)
+		get_parent().add_child(branche)
+	return true
 
 
 func _regler_transparence(delta: float) -> void:
@@ -100,16 +139,21 @@ func _faire_tomber_feuilles(delta: float) -> void:
 	_prochaine_feuille -= delta
 	if _prochaine_feuille <= 0.0:
 		_prochaine_feuille = randf_range(chute.delai.x, chute.delai.y)
-		var largeur := _feuillage.texture.get_width() / 4.0
-		_feuilles.append({
-			"pos": Vector2(randf_range(-largeur * 0.35, largeur * 0.35), -ESPECES[espece].tronc_visible[taille] - randf_range(0, 8)),
-			"age": 0.0, "sol": randf_range(-2.0, 5.0), "couleur": chute.couleurs.pick_random()})
+		_ajouter_feuille()
 	for feuille in _feuilles:
 		feuille.age += delta
 		if feuille.pos.y < feuille.sol:
 			feuille.pos += Vector2(sin(feuille.age * 3.0) * chute.balancement, 14.0 + 30.0 * float(chute.balancement == 0.0)) * delta
 	_feuilles = _feuilles.filter(func(f): return f.age < chute.duree)  # disparaît après un moment au sol
 	_couche_feuilles.queue_redraw()
+
+
+func _ajouter_feuille() -> void:
+	var chute: Dictionary = ESPECES[espece].chute
+	var largeur := _feuillage.texture.get_width() / 4.0
+	_feuilles.append({
+		"pos": Vector2(randf_range(-largeur * 0.35, largeur * 0.35), -ESPECES[espece].tronc_visible[taille] - randf_range(0, 8)),
+		"age": 0.0, "sol": randf_range(-2.0, 5.0), "couleur": chute.couleurs.pick_random()})
 
 
 func _dessiner_feuilles() -> void:

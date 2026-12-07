@@ -228,7 +228,11 @@ RÉSUMÉ
   [x] Dash : élan de 3 cases (C / bouton >>>), fantômes, traits de vitesse, poussière ... 2026-12-07 · db3b7b4
         [x] fiche (dash.md)  [x] dessin  [x] jeu  [x] test
   [x] Frappe (une attaque) ........................................ 2026-12-07 · ab0a791
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+        [x] fiche (frappe.md)  [x] dessin  [x] jeu  [x] test
+  [x] Récolte progressive (tenir Action, penché puis accroupi, cercle) ... 2026-12-07 · COMMIT
+        [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
+  [x] Frapper un arbre : 3 coups → 1 branche ; le soir, le bruit attire Mitis ... 2026-12-07 · COMMIT
+        [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
   [ ] Couper (hache), casser (pioche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Tenir la torche (marche + repos avec torche)
