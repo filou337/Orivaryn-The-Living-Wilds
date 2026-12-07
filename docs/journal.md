@@ -112,3 +112,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : frappe codée (bâton, F + bouton poing) : Mitis au signal, oiseau en piqué, lapin → viande crue, buissons et herbes.
 - 2026-12-07 : récolte progressive (tenir Action), branches des arbres (3 coups), l'appel de Mitis le soir (10-20 s plus tard).
 - 2026-12-07 : Mitis libre (chemin, eau, poursuite 30/45/60 s, le feu la fait reculer 3-5 s).
+- 2026-12-07 : arbre-refuge (3 sur la carte) : grimper, perché, redescendre ; Mitis tourne au pied ; l'oiseau peut encore piquer.
