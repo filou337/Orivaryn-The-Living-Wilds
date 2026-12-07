@@ -499,6 +499,25 @@ func portee_frappe_cases() -> float:
 	return portee
 
 
+## Les dégâts d'un coup (fiche docs/fiches/chasse.md) : le plus fort des objets tenus (« degats » dans
+## objets.json : lance 4, hache 3, bâton taillé 2…), sinon les mains nues (1).
+func degats_frappe() -> float:
+	var degats := Reglages.val("frappe", "degats")
+	for main in mains:
+		if not mains[main].is_empty():
+			degats = maxf(degats, float(Reglages.objet(mains[main].id).get("degats", 0.0)))
+	return degats
+
+
+## Le temps entre deux coups : la lance est plus lente (« recharge_frappe_s » dans objets.json).
+func recharge_frappe() -> float:
+	var recharge := Reglages.val("frappe", "recharge")
+	for main in mains:
+		if not mains[main].is_empty():
+			recharge = maxf(recharge, float(Reglages.objet(mains[main].id).get("recharge_frappe_s", 0.0)))
+	return recharge
+
+
 ## Retire des objets (en vidant les dernières places d'abord). Renvoie false s'il n'y en a pas assez.
 func retirer_objet(id: String, combien := 1) -> bool:
 	if quantite(id) < combien:

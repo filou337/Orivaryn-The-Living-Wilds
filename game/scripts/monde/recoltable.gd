@@ -34,6 +34,11 @@ func gain() -> Dictionary:
 	return Reglages.source(source)
 
 
+## Pourquoi on ne peut pas (message affiché au héros), ou "" si on peut. Le dépeçage demande un couteau.
+func refus() -> String:
+	return ""
+
+
 ## Ramasse : range dans le sac et fait disparaître l'objet. Renvoie false si le sac est plein.
 func recolter() -> bool:
 	var donnees := gain()

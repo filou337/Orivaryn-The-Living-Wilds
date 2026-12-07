@@ -61,6 +61,7 @@ func _ajouter(modele: String, ne_a: float, laine_a: float) -> Mouton:
 	mouton.modele = modele
 	mouton.ne_a = ne_a
 	mouton.laine_a = laine_a
+	mouton.vie = Reglages.val("chasse", "vie_mouton")
 	mouton.position = _enclos + PLACES[membres.size() % PLACES.size()]
 	mouton.but = mouton.position
 	get_parent().add_child.call_deferred(mouton)
@@ -180,6 +181,11 @@ func interagir(m: Mouton) -> void:
 
 
 func mouton_frappe(m: Mouton) -> void:
+	# La chasse (fiche docs/fiches/chasse.md) : il perd de la vie ; mort, le troupeau a peur et ne fait plus confiance.
+	m.vie -= EtatJoueur.degats_frappe()
+	if m.vie <= 0.0:
+		_mouton_tue(m)
+		return
 	confiance = maxi(confiance - 1, 0)
 	_suivre_reste = 0.0
 	var heros := get_tree().get_first_node_in_group("heros") as Node2D
@@ -203,6 +209,24 @@ func vulnerable() -> bool:
 
 func enclos() -> Vector2:
 	return _enclos
+
+
+## Le héros a tué un mouton : son corps reste (2 viandes, et sa laine s'il n'était pas tondu) ; les autres
+## s'enfuient et la confiance retombe à 0.
+func _mouton_tue(m: Mouton) -> void:
+	var butin := Corps.butin_de("mouton")
+	if m.a_de_la_laine():
+		butin["laine"] = 1
+	Corps.poser(m.get_parent(), m.global_position, "mouton", m.image_morte(), butin, m.vers_gauche())
+	membres.erase(m)
+	m.queue_free()
+	confiance = 0
+	_suivre_reste = 0.0
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D
+	for autre in membres:
+		autre.fuit_reste = 2.0
+		autre.but = autre.global_position + (autre.global_position - heros.global_position).normalized() * _r("mefiance_course_cases") * CASE
+		autre.beler()
 
 
 ## La meute a gagné : un mouton (un agneau s'il y en a) disparaît et laisse de la laine à terre.

@@ -213,6 +213,15 @@ func sauvegarder() -> void:
 	var leurs := get_tree().get_first_node_in_group("troupeaux")
 	if leurs:
 		troupeau = leurs.etat()
+	# La chasse (fiche docs/fiches/chasse.md) : les bêtes tuées ou parties, les corps et les os.
+	var faune := {}
+	for groupe in ["meutes", "ours", "hardes"]:
+		var bete := get_tree().get_first_node_in_group(groupe)
+		if bete:
+			faune[groupe] = bete.etat_sauve()
+	var corps := []
+	for c in get_tree().get_nodes_in_group("corps"):
+		corps.append(c.etat())
 	var baluchon = null
 	if is_instance_valid(_baluchon):
 		baluchon = {"x": _baluchon.position.x, "y": _baluchon.position.y, "contenu": _baluchon.contenu}
@@ -227,6 +236,8 @@ func sauvegarder() -> void:
 		"arbres": arbres,
 		"rochers": rochers,
 		"troupeau": troupeau,
+		"faune": faune,
+		"corps": corps,
 	})
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 
@@ -253,6 +264,14 @@ func _charger() -> void:
 	var leurs := get_tree().get_first_node_in_group("troupeaux")
 	if leurs and not troupeau.is_empty():
 		leurs.restaurer(troupeau)
+	var faune: Dictionary = donnees.get("faune", {})
+	for groupe in faune:
+		var bete := get_tree().get_first_node_in_group(groupe)
+		if bete:
+			bete.restaurer(faune[groupe])
+	for c in donnees.get("corps", []):
+		if c is Dictionary and float(c.get("fin_a", 0.0)) > Temps.total:
+			_monde.add_child(Corps.depuis(c))
 	var feux: Dictionary = donnees.get("feux", {})
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feux.has(feu.identifiant):

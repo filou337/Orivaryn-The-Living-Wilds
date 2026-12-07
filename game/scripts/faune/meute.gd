@@ -37,26 +37,33 @@ var _proie: Troupeau                 # CHASSE : le troupeau attaqué
 var _onde: Node2D                    # les arcs du hurlement, dessinés près du héros
 var _onde_age := -1.0
 var _onde_sens := Vector2.ZERO
+var _nombre := 0                    # combien de loups au départ (la meute se reforme 5 jours après un mort)
+var _mort_a := -1.0                 # Temps.total du dernier loup tué (-1 : aucun)
+var _a_garder := -1                 # partie reprise : combien de loups vivaient (les autres sont retirés)
 
 
 func _ready() -> void:
 	_taniere = position
 	_centre = position
 	add_to_group("meutes")
-	var nombre := 2 + (1 if randf() < 0.5 else 0)
-	for i in nombre:
-		var loup := Loup.new()
-		loup.meute = self
-		loup.zone = zone
-		loup.position = _taniere + _decalage(i)
-		loup.visible = false
-		get_parent().add_child.call_deferred(loup)
-		loups.append(loup)
+	_nombre = 2 + (1 if randf() < 0.5 else 0)
+	for i in _nombre:
+		_nouveau_loup(i)
 	_onde = Node2D.new()
 	_onde.top_level = true
 	_onde.z_index = 100
 	_onde.draw.connect(_dessiner_onde)
 	add_child(_onde)
+
+
+func _nouveau_loup(i: int) -> void:
+	var loup := Loup.new()
+	loup.meute = self
+	loup.zone = zone
+	loup.position = _taniere + _decalage(i)
+	loup.visible = false
+	get_parent().add_child.call_deferred(loup)
+	loups.append(loup)
 
 
 func _decalage(i: int) -> Vector2:
@@ -68,8 +75,15 @@ func _r(cle: String) -> float:
 
 
 func _process(delta: float) -> void:
+	_se_reformer()
 	if loups.is_empty() or not loups[0].is_inside_tree():
 		return
+	if _a_garder >= 0:
+		while loups.size() > _a_garder:   # partie reprise : les loups tués ne reviennent pas
+			loups.pop_back().queue_free()
+		_a_garder = -1
+		if loups.is_empty():
+			return
 	_minuteur -= delta
 	_recharge -= delta
 	_animer_onde(delta)
@@ -206,7 +220,7 @@ func _process(delta: float) -> void:
 				loup.aller_vers(loup.global_position + fuite * 40.0, _r("vitesse_charge"), delta, "course")
 				loup.modulate.a = clampf(_minuteur / 0.6, 0.0, 1.0)
 			if _minuteur <= 0.0:
-				_cacher_a_la_taniere()
+				_cacher_a_la_taniere()   # (_partir : ils guérissent)
 		Etat.PARTIE:
 			for loup in loups:
 				if loup.visible and loup.aller_vers(_taniere, _r("vitesse_marche") * 1.5, delta, "marche"):
@@ -218,20 +232,67 @@ func _process(delta: float) -> void:
 				etat = Etat.DORT
 
 
-## Le héros frappe un loup : au 2e coup (1 seul avec un outil ou le bâton taillé en main), la meute fuit.
-func loup_frappe(_loup: Loup) -> bool:
+## Le héros frappe un loup : il perd de la vie (double s'il ne l'avait pas repéré : la meute rôde ou chasse ;
+## fiche docs/fiches/chasse.md). Un loup tué fait fuir la meute ; sinon, elle fuit au 2e coup.
+func loup_frappe(loup: Loup) -> bool:
 	if etat in [Etat.DORT, Etat.PARTIE, Etat.FUIT]:
 		return false
-	if Engine.get_process_frames() == _image_coup:
-		return true
+	var surprise := etat in [Etat.RODE, Etat.CHASSE, Etat.HURLE]
+	loup.vie -= EtatJoueur.degats_frappe() * (Reglages.val("chasse", "surprise") if surprise else 1.0)
+	var tue := loup.vie <= 0.0
+	if tue:
+		_tuer(loup)
+	if Engine.get_process_frames() == _image_coup and not tue:
+		return true   # un seul coup compté par frappe, même s'il touche deux loups
 	_image_coup = Engine.get_process_frames()
 	_coups += 1
-	var outil := EtatJoueur.portee_frappe_cases() > Reglages.val("frappe", "portee_cases")
-	if _coups >= (1 if outil else int(_r("coups_fuite"))):
+	if tue or _coups >= int(_r("coups_fuite")):
+		_finir_chasse()
 		etat = Etat.FUIT
 		_minuteur = 2.0
 		EtatJoueur.message.emit("Les loups s'enfuient", Color("E3CD8B"))
 	return true
+
+
+## Un loup tué : son corps reste là (fiche docs/fiches/chasse.md) ; il manque à la meute pendant 5 jours.
+func _tuer(loup: Loup) -> void:
+	Corps.poser(loup.get_parent(), loup.global_position, "loup", "res://assets/sprites/faune/loup/loup_mort.png",
+		Corps.butin_de("loup"), loup.vers_gauche())
+	loups.erase(loup)
+	if _attaquant == loup:
+		_attaquant = null
+	loup.queue_free()
+	_mort_a = Temps.total
+	if loups.is_empty():
+		etat = Etat.PARTIE
+
+
+## 5 jours après le dernier loup tué, la meute est de nouveau au complet, à la tanière (si elle y dort ou
+## qu'il n'en reste plus).
+func _se_reformer() -> void:
+	if _mort_a < 0.0 or Temps.total < _mort_a + Reglages.val("chasse", "retour_jours") * Temps.duree_jour():
+		return
+	if not loups.is_empty() and not etat in [Etat.DORT, Etat.PARTIE]:
+		return
+	while loups.size() < _nombre:
+		_nouveau_loup(loups.size())
+	_mort_a = -1.0
+	etat = Etat.PARTIE
+	_vu_le_jour = Temps.phase == "jour"
+
+
+## Pour la sauvegarde : les loups vivants, le dernier tué.
+func etat_sauve() -> Dictionary:
+	return {"vivants": loups.size(), "nombre": _nombre, "mort_a": _mort_a}
+
+
+func restaurer(donnees: Dictionary) -> void:
+	_nombre = maxi(int(donnees.get("nombre", _nombre)), loups.size())
+	_mort_a = float(donnees.get("mort_a", -1.0))
+	var vivants := int(donnees.get("vivants", loups.size()))
+	while loups.size() < mini(vivants, _nombre):
+		_nouveau_loup(loups.size())
+	_a_garder = vivants
 
 
 ## La nuit : le troupeau sans protection, assez près ? On y va.
@@ -283,6 +344,8 @@ func _partir() -> void:
 	_vu_le_jour = Temps.phase == "jour"
 	_morsures = 0
 	_coups = 0
+	for loup in loups:
+		loup.vie = Reglages.val("chasse", "vie_loup")   # un loup blessé qui s'en va guérit
 
 
 func _cacher_a_la_taniere() -> void:
