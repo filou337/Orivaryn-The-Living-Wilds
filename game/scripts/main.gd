@@ -17,6 +17,7 @@ func _ready() -> void:
 	add_child(_zone)
 	# CanvasModulate teinte tout le monde (mais pas l'interface, qui est sur un autre calque).
 	_lumiere = CanvasModulate.new()
+	_lumiere.add_to_group("lumiere_monde")   # Mitis s'en sert pour que ses yeux brillent la nuit
 	add_child(_lumiere)
 	var interface := CanvasLayer.new()
 	add_child(interface)
@@ -53,16 +54,18 @@ func _unhandled_input(evenement: InputEvent) -> void:
 		_basculer_fantome()
 
 
-## F8 (outil de test) : pose une Mitis fantôme 4 cases à droite du héros, ou l'enlève si elle existe (sans message).
+## F8 (outil de test) : fait venir Mitis 6 cases à droite du héros ; pendant 60 s, elle se comporte
+## comme la nuit (elle rôde et écoute), même en plein jour.
 func _basculer_fantome() -> void:
-	var existante := get_tree().get_first_node_in_group("mitis")
-	if existante:
-		existante.queue_free()
-		return
+	var mitis := get_tree().get_first_node_in_group("mitis") as Mitis
 	var heros := get_tree().get_first_node_in_group("heros") as Node2D
-	var fantome := MitisFantome.new()
-	fantome.position = heros.global_position + Vector2(4 * 16, 0)
-	_zone.add_child(fantome)
+	if mitis == null or heros == null:
+		return
+	mitis.global_position = heros.global_position + Vector2(6 * 16, 0)
+	mitis.visible = true
+	mitis.modulate.a = 1.0
+	mitis.test_reste = 60.0
+	mitis.etat = Mitis.Etat.CHERCHE
 
 
 

@@ -58,6 +58,7 @@ var _roulade_reste := 0.0              # temps restant de la roulade en cours
 var _releve_reste := 0.0               # temps restant pour se relever (il ne bouge pas)
 var _roulade_recharge := 0.0
 # Instinct (fiche docs/fiches/instinct.md)
+var _projection_reste := 0.0           # > 0 : il est projeté (touché par Mitis)
 var _alerte := 0.0                     # > 0 : le « ! » est affiché au-dessus de la tête (secondes restantes)
 var _alerte_armee := true              # le « ! » ne revient qu'après que l'instinct est redescendu
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
@@ -120,6 +121,12 @@ func _physics_process(delta: float) -> void:
 	if not EtatJoueur.en_vie:
 		velocity = Vector2.ZERO
 		EtatJoueur.en_course = false
+		return
+	if _projection_reste > 0.0:
+		# Projeté par Mitis : il recule sans pouvoir rien faire, le temps du recul.
+		_projection_reste -= delta
+		move_and_slide()
+		bruit = Bruit.MARCHE
 		return
 	_dash_recharge = maxf(_dash_recharge - delta, 0.0)
 	_roulade_recharge = maxf(_roulade_recharge - delta, 0.0)
@@ -480,6 +487,20 @@ func _dessiner_poussiere() -> void:
 				Vector2(2 + 2.0 * t, -2 - t), Vector2(0, -3 - 2.0 * t)]
 		for decalage in grains:
 			_poussiere.draw_rect(Rect2((centre + decalage).round(), Vector2.ONE), couleur)
+
+
+## Est-il en train de ramasser ? (Mitis entend la récolte de plus loin.)
+func ramasse_en_cours() -> bool:
+	return _ramasse > 0.0
+
+
+## Touché par Mitis : il recule de `distance` pixels dans `sens`, en 0,15 s (les obstacles l'arrêtent).
+func projeter(sens: Vector2, distance: float) -> void:
+	_projection_reste = 0.15
+	velocity = sens.normalized() * distance / _projection_reste
+	_dash_reste = 0.0
+	_roulade_reste = 0.0
+	_releve_reste = 0.0
 
 
 ## Instinct : un « ! » bref quand il passe le seuil d'alerte (une fois), et la tête tournée vers Mitis à l'arrêt.

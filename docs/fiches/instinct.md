@@ -32,9 +32,9 @@ par l'écran, le son et la vibration, sans jamais voir de chiffre ni de barre.
 Vitesse de montée, vitesse de montée si repéré, vitesse de descente, largeur max du voile, seuils (50, 25),
 rythme du cœur (lent → rapide). La portée est dans `difficulte.json` (`portee_instinct`).
 
-## Essai sans Mitis
-Mitis n'est pas encore codée : pour régler l'instinct, une touche de test (F8) fera apparaître une
-« Mitis fantôme » invisible à quelques cases, qui ne bouge pas et n'attaque pas.
+## Essai
+Touche de test **F8** : fait venir Mitis 6 cases à droite du héros ; pendant 60 s elle se comporte comme
+la nuit (elle rôde, écoute, attaque). (Avant que Mitis soit codée, F8 posait une « Mitis fantôme » immobile.)
 
 ## Questions ouvertes
 Les sons (cœur, ambiance) attendent des sources libres ; le reste est codé (2026-12-07).
