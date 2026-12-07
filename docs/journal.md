@@ -104,3 +104,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : menu principal (forêt en fond, difficulté au départ, retour au menu) et titre dessiné (lierre, lucioles).
 - 2026-12-07 : concept de la créature validé : Mitis (bête mystérieuse qui chasse au bruit, bond surprise, craint la lumière).
 - 2026-12-07 : apparence de Mitis (3 directions, 5 animations, yeux à part) et de son oiseau (rôle selon la difficulté).
+- 2026-12-07 : instinct (voile côté Mitis, pâleur, « ! », cœur + vibration ; F8 = Mitis fantôme pour tester). Sons à venir.
