@@ -72,6 +72,9 @@ var _frappe_reste := 0.0               # temps restant du coup en cours (il ne b
 var _frappe_recharge := 0.0            # temps avant de pouvoir refrapper
 var _frappe_faite := false             # le coup a-t-il déjà touché ? (une seule fois par coup)
 var _coup_bruyant := false             # le coup a touché un arbre : il s'entend comme une course
+var _bande_temps := -1.0               # arc : depuis combien de temps il bande (-1 : il ne bande pas)
+var _tir_reste := 0.0                  # arc : il reste immobile un instant après le tir
+var _tir_bruit := Bruit.IMMOBILE       # arc : le bruit de ce tir (selon l'arc)
 # Récolte progressive (fiche docs/fiches/recolte_progressive.md) : on maintient Action, un cercle se remplit.
 var _recolte: Recoltable               # ce qu'il est en train de ramasser (null : rien)
 var _recolte_temps := 0.0              # depuis combien de temps il tient Action dessus
@@ -98,6 +101,8 @@ var _fabrication_temps := 0.0
 ## Où est la main dans l'image du héros (16 × 18), selon la direction et la main ; et si la torche passe
 ## derrière lui (de profil, la main du fond). « droite » / « gauche » : de profil, tourné vers la droite / gauche.
 ## Mêmes valeurs que l'aperçu (art/outils/generer_torche.py).
+## L'arc (il prend les deux mains) : toujours devant lui, de profil et de face ; caché derrière lui de dos.
+const MAINS_ARC := {"bas": [12, false], "haut": [12, true], "droite": [10, false], "gauche": [6, false]}
 const MAINS_TORCHE := {
 	"bas": {"gauche": [12, false], "droite": [3, false]},
 	"haut": {"gauche": [3, false], "droite": [12, false]},
@@ -221,6 +226,11 @@ func _physics_process(delta: float) -> void:
 		_dasher(delta)
 		return
 	_frappe_recharge = maxf(_frappe_recharge - delta, 0.0)
+	var arc := EtatJoueur.arc_tenu()
+	if not arc.is_empty() and (_bande_temps >= 0.0 or _tir_reste > 0.0 or _peut_frapper()):
+		_utiliser_arc(arc, delta)   # l'arc ne frappe pas : il tire (fiche docs/fiches/arc.md)
+		return
+	_bande_temps = -1.0
 	if _frappe_reste > 0.0 or _peut_frapper():
 		if _frappe_reste <= 0.0:
 			_commencer_frappe()
@@ -514,11 +524,15 @@ func _animer_torches() -> void:
 		if dessin == "torche":
 			torche.texture = load("res://assets/sprites/objets/torche/torche_%s.png" % ("allumee" if allumee else "eteinte"))
 		else:
+			if dessin.begins_with("outils/arc") and _bande_temps >= 0.0:
+				dessin += "_bande"   # l'arc bandé, la flèche encochée
 			torche.texture = load("res://assets/sprites/objets/%s.png" % dessin)
+		torche.flip_h = dessin.begins_with("outils/arc") and sens == "gauche"   # l'arc bombe vers l'avant
 		torche.hframes = 3 if allumee else 1
 		torche.frame = (Time.get_ticks_msec() / 120) % 3 if allumee else 0
-		var place: Array = MAINS_TORCHE[sens][main]
-		torche.position = leve + Vector2(int(place[0]) - 11, -19)
+		var place: Array = MAINS_ARC[sens] if dessin.begins_with("outils/arc") else MAINS_TORCHE[sens][main]
+		var tenu_y := float(Reglages.objet(tenu.get("id", "")).get("tenu_y", 0))
+		torche.position = leve + Vector2(int(place[0]) - 11, -19 + tenu_y)
 		move_child(torche, 0 if place[1] else get_child_count() - 1)   # derrière ou devant les sprites du héros
 	var main_allumee := EtatJoueur.main_torche_allumee()
 	_lumiere_torche.enabled = main_allumee != ""
@@ -585,7 +599,7 @@ func _dessiner_indications() -> void:
 	elif _recolte:
 		# Le cercle de récolte : un fond léger, et l'arc papier qui se remplit (part du haut, sens horaire).
 		var centre := (_recolte.global_position - Vector2(0, _recolte.hauteur + 5)).round()
-		var part := clampf(_recolte_temps / _duree_recolte(), 0.0, 1.0)
+		var part := clampf(_recolte_temps / maxf(_duree_recolte(), 0.01), 0.0, 1.0)   # (une flèche : sans attente)
 		_indications.draw_arc(centre, 4.0, 0.0, TAU, 16, Color(PAPIER, 0.3), 1.0)
 		_indications.draw_arc(centre, 4.0, -PI / 2.0, -PI / 2.0 + TAU * part, 16, PAPIER, 1.0)
 	elif _cible and _ramasse <= 0.0:
@@ -765,6 +779,76 @@ func _frapper(delta: float) -> void:
 		_frappe_reste = 0.0
 		for sprite in [_sprite_jour, _sprite_nuit]:
 			sprite.play("repos_" + regard)
+
+
+## L'arc (fiche docs/fiches/arc.md) : tenir Frapper le bande (il ne marche plus, mais se tourne avec les
+## flèches ou le joystick) ; relâcher tire. Sans flèche dans le sac : « Plus de flèches ».
+func _utiliser_arc(arc: Dictionary, delta: float) -> void:
+	velocity = Vector2.ZERO
+	if _tir_reste > 0.0:
+		_tir_reste -= delta   # juste après le tir : le bruit du tir (selon l'arc)
+		bruit = _tir_bruit
+		return
+	if _bande_temps < 0.0:
+		if EtatJoueur.quantite("fleche") == 0:
+			_afficher_message("Plus de flèches", ABRICOT)
+			_frappe_recharge = 0.5
+			return
+		_annuler_recolte()
+		_bande_temps = 0.0
+	bruit = Bruit.IMMOBILE   # bander ne fait pas de bruit
+	var entree := Commandes.direction()
+	if entree != Vector2.ZERO:
+		_animer(entree, false, false)   # il se tourne sans avancer
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.play("repos_" + regard)
+	_bande_temps += delta
+	if not Input.is_action_pressed("frapper"):
+		_tirer(arc)
+
+
+## Le tir : une flèche part du sac. Bandé à fond : la portée et les dégâts de l'arc ; trop tôt : moins.
+## L'aide à la visée la dirige vers une bête visible presque dans l'axe.
+func _tirer(arc: Dictionary) -> void:
+	var a_fond := _bande_temps >= float(arc.bande_s)
+	_bande_temps = -1.0
+	_tir_reste = Reglages.val("arc", "tir_s")
+	_tir_bruit = Bruit.MARCHE if arc.bruit == "marche" else Bruit.IMMOBILE
+	_frappe_recharge = _tir_reste
+	if not EtatJoueur.retirer_objet("fleche", 1):
+		return
+	var portee := float(arc.portee_cases) * 16.0 * (1.0 if a_fond else Reglages.val("arc", "trop_tot_portee"))
+	var fleche := Fleche.new()
+	fleche.zone = zone
+	fleche.portee = portee
+	fleche.degats = float(arc.degats) if a_fond else Reglages.val("arc", "trop_tot_degats")
+	fleche.depuis = global_position
+	fleche.sens = _direction_regard()
+	var visee := viser(fleche.sens, portee)
+	if visee:
+		fleche.sens = (visee.global_position - global_position).normalized()
+	fleche.position = global_position + fleche.sens * 6.0
+	get_parent().add_child(fleche)
+
+
+## L'aide à la visée : la bête touchable la plus proche, à portée, à moins de 25° de l'axe, et visible (la
+## nuit : dans la lumière d'un feu ou tout près).
+func viser(sens: Vector2, portee: float) -> Node2D:
+	var meilleur: Node2D = null
+	for n in get_tree().get_nodes_in_group("frappables"):
+		if not Fleche.peut_toucher(n):
+			continue
+		var vers: Vector2 = n.global_position - global_position
+		if vers.length() > portee or vers.length() < 1.0:
+			continue
+		if absf(sens.angle_to(vers)) > deg_to_rad(Reglages.val("arc", "aide_degres")):
+			continue
+		if Temps.phase == "nuit" and vers.length() > Reglages.val("arc", "nuit_vue_cases") * 16.0 \
+				and not get_tree().get_nodes_in_group("feux").any(func(f): return f.protege(n.global_position)):
+			continue
+		if meilleur == null or vers.length() < meilleur.global_position.distance_to(global_position):
+			meilleur = n
+	return meilleur
 
 
 ## Ce que le coup atteint : tout ce qui est dans le groupe « frappables », devant lui (un arc de 140°),

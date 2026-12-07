@@ -53,6 +53,8 @@ var sac: Array[Dictionary] = []
 ## Les deux mains (fiche docs/fiches/torche.md) : chacune est une place, comme dans le sac.
 ## Une torche : {"id": "torche", "quantite": 1, "reste": secondes qu'elle peut encore brûler, "allumee": vrai/faux}.
 var mains := {"gauche": {}, "droite": {}}
+## > 0 : les dégâts du coup en cours sont imposés (une flèche : ceux de l'arc, fiche docs/fiches/arc.md).
+var degats_force := -1.0
 
 
 func _ready() -> void:
@@ -350,7 +352,26 @@ func placer_en_main(i: int, main: String) -> void:
 		else:
 			ajouter_place(ancien)
 	mains[main] = pris
+	# L'arc prend les deux mains (fiche docs/fiches/arc.md) : l'autre main range ce qu'elle tient, ou range l'arc.
+	var autre := "droite" if main == "gauche" else "gauche"
+	if not mains[autre].is_empty() and (prend_deux_mains(pris.id) or prend_deux_mains(mains[autre].id)):
+		ranger_main(autre)
 	inventaire_change.emit()
+
+
+func prend_deux_mains(id: String) -> bool:
+	return Reglages.objet(id).get("deux_mains", false)
+
+
+## L'arc tenu : sa fiche de tir (objets.json, « tir ») avec son id, ou {} s'il n'en tient pas.
+func arc_tenu() -> Dictionary:
+	for main in mains:
+		var tir: Dictionary = Reglages.objet(mains[main].get("id", "")).get("tir", {})
+		if not tir.is_empty():
+			var arc := tir.duplicate()
+			arc["id"] = mains[main].id
+			return arc
+	return {}
 
 
 func _a_de_la_place(place: Dictionary) -> bool:
@@ -410,7 +431,8 @@ func allumer_torche() -> void:
 func donner_torche_allumee(id := "torche") -> bool:
 	var torche := {"id": id, "quantite": 1, "reste": float(Reglages.objet(id).get("duree_s", 180)), "allumee": true}
 	for main in ["gauche", "droite"]:
-		if mains[main].is_empty():
+		var autre := "droite" if main == "gauche" else "gauche"
+		if mains[main].is_empty() and not prend_deux_mains(mains[autre].get("id", "")):
 			mains[main] = torche
 			message.emit("Torche allumée", PAPIER)
 			inventaire_change.emit()
@@ -502,6 +524,8 @@ func portee_frappe_cases() -> float:
 ## Les dégâts d'un coup (fiche docs/fiches/chasse.md) : le plus fort des objets tenus (« degats » dans
 ## objets.json : lance 4, hache 3, bâton taillé 2…), sinon les mains nues (1).
 func degats_frappe() -> float:
+	if degats_force > 0.0:
+		return degats_force
 	var degats := Reglages.val("frappe", "degats")
 	for main in mains:
 		if not mains[main].is_empty():

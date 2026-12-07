@@ -1,5 +1,5 @@
 {
-	"_aide": "degats : vie retirée à une bête à chaque coup (fiche docs/fiches/chasse.md) ; recharge_frappe_s : temps entre deux coups avec cet objet. Objets du jeu et ce que donne chaque source à récolter. nourrit : ce que l'objet rend quand on le mange (faim, soif). pile_max : combien d'objets identiques tiennent dans une place du sac. repousse_jours : délai avant que la source réapparaisse (1 jour de jeu = jour + crépuscule + nuit + aube, voir reglages.json). Fiche : docs/fiches/recolte.md. duree_s : temps à tenir Action pour ramasser (fiche docs/fiches/recolte_progressive.md). crue : se mange crue, avec le même risque d'être malade que l'eau non bouillie (fiche docs/fiches/frappe.md). placable : peut se tenir dans une main (fiche docs/fiches/torche.md). portee_frappe_cases : tenu en main, la frappe porte jusque-là (fiche docs/fiches/fabrication.md). tenu : le dessin dans la main (assets/sprites/objets/<tenu>.png ; « torche » : allumée ou éteinte). duree_s / halo_cases : pour les torches. a_poser : se pose dans le monde avec le bouton « Poser » du sac (fiche docs/fiches/etabli.md).",
+	"_aide": "tir (fiche docs/fiches/arc.md) : un arc ; portee_cases, degats bandé à fond, bande_s pour être bandé à fond, bruit du tir (marche, immobile, aucun) ; deux_mains : l'objet prend les deux mains ; tenu_y : décale le dessin tenu vers le bas (pixels). degats : vie retirée à une bête à chaque coup (fiche docs/fiches/chasse.md) ; recharge_frappe_s : temps entre deux coups avec cet objet. Objets du jeu et ce que donne chaque source à récolter. nourrit : ce que l'objet rend quand on le mange (faim, soif). pile_max : combien d'objets identiques tiennent dans une place du sac. repousse_jours : délai avant que la source réapparaisse (1 jour de jeu = jour + crépuscule + nuit + aube, voir reglages.json). Fiche : docs/fiches/recolte.md. duree_s : temps à tenir Action pour ramasser (fiche docs/fiches/recolte_progressive.md). crue : se mange crue, avec le même risque d'être malade que l'eau non bouillie (fiche docs/fiches/frappe.md). placable : peut se tenir dans une main (fiche docs/fiches/torche.md). portee_frappe_cases : tenu en main, la frappe porte jusque-là (fiche docs/fiches/fabrication.md). tenu : le dessin dans la main (assets/sprites/objets/<tenu>.png ; « torche » : allumée ou éteinte). duree_s / halo_cases : pour les torches. a_poser : se pose dans le monde avec le bouton « Poser » du sac (fiche docs/fiches/etabli.md).",
 	"objets": {
 		"pierre": {"nom": "pierre", "pluriel": "pierres", "pile_max": 20},
 		"bois": {"nom": "bois", "pluriel": "bois", "pile_max": 20},
@@ -22,6 +22,13 @@
 		"couteau": {"nom": "couteau", "pluriel": "couteaux", "pile_max": 1, "placable": true, "tenu": "outils/couteau", "portee_frappe_cases": 2.0, "degats": 2},
 		"pelle": {"nom": "pelle", "pluriel": "pelles", "pile_max": 1, "placable": true, "tenu": "outils/pelle", "portee_frappe_cases": 2.0, "degats": 2},
 		"lance": {"nom": "lance", "pluriel": "lances", "pile_max": 1, "placable": true, "tenu": "outils/lance", "portee_frappe_cases": 3.0, "degats": 4, "recharge_frappe_s": 0.8},
+		"arc": {"nom": "arc", "pluriel": "arcs", "pile_max": 1, "placable": true, "tenu": "outils/arc", "tenu_y": 4, "deux_mains": true,
+			"tir": {"portee_cases": 8, "degats": 3, "bande_s": 0.6, "bruit": "marche"}},
+		"arc_renforce": {"nom": "arc renforcé", "pluriel": "arcs renforcés", "pile_max": 1, "placable": true, "tenu": "outils/arc_renforce", "tenu_y": 4, "deux_mains": true,
+			"tir": {"portee_cases": 9, "degats": 4, "bande_s": 0.6, "bruit": "immobile"}},
+		"arc_chasseur": {"nom": "arc de chasseur", "pluriel": "arcs de chasseur", "pile_max": 1, "placable": true, "tenu": "outils/arc_chasseur", "tenu_y": 4, "deux_mains": true,
+			"tir": {"portee_cases": 10, "degats": 5, "bande_s": 0.4, "bruit": "aucun"}},
+		"fleche": {"nom": "flèche", "pluriel": "flèches", "pile_max": 20},
 		"peau_loup": {"nom": "peau de loup", "pluriel": "peaux de loup", "pile_max": 5},
 		"peau_cerf": {"nom": "peau de cerf", "pluriel": "peaux de cerf", "pile_max": 5},
 		"peau_ours": {"nom": "peau d'ours", "pluriel": "peaux d'ours", "pile_max": 3},

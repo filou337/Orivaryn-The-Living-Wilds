@@ -105,5 +105,8 @@ func _dessiner_mains() -> void:
 			Texte.dessiner(self, "G" if main == "gauche" else "D", coin + Vector2(7, 6), Color(ENCRE, 0.35), false)
 			continue
 		draw_texture(Inventaire.icone_objet(EtatJoueur.icone(tenu)), coin + Vector2(1, 1))
+		if Reglages.objet(tenu.id).has("tir"):   # l'arc : combien de flèches dans le sac
+			var n := str(EtatJoueur.quantite("fleche"))
+			Texte.dessiner(self, n, coin + Vector2(CASE_MAIN - 1 - Texte.largeur(n), CASE_MAIN - 7), PAPIER)
 		if tenu.has("reste"):
 			Inventaire.dessiner_reste(self, tenu, coin + Vector2(2, CASE_MAIN - 3), CASE_MAIN - 4)

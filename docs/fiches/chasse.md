@@ -29,7 +29,7 @@ dépecer au couteau pour leur peau et leur viande. La lance, fabriquée à l'ét
 | Loup | 8 | 2 coups de lance ; 3 de hache ; 4 de bâton |
 | Cerf (et biche) | 6 | 1 coup de lance **par surprise** |
 | Ours | 30 | 8 coups de lance ; 10 de hache |
-| Mouton (et agneau) | 4 | 1 coup de lance ; 2 de hache |
+| Mouton (et agneau) | 4 | 1 coup de lance ; 1 de hache par surprise (2 s'il fuit) |
 
 - **Loups** : comme aujourd'hui, la meute fuit après 2 coups (tous loups confondus). Une arme faible les chasse ;
   2 coups de lance sur le même loup le tuent avant la fuite. Un loup blessé qui fuit guérit.

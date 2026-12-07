@@ -246,6 +246,9 @@ func loup_frappe(loup: Loup) -> bool:
 		return true   # un seul coup compté par frappe, même s'il touche deux loups
 	_image_coup = Engine.get_process_frames()
 	_coups += 1
+	if not tue and _coups < int(_r("coups_fuite")) and etat in [Etat.RODE, Etat.HURLE, Etat.CHASSE]:
+		_finir_chasse()
+		etat = Etat.SUIT   # touchés sans l'avoir vu (une flèche de loin) : ils viennent vers lui
 	if tue or _coups >= int(_r("coups_fuite")):
 		_finir_chasse()
 		etat = Etat.FUIT
