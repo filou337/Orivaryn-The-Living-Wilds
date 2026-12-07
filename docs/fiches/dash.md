@@ -18,7 +18,7 @@ traits de vitesse et poussière. La roulade (esquive invulnérable) reste à fai
 | Bruit | comme la course (les animaux l'entendent de loin) |
 
 ## Commande
-- **En se déplaçant** (à l'arrêt, la même touche fait une roulade : fiche roulade.md).
+- **En courant** (Courir maintenu) ; en marchant ou immobile, la même touche fait une roulade (fiche roulade.md).
 - Clavier : **C** (changeable dans Paramètres → Touches, seconde touche libre). Tactile : bouton **« dash »**
   au-dessus du bouton Courir (en miroir en mode gaucher).
 - Direction : celle du joystick / des touches de déplacement ; si on ne bouge pas, là où il regarde.

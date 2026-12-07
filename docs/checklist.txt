@@ -223,7 +223,7 @@ RÉSUMÉ
 
   HÉROS  (chaque animation : 4 directions, jour et nuit)
 
-  [x] Roulade : 2 cases, invulnérable, C / >>> à l'arrêt .............. 2026-12-07 · 0b380c0
+  [x] Roulade : 2 cases, invulnérable, C en marchant ou à l'arrêt ....... 2026-12-07 · 0b380c0
         [x] fiche (roulade.md)  [x] dessin  [x] jeu  [x] test
   [x] Dash : élan de 3 cases (C / bouton >>>), fantômes, traits de vitesse, poussière ... 2026-12-07 · db3b7b4
         [x] fiche (dash.md)  [x] dessin  [x] jeu  [x] test

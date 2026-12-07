@@ -325,15 +325,21 @@ func _animer(entree: Vector2, bouge: bool, court: bool) -> void:
 	_derniere_image = image if nom.begins_with("course_") else -1
 
 
-## Dash : appui sur la touche en se déplaçant, recharge finie, et ni affaibli, ni dans le gué, ni en train de ramasser.
+## Dash : appui sur la touche EN COURANT (Courir maintenu + déplacement), recharge finie,
+## et ni affaibli, ni dans le gué, ni en train de ramasser.
 func _peut_dasher() -> bool:
-	return Input.is_action_just_pressed("dash") and Commandes.direction() != Vector2.ZERO \
+	return Input.is_action_just_pressed("dash") and _en_train_de_courir() \
 		and _dash_recharge <= 0.0 and _ramasse <= 0.0 and not dans_gue and not EtatJoueur.est_affaibli()
 
 
-## Roulade : la même touche, mais à l'arrêt ; mêmes interdits que le dash.
+## Course : Courir maintenu et une direction.
+func _en_train_de_courir() -> bool:
+	return Input.is_action_pressed("courir") and Commandes.direction() != Vector2.ZERO
+
+
+## Roulade : la même touche en marchant (ou immobile) ; mêmes interdits que le dash.
 func _peut_rouler() -> bool:
-	return Input.is_action_just_pressed("dash") and Commandes.direction() == Vector2.ZERO \
+	return Input.is_action_just_pressed("dash") and not _en_train_de_courir() \
 		and _roulade_recharge <= 0.0 and _ramasse <= 0.0 and _dash_reste <= 0.0 \
 		and not dans_gue and not EtatJoueur.est_affaibli()
 
@@ -344,7 +350,11 @@ func _direction_regard() -> Vector2:
 
 
 func _commencer_roulade() -> void:
-	_dash_direction = _direction_regard()
+	# En marchant : dans le sens de la marche (il se tourne) ; immobile : là où il regarde.
+	var entree := Commandes.direction()
+	if entree != Vector2.ZERO:
+		_animer(entree, true, false)
+	_dash_direction = entree.normalized() if entree != Vector2.ZERO else _direction_regard()
 	_roulade_reste = Reglages.val("roulade", "duree")
 	_releve_reste = Reglages.val("roulade", "releve")
 	_roulade_recharge = Reglages.val("roulade", "recharge") + _roulade_reste + _releve_reste
