@@ -57,6 +57,9 @@ var _prochain_fantome := 0.0
 var _roulade_reste := 0.0              # temps restant de la roulade en cours
 var _releve_reste := 0.0               # temps restant pour se relever (il ne bouge pas)
 var _roulade_recharge := 0.0
+# Instinct (fiche docs/fiches/instinct.md)
+var _alerte := 0.0                     # > 0 : le « ! » est affiché au-dessus de la tête (secondes restantes)
+var _alerte_armee := true              # le « ! » ne revient qu'après que l'instinct est redescendu
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
 var _prochaine_eclaboussure := 0.0
 var _cible: Node2D                     # ce qu'on ramasserait / utiliserait en appuyant sur Action
@@ -191,6 +194,7 @@ func _process(delta: float) -> void:
 	_sprite_nuit.modulate.a = Temps.facteur_nuit
 	_animer_eclaboussures(delta)
 	_animer_poussiere(delta)
+	_surveiller_instinct(delta)
 	for message in _messages:
 		message.age += delta
 	_messages = _messages.filter(func(m): return m.age < DUREE_MESSAGE)
@@ -266,6 +270,8 @@ func _dessiner_indications() -> void:
 		if _point_eau != global_position:
 			pos = _point_eau + (_point_eau - global_position).normalized() * 6.0 - Vector2(4, 12 + flotte)
 		_indications.draw_texture(_icone_main, pos.round())
+	if _alerte > 0.0:   # le « ! » de l'instinct, au-dessus de la tête
+		Texte.dessiner(_indications, "!", (global_position + Vector2(-1, -30 - flotte)).round(), ABRICOT)
 	for message in _messages:
 		var avance: float = message.age / DUREE_MESSAGE
 		var opacite := clampf((DUREE_MESSAGE - message.age) / 0.4, 0.0, 1.0)
@@ -474,6 +480,42 @@ func _dessiner_poussiere() -> void:
 				Vector2(2 + 2.0 * t, -2 - t), Vector2(0, -3 - 2.0 * t)]
 		for decalage in grains:
 			_poussiere.draw_rect(Rect2((centre + decalage).round(), Vector2.ONE), couleur)
+
+
+## Instinct : un « ! » bref quand il passe le seuil d'alerte (une fois), et la tête tournée vers Mitis à l'arrêt.
+func _surveiller_instinct(delta: float) -> void:
+	_alerte = maxf(_alerte - delta, 0.0)
+	if EtatJoueur.instinct >= Reglages.val("instinct", "seuil_alerte") and _alerte_armee:
+		_alerte = 1.0
+		_alerte_armee = false
+	elif EtatJoueur.instinct < Reglages.val("instinct", "seuil_reset"):
+		_alerte_armee = true
+	if EtatJoueur.instinct >= Reglages.val("instinct", "seuil_alerte") and velocity.length() < 4.0 \
+			and _ramasse <= 0.0 and _dash_reste <= 0.0 and _roulade_reste <= 0.0 and _releve_reste <= 0.0:
+		var mitis := _mitis_proche()
+		if mitis:
+			_regarder_vers(mitis.global_position - global_position)
+
+
+func _mitis_proche() -> Node2D:
+	var meilleure: Node2D = null
+	for mitis in get_tree().get_nodes_in_group("mitis"):
+		if meilleure == null or global_position.distance_to(mitis.global_position) < global_position.distance_to(meilleure.global_position):
+			meilleure = mitis
+	return meilleure
+
+
+## Tourne le héros (sans bouger) vers une direction : le profil l'emporte en diagonale, comme en marchant.
+func _regarder_vers(vers: Vector2) -> void:
+	if absf(vers.x) >= absf(vers.y):
+		regard = "cote"
+		_sprite_jour.flip_h = vers.x < 0
+		_sprite_nuit.flip_h = vers.x < 0
+	else:
+		regard = "bas" if vers.y > 0 else "haut"
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		if sprite.animation != "repos_" + regard:
+			sprite.play("repos_" + regard)
 
 
 func _creer_sprite(variante: String) -> AnimatedSprite2D:

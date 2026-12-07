@@ -20,6 +20,7 @@ func _ready() -> void:
 	add_child(_lumiere)
 	var interface := CanvasLayer.new()
 	add_child(interface)
+	interface.add_child(Instinct.new())   # en premier : sous les jauges et les boutons
 	interface.add_child(Horloge.new())
 	interface.add_child(Jauges.new())
 	interface.add_child(Inventaire.new())
@@ -48,6 +49,22 @@ func _mourir() -> void:
 func _unhandled_input(evenement: InputEvent) -> void:
 	if evenement.is_action_pressed("effacer_sauvegarde"):
 		Sauvegarde.nouvelle_partie(get_tree())
+	elif evenement.is_action_pressed("mitis_fantome"):
+		_basculer_fantome()
+
+
+## F8 (outil de test) : pose une Mitis fantôme 4 cases à droite du héros, ou l'enlève si elle existe.
+func _basculer_fantome() -> void:
+	var existante := get_tree().get_first_node_in_group("mitis")
+	if existante:
+		existante.queue_free()
+		EtatJoueur.message.emit("Mitis fantôme enlevée", Color("E3CD8B"))
+		return
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D
+	var fantome := MitisFantome.new()
+	fantome.position = heros.global_position + Vector2(4 * 16, 0)
+	_zone.add_child(fantome)
+	EtatJoueur.message.emit("Mitis fantôme posée (F8 pour l'enlever)", Color("E3CD8B"))
 
 
 func _process(_delta: float) -> void:

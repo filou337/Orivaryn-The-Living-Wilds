@@ -31,6 +31,18 @@
 		"cout_faim": 1,
 		"cout_soif": 1
 	},
+	"instinct": {
+		"_aide": "Instinct (fiche docs/fiches/instinct.md). montee / montee_repere / descente : points par seconde (sur 100). seuil_alerte : à partir de là, cœur, « ! », pâleur ; seuil_reset : le « ! » ne revient qu'après être redescendu sous ce niveau. voile_max : largeur max du voile en pixels. paleur_max : 0 à 1. battements : secondes entre deux battements (lent au seuil, rapide au maximum). La portée est dans difficulte.json (portee_instinct, en cases).",
+		"montee": 35,
+		"montee_repere": 90,
+		"descente": 12,
+		"seuil_alerte": 50,
+		"seuil_reset": 25,
+		"voile_max": 40,
+		"paleur_max": 0.45,
+		"battement_lent_s": 0.9,
+		"battement_rapide_s": 0.35
+	},
 	"roulade": {
 		"_aide": "Roulade du héros (C à l'arrêt). distance en pixels, durées en secondes. Fiche : docs/fiches/roulade.md",
 		"distance": 32,
