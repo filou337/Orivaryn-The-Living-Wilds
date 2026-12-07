@@ -272,8 +272,8 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [x] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) ........ 2026-12-07 · 68513c6
         [x] fiche (mitis_apparence.md)  [x] dessin  [x] jeu  [x] test
-  [ ] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile)
-        [x] fiche (mitis_apparence.md, mitis_chiffres.md)  [x] dessin  [ ] jeu  [ ] test
+  [x] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile) ... 2026-12-07 · COMMIT
+        [x] fiche (mitis_apparence.md, mitis_chiffres.md)  [x] dessin  [x] jeu  [x] test
   [x] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière .. 2026-12-07 · 68513c6
         [x] fiche (mitis.md, mitis_chiffres.md)  — dessin  [x] jeu  [x] test (F8 fait venir Mitis)
   [~] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge

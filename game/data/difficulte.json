@@ -1,6 +1,8 @@
 {
-	"_aide": "Réglages selon la difficulté. risque_eau : chance (0 à 1) de tomber malade à chaque gorgée d'eau non bouillie. part_gardee : part de l'inventaire conservée (0 à 1). recuperable : le reste reste-t-il sur le lieu de la mort ? vie_max_apres_mort : vie maximale juste après la mort (elle remonte à 100 pendant malus_duree_s secondes). malus_force : intensité du malus (1 = normal, pour les malus à venir). portee_instinct : à combien de cases de Mitis l'instinct commence à monter. degats_mitis : vie perdue quand Mitis touche le héros.",
+	"_aide": "Réglages selon la difficulté. risque_eau : chance (0 à 1) de tomber malade à chaque gorgée d'eau non bouillie. part_gardee : part de l'inventaire conservée (0 à 1). recuperable : le reste reste-t-il sur le lieu de la mort ? vie_max_apres_mort : vie maximale juste après la mort (elle remonte à 100 pendant malus_duree_s secondes). malus_force : intensité du malus (1 = normal, pour les malus à venir). portee_instinct : à combien de cases de Mitis l'instinct commence à monter. degats_mitis : vie perdue quand Mitis touche le héros. oiseau_voit / oiseau_pique : rôle de l'oiseau de Mitis (il voit le héros pour elle / il pique).",
 	"facile": {
+		"oiseau_voit": true,
+		"oiseau_pique": false,
 		"degats_mitis": 30,
 		"portee_instinct": 10,
 		"risque_eau": 0.0,
@@ -11,6 +13,8 @@
 		"malus_duree_s": 120
 	},
 	"moyen": {
+		"oiseau_voit": false,
+		"oiseau_pique": true,
 		"degats_mitis": 40,
 		"portee_instinct": 8,
 		"risque_eau": 0.05,
@@ -21,6 +25,8 @@
 		"malus_duree_s": 180
 	},
 	"difficile": {
+		"oiseau_voit": true,
+		"oiseau_pique": true,
 		"degats_mitis": 55,
 		"portee_instinct": 6,
 		"risque_eau": 0.1,
