@@ -53,18 +53,17 @@ func _unhandled_input(evenement: InputEvent) -> void:
 		_basculer_fantome()
 
 
-## F8 (outil de test) : pose une Mitis fantôme 4 cases à droite du héros, ou l'enlève si elle existe.
+## F8 (outil de test) : pose une Mitis fantôme 4 cases à droite du héros, ou l'enlève si elle existe (sans message).
 func _basculer_fantome() -> void:
 	var existante := get_tree().get_first_node_in_group("mitis")
 	if existante:
 		existante.queue_free()
-		EtatJoueur.message.emit("Mitis fantôme enlevée", Color("E3CD8B"))
 		return
 	var heros := get_tree().get_first_node_in_group("heros") as Node2D
 	var fantome := MitisFantome.new()
 	fantome.position = heros.global_position + Vector2(4 * 16, 0)
 	_zone.add_child(fantome)
-	EtatJoueur.message.emit("Mitis fantôme posée (F8 pour l'enlever)", Color("E3CD8B"))
+
 
 
 func _process(_delta: float) -> void:
