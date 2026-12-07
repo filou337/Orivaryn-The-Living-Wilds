@@ -313,7 +313,7 @@ RÉSUMÉ
   [~] Particules : feu, éclaboussures, poussière de roulade, feuilles
         [x] fiche (feu_de_camp.md, eau.md)  [~] dessin  [~] jeu  [~] test
         Fait : étincelles et fumée du feu, éclaboussures du gué. Reste : roulade, feuilles.
-  [x] Impact de frappe, flash quand on est touché (recul, arrêt sur image, tremblement, bord rouge, chute) · 2026-12-07 · COMMIT
+  [x] Impact de frappe, flash quand on est touché (recul, arrêt sur image, tremblement, bord rouge, chute) · 2026-12-07 · b7d359c
         [x] fiche (impact.md)  [x] dessin  [x] jeu  [x] test
 
   AUDIO  (CC0 / CC-BY seulement, tout noté dans audio/CREDITS.md au moment de l'ajout)
@@ -454,7 +454,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Fin du jeu, générique
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Options : volume, vibration, taille de l'interface, commandes · 2026-12-07 · COMMIT
+  [x] Options : volume, vibration, taille de l'interface, commandes · 2026-12-07 · b7d359c
         [x] fiche (parametres.md, impact.md)  [x] dessin  [x] jeu  [x] test
         Le volume des effets et le tremblement de l'écran s'ajoutent avec les premiers sons.
   [x] PC : changer les touches du clavier (fenêtre Touches des Paramètres) ......... 2026-12-07 · dc808da
