@@ -582,7 +582,7 @@ func _dessiner_indications() -> void:
 		var teinte := Color(1, 1, 1, 0.55) if libre else Color(1.0, 0.55, 0.3, 0.55)
 		_indications.draw_texture(image, zone.pied_de(case) + decalage, teinte)
 	for copeau in _copeaux:
-		_indications.draw_rect(Rect2(copeau.pos.round(), Vector2.ONE), SABLE)
+		_indications.draw_rect(Rect2(copeau.pos.round(), Vector2.ONE), copeau.get("couleur", SABLE))
 	if _frappe_faite and _frappe_reste > Reglages.val("frappe", "duree") / 3.0:
 		# La traînée du coup : un arc papier de 1 px devant lui, le temps de l'image 2.
 		var angle := _direction_regard().angle()
@@ -748,6 +748,7 @@ func _frapper(delta: float) -> void:
 ## (l'oiseau qui pique sur sa tête) est touché quelle que soit la direction.
 func _toucher() -> void:
 	var portee := EtatJoueur.portee_frappe_cases() * 16.0   # 2 cases avec le bâton taillé
+	var touche := false   # la pelle a frappé une souche
 	var devant := _direction_regard()
 	for cible in get_tree().get_nodes_in_group("frappables"):
 		var vers: Vector2 = cible.global_position - global_position
@@ -756,8 +757,26 @@ func _toucher() -> void:
 			continue
 		if vers.length() > 12.0 and absf(devant.angle_to(vers)) > deg_to_rad(70):
 			continue
-		if cible.recevoir_frappe() and cible is Arbre:
-			_coup_bruyant = true
+		var etait_souche: bool = cible is Arbre and cible.etat in ["souche", "pousse"]
+		if cible.recevoir_frappe():
+			if etait_souche and EtatJoueur.tient("pelle"):
+				touche = true   # la pelle a servi sur la souche : on ne creuse pas en plus
+			# Bruit fort : hache sur un arbre, pioche ou pic sur la pierre ; la pelle sur une souche : bruit moyen.
+			if cible is Rocher or (cible is Arbre and cible.etat in ["arbre", "chute"]):
+				_coup_bruyant = true
+	if not touche and EtatJoueur.tient("pelle"):
+		_creuser()
+
+
+## La pelle, sans souche frappée : on creuse la case devant (même si le coup secoue un arbre voisin) (fiche docs/fiches/pioche_pelle.md). Des mottes sautent.
+func _creuser() -> void:
+	var case := case_de_pose()
+	if not zone.creuser(case):
+		return
+	var centre := zone.pied_de(case) - Vector2(0, 5)
+	for i in 4:
+		_copeaux.append({"pos": centre + Vector2(randf_range(-3, 3), 0), "age": 0.0, "couleur": Color("6E4A38"),
+			"vitesse": Vector2(randf_range(-25, 25), randf_range(-35, -15))})
 
 
 ## Perché (ou en train de grimper / de redescendre) : Mitis ne peut pas l'atteindre.

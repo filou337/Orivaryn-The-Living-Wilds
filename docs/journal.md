@@ -119,3 +119,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : l'établi : fabriqué à la main, posé avec un fantôme (papier / abricot), démontable ; onglet « Établi » avec 12 recettes (feu de camp à poser, hache, pioche, pic, couteau, pelle, planche, cordes, colle, gourde, torche longue) ; outils nécessaires non consommés.
 - 2026-12-07 : sac ouvert, les commandes tactiles (joystick, boutons) disparaissent sauf le bouton du sac : « Fabriquer » ne déclenche plus l'élan ou la course.
 - 2026-12-07 : la hache coupe les arbres : 3 / 6 coups, chute, bois (+ branches, écorces), souche, pousse à 3 jours, petit arbre à 6 ; pas les refuges ni le bord.
+- 2026-12-07 : pioche (rochers → pierres, silex ; éclats, case libre), pic (silex, 3 puis se reforme en 2 jours), pelle (arracher les souches, creuser : argile près de l'eau, sinon parfois un ver) ; sac ouvert : plus de commandes tactiles.

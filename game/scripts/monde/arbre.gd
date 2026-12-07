@@ -76,10 +76,12 @@ var _secousse := 0.0              # > 0 : frappé, le feuillage tremble (seconde
 var _pelure: Node2D               # bouleau : la tache claire de l'écorce pelée (cachée tant qu'il a son écorce)
 ## La hache (fiche docs/fiches/hache.md)
 var coupable := false             # réglé par la zone : ni refuge, ni bord de carte
-var etat := "arbre"               # « arbre », « chute » (il tombe), « souche », « pousse »
+var etat := "arbre"               # « arbre », « chute » (il tombe), « souche », « pousse », « arrachee » (pelle)
 var coupe_a := -1.0               # moment (Temps.total) où il a été coupé (-1 : jamais)
 var taille_coupee := ""           # sa taille quand on l'a coupé (pour l'image de la souche)
 var _coups_hache := 0
+var _coups_pelle := 0
+var _forme: CollisionShape2D
 var _souche: Sprite2D
 var _pousse: Sprite2D
 var _copeaux: Array[Dictionary] = []   # { pos, vitesse, age }
@@ -118,6 +120,7 @@ func _ready() -> void:
 	forme.shape = rectangle
 	forme.position = Vector2(0, -rectangle.size.y / 2)
 	add_child(forme)
+	_forme = forme
 	_vent = randf() * 4.0  # chaque arbre ondule à son propre rythme
 	add_to_group("frappables")
 	_prochaine_feuille = randf_range(2.0, 12.0)
@@ -128,7 +131,7 @@ func _process(delta: float) -> void:
 	if etat == "souche" or etat == "pousse":
 		_repousser()
 		return
-	if etat == "chute":
+	if etat == "chute" or etat == "arrachee":
 		return
 	_vent += delta / DUREE_IMAGE_VENT
 	_feuillage.frame = int(_vent) % 4
@@ -175,8 +178,10 @@ func quand_repousse() -> void:
 ## Le héros le frappe : il tremble, quelques feuilles tombent ; au 3e coup, une branche (s'il en reste).
 ## Le bruit : Mitis l'entend de loin le soir et la nuit (elle viendra voir plus tard : voir Mitis.entendre_coup).
 func recevoir_frappe() -> bool:
+	if (etat == "souche" or etat == "pousse") and EtatJoueur.tient("pelle"):
+		return _coup_de_pelle()
 	if etat != "arbre":
-		return false   # souche, pousse : le coup passe à côté
+		return false   # souche, pousse sans pelle, arrachée : le coup passe à côté
 	if coupable and EtatJoueur.tient("hache"):
 		return _coup_de_hache()
 	_secousse = 0.3
@@ -248,19 +253,7 @@ func _donner_bois() -> void:
 		gains["branche"] = int(_r("branches_grand"))
 	if espece == "bouleau":
 		gains["ecorce"] = int(_r("ecorces_bouleau"))
-	var reste := []
-	for id in gains:
-		var nombre := mini(gains[id], EtatJoueur.place_libre(id))
-		if nombre > 0:
-			EtatJoueur.ajouter_objet(id, nombre)
-		if gains[id] - nombre > 0:
-			reste.append({"id": id, "quantite": gains[id] - nombre})
-	EtatJoueur.message.emit("+%d bois" % gains.bois, Color("E3CD8B"))
-	if not reste.is_empty():   # sac plein : un petit baluchon au pied de la souche
-		var baluchon := Baluchon.new(reste)
-		baluchon.position = position + Vector2(0, 8)
-		get_parent().add_child(baluchon)
-		EtatJoueur.message.emit("Sac plein : le reste est au pied de l'arbre", Color("F0BE86"))
+	EtatJoueur.donner_ou_deposer(gains, position + Vector2(0, 8), get_parent())
 
 
 ## Devient une souche (coupé à ce moment-là, à cette taille) ; aussi à la reprise d'une partie.
@@ -271,7 +264,7 @@ func _devenir_souche(quand: float, quelle_taille: String) -> void:
 	_coups_hache = 0
 	_tronc.visible = false
 	_feuillage.visible = false
-	_couche_feuilles.visible = false
+	_feuilles.clear()   # la couche reste visible : elle montre les mottes de terre à la pelle
 	_souche.texture = load("res://assets/sprites/decors/arbres/%s_%s_souche.png" % [espece, quelle_taille])
 	_souche.offset = Vector2(-_souche.texture.get_width() / 2.0, -_souche.texture.get_height())
 	_souche.visible = true
@@ -317,9 +310,37 @@ func _redevenir_arbre() -> void:
 	queue_redraw()
 
 
-## À la reprise d'une partie (zone.gd) : il avait été coupé.
+## À la reprise d'une partie (zone.gd) : il avait été coupé (et peut-être arraché).
 func restaurer(donnees: Dictionary) -> void:
 	_devenir_souche(float(donnees.coupe_a), str(donnees.taille))
+	if donnees.get("arrachee", false):
+		_arracher(false)
+
+
+## Pelle sur la souche (fiche docs/fiches/pioche_pelle.md) : des mottes sautent ; au 3e coup, arrachée.
+func _coup_de_pelle() -> bool:
+	_coups_pelle += 1
+	for i in 4:
+		_copeaux.append({"pos": Vector2(randf_range(-3, 3), -3), "age": 0.0,
+			"vitesse": Vector2(randf_range(-30, 30), randf_range(-35, -15))})
+	if _coups_pelle >= int(Reglages.val("outils", "coups_souche")):
+		EtatJoueur.donner_ou_deposer({"bois": 1}, position + Vector2(0, 8), get_parent())
+		_arracher(true)
+	return true
+
+
+## Arrachée : plus de souche ni de repousse, la case est libre ; un tas de terre reste 1 jour (pas à la reprise).
+func _arracher(tas: bool) -> void:
+	etat = "arrachee"
+	_souche.visible = false
+	_pousse.visible = false
+	_forme.set_deferred("disabled", true)
+	var zone := get_tree().get_first_node_in_group("zone")
+	if zone:
+		zone.liberer(zone.case_de(position + Vector2(0, -4)))
+		if tas:
+			zone.marquer("tas_terre", position + Vector2(0, -2), Reglages.val("outils", "trou_jours"))
+	queue_redraw()
 
 
 func _animer_copeaux(delta: float) -> void:
@@ -368,8 +389,8 @@ func _ajouter_feuille() -> void:
 
 
 func _dessiner_feuilles() -> void:
-	for copeau in _copeaux:
-		_couche_feuilles.draw_rect(Rect2(copeau.pos.round(), Vector2.ONE), Color("E3CD8B"))
+	for copeau in _copeaux:   # copeaux de bois (hache) ou mottes de terre (pelle, sur la souche)
+		_couche_feuilles.draw_rect(Rect2(copeau.pos.round(), Vector2.ONE), Color("E3CD8B") if etat == "arbre" else Color("6E4A38"))
 	var chute: Dictionary = ESPECES[espece].chute
 	for feuille in _feuilles:
 		var opacite := clampf(chute.duree - feuille.age, 0.0, 1.0)
@@ -381,6 +402,8 @@ func _draw() -> void:
 	var rayon := 12.0 if taille == "grand" else 7.0
 	if etat == "souche" or etat == "pousse":
 		rayon = 6.0
+	if etat == "arrachee":
+		return
 	draw_colored_polygon(Decor.ellipse(Vector2(0, -1), rayon, rayon * 0.3), Color("2A2620", 0.3))
 
 

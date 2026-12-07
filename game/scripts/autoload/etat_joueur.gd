@@ -464,6 +464,27 @@ func fabriquer(recette: Dictionary) -> bool:
 	return true
 
 
+## Donne ces objets ({ id: nombre }) : dans le sac ; ce qui ne rentre pas va dans un petit baluchon posé à ce
+## point (Action pour le reprendre). Fiches hache.md, pioche_pelle.md.
+func donner_ou_deposer(gains: Dictionary, point: Vector2, monde: Node) -> void:
+	var reste := []
+	var texte := []
+	for id in gains:
+		var nombre := mini(int(gains[id]), place_libre(id))
+		if nombre > 0:
+			ajouter_objet(id, nombre)
+		if int(gains[id]) - nombre > 0:
+			reste.append({"id": id, "quantite": int(gains[id]) - nombre})
+		var fiche := Reglages.objet(id)
+		texte.append("+%d %s" % [int(gains[id]), fiche.get("nom" if int(gains[id]) == 1 else "pluriel", id)])
+	message.emit("  ".join(texte), PAPIER)
+	if not reste.is_empty():
+		var baluchon := Baluchon.new(reste)
+		baluchon.position = point
+		monde.add_child(baluchon)
+		message.emit("Sac plein : le reste est posé au sol", Color("F0BE86"))
+
+
 ## Tient-on cet objet dans une main (la hache pour couper, fiche docs/fiches/hache.md) ?
 func tient(id: String) -> bool:
 	return mains.gauche.get("id", "") == id or mains.droite.get("id", "") == id

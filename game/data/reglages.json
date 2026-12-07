@@ -77,6 +77,22 @@
 		"battement_lent_s": 0.9,
 		"battement_rapide_s": 0.35
 	},
+	"outils": {
+		"_aide": "Pioche, pic, pelle (fiche docs/fiches/pioche_pelle.md). coups_* : coups nécessaires. pierres_* / silex_gros : ce que donne un rocher cassé. silex_max : silex par affleurement avant qu'il soit épuisé ; silex_jours : il se reforme. coups_trou : coups de pelle pour un trou ; eau_argile_cases : de l'eau si près donne de l'argile ; sinon chance_ver. trou_jours : le trou (et le tas de terre d'une souche) disparaît.",
+		"coups_rocher_moyen": 4,
+		"coups_gros_rocher": 8,
+		"pierres_moyen": 4,
+		"pierres_gros": 8,
+		"silex_gros": 1,
+		"silex_max": 3,
+		"silex_jours": 2,
+		"coups_souche": 3,
+		"coups_trou": 3,
+		"eau_argile_cases": 2,
+		"chance_ver": 0.33,
+		"trou_jours": 1,
+		"oiseaux_cases": 6
+	},
 	"hache": {
 		"_aide": "La hache coupe les arbres (fiche docs/fiches/hache.md). coups_petit / coups_grand : coups pour l'abattre. bois_petit / bois_grand, branches_grand, ecorces_bouleau : ce qu'il donne. pousse_jours / arbre_jours : la souche donne une pousse, puis un petit arbre. oiseaux_cases : les oiseaux posés si près s'envolent à chaque coup.",
 		"coups_petit": 3,
