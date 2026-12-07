@@ -235,8 +235,8 @@ RÉSUMÉ
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
   [ ] Couper (hache), casser (pioche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Tenir la torche (marche + repos avec torche)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Tenir la torche (marche + repos avec torche) ................... 2026-12-07 · COMMIT
+        [x] fiche (torche.md)  [x] dessin  [x] jeu  [x] test
   [x] Grimper à l'arbre-refuge, rester perché, redescendre ......... 2026-12-07 · 80cf7ce
         [x] fiche (arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [ ] Touché (dégât), mort (animation)
@@ -252,8 +252,8 @@ RÉSUMÉ
   [ ] Outils : hache, pioche ; récolte selon l'outil
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Lumière : torche, feu, obscurité des grottes
-        [x] fiche (feu_de_camp.md)  [~] dessin  [~] jeu  [ ] test
-        Fait : halo du feu la nuit. Reste : torche, obscurité des grottes.
+        [x] fiche (feu_de_camp.md, torche.md)  [~] dessin  [~] jeu  [~] test
+        Fait : halo du feu et de la torche la nuit (torche : COMMIT). Reste : obscurité des grottes.
   [ ] Passage surface ↔ grotte (changement de scène, l'état du joueur suit)
         [ ] fiche  — dessin  [ ] jeu  [ ] test
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
@@ -283,7 +283,7 @@ RÉSUMÉ
   [x] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge · 2026-12-07 · 80cf7ce
         [x] fiche (mitis.md, arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [~] Fuit la lumière (torche, feu, lanterne) ; n'entre pas dans le cercle d'un feu allumé
-        [x] fiche (mitis_chiffres.md)  — dessin  [~] jeu (feu fait ; torche à venir)  [~] test
+        [x] fiche (mitis_chiffres.md, torche.md)  — dessin  [~] jeu (feu et torche faits ; lanterne plus tard)  [x] test
   [ ] Sons : bruissements, souffle, cri d'attaque
         [ ] fiche  — dessin  [ ] jeu  [ ] test
 
@@ -304,9 +304,8 @@ RÉSUMÉ
 
   [ ] Instinct : bord d'écran qui s'assombrit, pulsation
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [~] Halo de la torche et du feu, nuit teintée
-        [x] fiche (feu_de_camp.md, cycle_jour_nuit.md)  [x] dessin  [~] jeu  [x] test
-        Fait : nuit teintée, halo du feu. Reste : halo de la torche.
+  [x] Halo de la torche et du feu, nuit teintée · 2026-12-07 · COMMIT
+        [x] fiche (feu_de_camp.md, cycle_jour_nuit.md, torche.md)  [x] dessin  [x] jeu  [x] test
   [~] Particules : feu, éclaboussures, poussière de roulade, feuilles
         [x] fiche (feu_de_camp.md, eau.md)  [~] dessin  [~] jeu  [~] test
         Fait : étincelles et fumée du feu, éclaboussures du gué. Reste : roulade, feuilles.
@@ -388,8 +387,8 @@ RÉSUMÉ
 
   [ ] Gourde (transporter de l'eau)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Torche (lumière, éloigne les créatures, s'use)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Torche (lumière, éloigne les créatures, s'use) · 2026-12-07 · COMMIT
+        [x] fiche (torche.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu ; fabrication à la main : à venir)
   [ ] Hache (couper le bois)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Bâton / lance (la frappe)

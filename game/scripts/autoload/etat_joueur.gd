@@ -50,6 +50,9 @@ var malus_vie_depart := JAUGE_MAX
 ## Le sac : une liste de places. Chaque place est vide ({}) ou contient {"id": "pierre", "quantite": 3}.
 ## Nombre de places : reglages.json, section "inventaire". Pile maximale par objet : objets.json.
 var sac: Array[Dictionary] = []
+## Les deux mains (fiche docs/fiches/torche.md) : chacune est une place, comme dans le sac.
+## Une torche : {"id": "torche", "quantite": 1, "reste": secondes qu'elle peut encore brûler, "allumee": vrai/faux}.
+var mains := {"gauche": {}, "droite": {}}
 
 
 func _ready() -> void:
@@ -86,9 +89,22 @@ func _process(delta: float) -> void:
 	modifier_jauges(delta_vie,
 		-JAUGE_MAX / (_r("faim_jours") * jour) * vitesse * dt,
 		-JAUGE_MAX / (_r("soif_jours") * jour) * vitesse * dt)
+	_bruler_torches(dt)
 	if vie <= 0.0:
 		en_vie = false
 		mort.emit()
+
+
+## Les torches allumées tenues en main s'usent ; usée jusqu'au bout, une torche disparaît.
+func _bruler_torches(dt: float) -> void:
+	for main in mains:
+		var place: Dictionary = mains[main]
+		if place.get("allumee", false):
+			place.reste = float(place.reste) - dt
+			if place.reste <= 0.0:
+				mains[main] = {}
+				message.emit("La torche s'éteint", ABRICOT)
+				inventaire_change.emit()
 
 
 ## Faim ou soif sous le seuil bas : le heros marche moins vite et ne peut plus courir.
@@ -150,6 +166,17 @@ func vider_sac_a_la_mort() -> Array:
 			sac[i] = {}
 		else:
 			place.quantite = garde
+	# Ce qu'on tient compte comme le sac (une torche : 1 objet ; elle s'éteint).
+	for main in mains:
+		var tenu: Dictionary = mains[main]
+		if tenu.is_empty():
+			continue
+		if tenu.has("allumee"):
+			tenu.allumee = false
+		if ceili(int(tenu.quantite) * part) == 0:
+			if recuperable:
+				laisse.append(tenu.duplicate())
+			mains[main] = {}
 	inventaire_change.emit()
 	return laisse
 
@@ -183,12 +210,13 @@ func reinitialiser() -> void:
 	en_vie = true
 	for i in sac.size():
 		sac[i] = {}
+	mains = {"gauche": {}, "droite": {}}
 	inventaire_change.emit()
 
 
 ## Pour la sauvegarde.
 func vers_dict() -> Dictionary:
-	return {"difficulte": difficulte, "vie": vie, "faim": faim, "soif": soif, "malade": malade, "sac": sac, "dernier_feu": dernier_feu,
+	return {"difficulte": difficulte, "vie": vie, "faim": faim, "soif": soif, "malade": malade, "sac": sac, "mains": mains, "dernier_feu": dernier_feu,
 		"vie_max": vie_max, "malus_reste": malus_reste, "malus_duree": malus_duree, "malus_vie_depart": malus_vie_depart}
 
 
@@ -207,7 +235,10 @@ func depuis_dict(donnees: Dictionary) -> void:
 	for i in sac.size():
 		sac[i] = {}
 		if i < places.size() and not places[i].is_empty():
-			sac[i] = {"id": places[i].id, "quantite": int(places[i].quantite)}   # le JSON rend des décimaux
+			sac[i] = _place_lue(places[i])
+	var tenus: Dictionary = donnees.get("mains", {})
+	for main in mains:
+		mains[main] = _place_lue(tenus.get(main, {}))
 	en_vie = true
 	inventaire_change.emit()
 	jauges_changees.emit()
@@ -266,6 +297,125 @@ func quantite(id: String) -> int:
 		if not place.is_empty() and place.id == id:
 			total += int(place.quantite)
 	return total
+
+
+## Une place relue dans la sauvegarde : le JSON rend des décimaux, la quantité redevient un entier.
+func _place_lue(place: Dictionary) -> Dictionary:
+	if place.is_empty():
+		return {}
+	var copie := place.duplicate()
+	copie.quantite = int(place.quantite)
+	return copie
+
+
+## Range une place entière (une torche, avec ce qui lui reste) dans le sac. Renvoie false si le sac est plein.
+func ajouter_place(place: Dictionary) -> bool:
+	if not place.has("reste"):
+		return ajouter_objet(place.id, int(place.quantite))
+	for i in sac.size():
+		if sac[i].is_empty():
+			sac[i] = place
+			inventaire_change.emit()
+			return true
+	return false
+
+
+## Le nom de l'icône d'une place : une torche éteinte a la sienne.
+func icone(place: Dictionary) -> String:
+	return place.id + "_eteinte" if place.has("allumee") and not place.allumee else place.id
+
+
+## Tient l'objet de la place `i` du sac dans une main (« gauche » ou « droite »). Ce que la main tenait
+## retourne dans le sac (à sa place si elle se libère : les deux s'échangent).
+func placer_en_main(i: int, main: String) -> void:
+	var place: Dictionary = sac[i]
+	if place.is_empty() or not Reglages.objet(place.id).get("placable", false):
+		return
+	var ancien: Dictionary = mains[main]
+	# La place du sac ne se libère pas (une pile de plusieurs) : il faut de la place pour ce que la main tenait.
+	if not ancien.is_empty() and int(place.quantite) > 1 and not _a_de_la_place(ancien):
+		message.emit("Sac plein", ABRICOT)
+		return
+	var pris := place.duplicate()
+	pris.quantite = 1
+	if int(place.quantite) > 1:
+		place.quantite = int(place.quantite) - 1
+	else:
+		sac[i] = {}
+	if not ancien.is_empty():
+		if ancien.has("allumee"):
+			ancien.allumee = false   # rangée dans le sac, une torche s'éteint
+		if sac[i].is_empty():
+			sac[i] = ancien          # les deux s'échangent
+		else:
+			ajouter_place(ancien)
+	mains[main] = pris
+	inventaire_change.emit()
+
+
+func _a_de_la_place(place: Dictionary) -> bool:
+	if place.has("reste"):
+		return sac.any(func(p): return p.is_empty())
+	return place_libre(place.id) >= int(place.quantite)
+
+
+## Range l'objet tenu dans une main. Renvoie false (il reste en main) si le sac est plein.
+func ranger_main(main: String) -> bool:
+	var tenu: Dictionary = mains[main]
+	if tenu.is_empty():
+		return false
+	var copie := tenu.duplicate()
+	if copie.has("allumee"):
+		copie.allumee = false   # rangée dans le sac, une torche s'éteint
+	if not ajouter_place(copie):
+		message.emit("Sac plein", ABRICOT)
+		return false
+	mains[main] = {}
+	return true
+
+
+## La main qui tient une torche allumée ("" : aucune).
+func main_torche_allumee() -> String:
+	for main in mains:
+		if mains[main].get("allumee", false):
+			return main
+	return ""
+
+
+## Près d'un feu : y a-t-il de quoi allumer une torche (une torche éteinte en main, ou une branche) ?
+func peut_allumer_torche() -> bool:
+	for main in mains:
+		if mains[main].get("id", "") == "torche" and not mains[main].allumee:
+			return true
+	return quantite("branche") > 0
+
+
+## Près d'un feu : rallume la torche éteinte tenue ; sinon une branche devient une torche allumée,
+## dans une main libre (gauche d'abord), ou dans le sac, éteinte, si les deux mains sont prises.
+func allumer_torche() -> void:
+	for main in mains:
+		if mains[main].get("id", "") == "torche" and not mains[main].allumee:
+			mains[main].allumee = true
+			message.emit("Torche allumée", PAPIER)
+			inventaire_change.emit()
+			return
+	if quantite("branche") == 0:
+		return
+	var torche := {"id": "torche", "quantite": 1, "reste": Reglages.val("torche", "duree_s"), "allumee": true}
+	for main in ["gauche", "droite"]:
+		if mains[main].is_empty():
+			retirer_objet("branche", 1)
+			mains[main] = torche
+			message.emit("Torche allumée", PAPIER)
+			inventaire_change.emit()
+			return
+	torche.allumee = false
+	retirer_objet("branche", 1)
+	if ajouter_place(torche):
+		message.emit("Mains pleines : torche dans le sac", ABRICOT)
+	else:
+		ajouter_objet("branche", 1)
+		message.emit("Sac plein", ABRICOT)
 
 
 ## Retire des objets (en vidant les dernières places d'abord). Renvoie false s'il n'y en a pas assez.

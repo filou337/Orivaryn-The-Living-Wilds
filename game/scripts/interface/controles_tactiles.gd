@@ -87,6 +87,9 @@ func _input(evenement: InputEvent) -> void:
 			var cote_joystick: bool = evenement.position.x < get_viewport_rect().size.x / 2
 			if Parametres.val("gaucher"):
 				cote_joystick = not cote_joystick
+			var jauges := get_tree().get_first_node_in_group("jauges")
+			if jauges and jauges.sur_une_main(evenement.position):
+				sur_bouton = true   # les places des mains (en haut à gauche) : pas le joystick
 			if not sur_bouton and _doigt_joystick == -1 and cote_joystick:
 				_doigt_joystick = evenement.index
 				_centre = evenement.position

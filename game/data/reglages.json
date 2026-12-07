@@ -85,6 +85,13 @@
 		"trace_tous_les_cases": 2,
 		"traces_max": 40
 	},
+	"torche": {
+		"_aide": "La torche (fiche docs/fiches/torche.md). duree_s : combien de secondes elle brûle, tenue allumée. halo_cases : rayon de sa lumière. fin_s : les dernières secondes, le halo rétrécit et vacille. allumer_s : temps à tenir Action près d'un feu pour l'allumer. Mitis garde ses distances : distance_torche_cases (section mitis).",
+		"duree_s": 180,
+		"halo_cases": 2.5,
+		"fin_s": 30,
+		"allumer_s": 0.5
+	},
 	"refuge": {
 		"_aide": "Arbre-refuge (fiche docs/fiches/arbre_refuge.md). montee_s / descente_s : temps pour grimper / redescendre. zoom : la vue s'élargit de combien, perché (1,25 = 1,25 fois plus de carte).",
 		"montee_s": 0.6,
