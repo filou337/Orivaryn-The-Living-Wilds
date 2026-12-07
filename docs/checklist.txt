@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 2 / 68 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io ......... 3 / 68 faits, 9 en partie
   PARTIE 3 — V1 PC ................ 1 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                2 / 68 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io                                                3 / 68 faits, 9 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -225,9 +225,8 @@ RÉSUMÉ
 
   [ ] Roulade (esquive, invulnérable pendant la roulade)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Dash : élan rapide pour aller plus vite ou esquiver (en plus de la roulade) — idée du 2026-12-07
-        [~] fiche (notée dans course_heros.md ; coût, durée, distance, touche à décider)  [ ] dessin  [ ] jeu  [ ] test
-        Effets voulus : images fantômes, traits de vitesse, gros nuage de poussière au départ et à l'arrivée.
+  [x] Dash : élan de 3 cases (C / bouton >>>), fantômes, traits de vitesse, poussière ... 2026-12-07 · db3b7b4
+        [x] fiche (dash.md)  [x] dessin  [x] jeu  [x] test
   [ ] Frappe (une attaque)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Couper (hache), casser (pioche)
@@ -655,7 +654,6 @@ RÉSUMÉ
   (?) La garde (se protéger) : dans plus-tard.md, sauf si frappe et roulade ne suffisent pas en test.
   (?) Sous l'eau (1.1) : nager, plonger, respiration ?
   (?) Silex : se récolte à la main, ou seulement avec la pioche ?
-  (?) Dash : que coûte-t-il (faim, soif, temps de recharge) ? Quelle distance, quelle touche / quel bouton ?
 
   Corrigé en passant : l'ancienne checklist avait coché « Audio : boire, manger, fabriquer, feu qui
   crépite » alors que le jeu n'a encore aucun son. C'est décoché (PARTIE 2, AUDIO).

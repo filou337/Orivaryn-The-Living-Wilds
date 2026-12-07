@@ -98,3 +98,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : Entrée ouvre les Paramètres et valide la ligne choisie.
 - 2026-12-07 : changement des touches du clavier dans les Paramètres (deux touches par commande, échange, touches réservées).
 - 2026-12-07 : marche corrigée (membres qui se détachaient de profil) ; vraie animation de course + poussière ; dash noté pour la démo.
+- 2026-12-07 : dash (3 cases, C / bouton >>>, recharge 1 s, fantômes, traits, poussière).
