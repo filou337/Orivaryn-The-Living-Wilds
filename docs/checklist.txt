@@ -273,9 +273,9 @@ RÉSUMÉ
   [~] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) + son oiseau — dessinées le 2026-12-07
         [x] fiche (mitis_apparence.md)  [x] dessin  [ ] jeu  [ ] test
   [ ] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile)
-        [~] fiche (mitis_apparence.md : rôle décidé, chiffres à faire)  [x] dessin  [ ] jeu  [ ] test
+        [x] fiche (mitis_apparence.md, mitis_chiffres.md)  [x] dessin  [ ] jeu  [ ] test
   [ ] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière
-        [ ] fiche  — dessin  [ ] jeu  [ ] test
+        [x] fiche (mitis.md, mitis_chiffres.md : chiffres validés le 2026-12-07)  — dessin  [ ] jeu  [ ] test
   [ ] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Fuit la lumière (torche, feu, lanterne) ; n'entre pas dans le cercle d'un feu allumé
