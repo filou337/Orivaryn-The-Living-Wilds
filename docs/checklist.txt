@@ -16,8 +16,8 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 63 / 74 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 0 / 65 faits, 9 en partie
-  PARTIE 3 — V1 PC ................ 0 / 53 faits, 2 en partie
+  PARTIE 2 — DÉMO itch.io ......... 1 / 67 faits, 9 en partie
+  PARTIE 3 — V1 PC ................ 0 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -208,7 +208,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                0 / 65 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io                                                1 / 67 faits, 9 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -255,6 +255,8 @@ RÉSUMÉ
         [x] fiche (mort_reapparition.md)  — dessin  [ ] jeu  [ ] test
   [ ] Menu principal (Continuer / Nouvelle partie / Paramètres / Quitter)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] PC : ouvrir les Paramètres avec Entrée (en plus d'Échap et P) — idée du 2026-12-07, au cas où
+        [ ] fiche (parametres.md à compléter)  — dessin  [ ] jeu  [ ] test
 
   LA CRÉATURE CACHÉE (signature du jeu, craint la lumière)
 
@@ -275,13 +277,14 @@ RÉSUMÉ
 
   INTERFACE
 
-  [ ] Jauges finales en pixel art (?)
-        [x] fiche (jauges_survie.md)  [~] dessin  [x] jeu  [x] test
-        Les icônes actuelles sont déjà en pixel art : à considérer comme fait ? (voir QUESTIONS)
+  [x] Jauges finales en pixel art (les icônes cœur, pain, goutte sont gardées) ...... 2026-12-06 · f5a8b3d (validé le 2026-12-07)
+        [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
   [ ] Fenêtre de fabrication
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Écran de mort (à la place du fondu noir provisoire), écran de chargement
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Police libre (licence OFL) à la place de la police maison 3 × 5 (décidé le 2026-12-07)
+        [ ] fiche (choix de la police, noté dans audio/CREDITS.md)  — dessin  [ ] jeu  [ ] test
   [ ] Écran titre « Orivaryn · Hushwild »
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
@@ -405,7 +408,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         0 / 53 faits, 2 en partie
+  PARTIE 3 — V1 PC                                                         0 / 54 faits, 2 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -437,6 +440,8 @@ RÉSUMÉ
   [~] Options : volume, vibration, taille de l'interface, commandes
         [x] fiche (parametres.md)  [x] dessin  [~] jeu  [x] test
         Fait : tout sauf le volume (le son n'existe pas encore).
+  [ ] PC : changer les touches de commande du jeu (dans les Paramètres) — idée du 2026-12-07, au cas où
+        [ ] fiche (parametres.md à compléter)  [ ] dessin  [ ] jeu  [ ] test
   [ ] Équilibrage dans les fichiers de données
         — fiche  — dessin  [ ] jeu  [ ] test
 
@@ -639,10 +644,6 @@ RÉSUMÉ
   QUESTIONS OUVERTES (à trancher ensemble le moment venu)
 ================================================================================
 
-  (?) Police : l'ancienne checklist prévoyait « une police pixel sous licence OFL ». On a fait une police
-      maison (3 × 5, pas de licence à gérer). La garder pour la démo, ou en chercher une autre ?
-  (?) Jauges : les icônes actuelles (cœur, pain, goutte) sont déjà en pixel art. Considérer
-      « jauges finales en pixel art » comme fait, ou les redessiner pour la démo ?
   (?) La créature cachée : apparence, habitat, ce qu'elle cherche (sa fiche, au début de la démo).
   (?) Objets de progression : clés, offrandes aux ruines ? (V1)
   (?) La garde (se protéger) : dans plus-tard.md, sauf si frappe et roulade ne suffisent pas en test.
@@ -664,5 +665,7 @@ RÉSUMÉ
   sanglier en V1, grizzly après · zones : Lisière → Bois-Noir → Marais des Brumes.
   Zones de rangement de cette checklist : Partout, Surface, Sous-sol, Sous l'eau (1.1). Pas de mine
   (idée notée dans plus-tard.md) — décidé le 2026-12-07.
+  Police : une police libre (OFL) remplacera la police maison pour la démo — décidé le 2026-12-07.
+  Jauges : les icônes actuelles (cœur, pain, goutte) sont les jauges finales — décidé le 2026-12-07.
   Identifiant Android com.orivaryn.hushwild (validé le 2026-12-06, définitif une fois publié).
   Cette checklist (docs/checklist.txt) remplace docs/checklist.md depuis le 2026-12-07.
