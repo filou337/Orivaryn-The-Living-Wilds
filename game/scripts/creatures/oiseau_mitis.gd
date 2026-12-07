@@ -94,8 +94,8 @@ func recevoir_frappe() -> bool:
 
 ## Il voit le héros : assez près, pas caché dans les herbes hautes, pas dans la lumière d'un feu.
 func _voit(heros: Heros) -> bool:
-	if heros.est_perche():
-		return false   # caché dans le feuillage de l'arbre-refuge
+	if heros.est_perche() or heros.dans_cabane():
+		return false   # caché dans le feuillage de l'arbre-refuge, ou dans la cabane
 	if global_position.distance_to(heros.global_position) > Reglages.val("oiseau_mitis", "vue_cases") * CASE:
 		return false
 	for herbes in get_tree().get_nodes_in_group("herbes_hautes"):

@@ -269,7 +269,7 @@ func _clac() -> void:
 ## La fosse et le héros : en marchant, il la contourne ; en courant, il tombe dedans et en ressort.
 func _fosse_et_heros() -> void:
 	var heros := get_tree().get_first_node_in_group("heros") as Heros
-	if heros == null or heros.est_perche():
+	if heros == null or heros.est_perche() or heros.dans_cabane():
 		return
 	var centre := global_position + Vector2(0, -4)
 	var ecart := heros.global_position - centre

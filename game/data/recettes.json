@@ -5,6 +5,7 @@
 		{"id": "corde", "a_la_main": true, "ingredients": {"fibres": 3}, "donne": "corde", "quantite": 1, "duree_s": 2},
 		{"id": "corde_laine", "a_la_main": true, "ingredients": {"laine": 2}, "donne": "corde", "quantite": 1, "duree_s": 2},
 		{"id": "baton_taille", "a_la_main": true, "ingredients": {"branche": 1, "pierre": 1}, "donne": "baton_taille", "quantite": 1, "duree_s": 2},
+		{"id": "plan_cabane", "a_la_main": true, "ingredients": {"branche": 4, "corde": 1}, "donne": "plan_cabane", "quantite": 1, "duree_s": 2},
 		{"id": "etabli", "a_la_main": true, "ingredients": {"bois": 4, "corde": 2, "pierre": 2}, "donne": "etabli", "quantite": 1, "duree_s": 4},
 		{"id": "feu_de_camp", "etabli": true, "ingredients": {"pierre": 6, "bois": 3}, "donne": "feu_de_camp", "quantite": 1, "duree_s": 4},
 		{"id": "hache", "etabli": true, "ingredients": {"baton_taille": 1, "pierre": 2, "corde": 1}, "donne": "hache", "quantite": 1, "duree_s": 4},

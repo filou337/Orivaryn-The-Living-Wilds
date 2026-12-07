@@ -60,6 +60,8 @@ var _feu_portee := 0.0            # la portée de sa lumière à ce moment-là
 var _angle_tour := 0.0            # au pied d'un arbre-refuge : où elle en est de son tour
 var _gratte := false              # au pied d'un arbre-refuge : elle gratte le tronc (sinon elle tourne)
 var _tour_minuteur := 0.0
+var _nuit_cabane := false        # cette nuit, la visite à la cabane a déjà été tirée au sort
+var _visite_reste := 0.0         # > 0 : elle va gratter aux murs de la cabane (secondes qui restent)
 # Indices (fiche docs/fiches/indices_mitis.md)
 var _derniere_pos := Vector2.INF  # pour mesurer la distance parcourue (empreintes)
 var _distance_trace := 0.0
@@ -123,6 +125,10 @@ func _process(delta: float) -> void:
 			_repoussee = true
 			_aller(Etat.RECULE)
 	_laisser_indices(heros, delta)
+	if _visiter_cabane(heros, delta):
+		en_signal = false
+		_mettre_a_jour_sprites()
+		return
 	# Le héros est perché tout près : elle tourne au pied de l'arbre, tant que dure sa poursuite.
 	if heros and heros.est_perche() and _poursuite_reste > 0.0 and etat in [Etat.APPROCHE, Etat.CHERCHE] \
 			and global_position.distance_to(heros.global_position) < 4 * CASE:
@@ -241,6 +247,8 @@ func entendre_fleche(point: Vector2) -> void:
 
 ## Elle entend le héros ? Ça dépend de ce qu'il fait (immobile, marche, course / dash, récolte).
 func _entend(heros: Heros) -> bool:
+	if heros.dans_cabane():
+		return false   # fiche docs/fiches/cabane.md
 	var cle: String = "alerte_recolte" if heros.ramasse_en_cours() else \
 		["alerte_immobile", "alerte_marche", "alerte_course"][heros.bruit]
 	return global_position.distance_to(heros.global_position) < _r(cle) * CASE
@@ -250,7 +258,7 @@ func _entend(heros: Heros) -> bool:
 ## (ensuite il ne l'arrête plus : il lui a seulement fait perdre quelques secondes).
 func _peut_attaquer(heros: Heros) -> bool:
 	return global_position.distance_to(heros.global_position) <= _r("signal_cases") * CASE \
-		and not heros.est_perche() and not heros.torche_allumee() \
+		and not heros.est_perche() and not heros.torche_allumee() and not heros.dans_cabane() \
 		and (_repoussee or not _dans_la_lumiere(heros.global_position))
 
 
@@ -337,6 +345,67 @@ func _tourner_au_pied(heros: Heros, delta: float) -> void:
 	_jouer("rode")
 
 
+## Le héros est dans la cabane, la nuit (fiche docs/fiches/cabane.md) : une fois par nuit, une chance qu'elle vienne
+## tourner autour et gratter aux murs pendant mitis_visite_s ; jamais si le feu de la cheminée brûle.
+## Renvoie true tant qu'elle s'en occupe (le reste de son comportement attend).
+func _visiter_cabane(heros: Heros, delta: float) -> bool:
+	if not _est_nuit():
+		_nuit_cabane = false
+		_visite_reste = 0.0
+		return false
+	var cabane := zone.cabane
+	if heros == null or not heros.dans_cabane() or not is_instance_valid(cabane) or cabane.feu_allume:
+		_visite_reste = 0.0   # il est sorti (elle est tout près : la suite est son comportement habituel)
+		return false
+	if not _nuit_cabane:
+		_nuit_cabane = true
+		if randf() < Reglages.val("cabane", "mitis_chance"):
+			_visite_reste = Reglages.val("cabane", "mitis_visite_s")
+	if _visite_reste <= 0.0 or not visible or not etat in [Etat.CACHEE, Etat.RODE, Etat.APPROCHE, Etat.CHERCHE]:
+		return false
+	_visite_reste -= delta
+	if _visite_reste <= 0.0:
+		_aller(Etat.RODE)   # elle repart rôder ailleurs
+		return false
+	etat = Etat.APPROCHE
+	if global_position.distance_to(cabane.centre()) > 3.5 * CASE:
+		_cible = cabane.porte() + Vector2(0, 8)   # elle vient jusque devant la porte
+		_marcher(_r("vitesse_approche"), delta)
+		_angle_tour = (global_position - cabane.centre()).angle()   # elle commencera son tour de là
+		return true
+	_gratter_cabane(cabane, delta)
+	return true
+
+
+## Autour de la cabane : 3 s à tourner (une ellipse autour des murs), puis 1 s à gratter le mur (elle tremble ;
+## on l'entend, l'écran tremble un peu), et ainsi de suite.
+func _gratter_cabane(cabane: Cabane, delta: float) -> void:
+	var centre := cabane.centre()
+	_tour_minuteur -= delta
+	if _tour_minuteur <= 0.0:
+		_gratte = not _gratte
+		_tour_minuteur = 1.0 if _gratte else 3.0
+		if _gratte:
+			Sons.jouer("bois_leger")
+			Impact.trembler(1.0, 0.3)
+	if _gratte:
+		_direction = (centre - global_position).normalized()
+		_jouer("rode")
+		var tremble := roundf(sin(Time.get_ticks_msec() / 25.0))
+		_corps.position.x = tremble
+		_yeux.position.x = tremble
+		return
+	_corps.position.x = 0.0
+	_yeux.position.x = 0.0
+	_angle_tour += 0.6 * delta
+	var point := centre + Vector2(cos(_angle_tour) * 38.0, sin(_angle_tour) * 34.0)
+	var pas := (point - global_position).limit_length(_r("vitesse_rode") * 1.5 * delta)
+	if pas.length() > 0.01 and zone.praticable_mitis(global_position + pas):
+		global_position += pas
+		_direction = pas.normalized()
+	_jouer("rode")
+
+
 ## Commence (ou continue) une poursuite vers `point`. Le temps de poursuite ne repart pas à zéro tant
 ## qu'elle n'a pas fini (renoncé, perdu la trace, ou attaqué).
 func _poursuivre(point: Vector2) -> void:
@@ -406,7 +475,7 @@ func _bondir(heros: Heros, delta: float) -> void:
 	var suivant := global_position + _direction * vitesse * delta
 	if zone.praticable_mitis(suivant):
 		global_position = suivant
-	if heros and EtatJoueur.en_vie and not _a_touche and not heros.est_perche() \
+	if heros and EtatJoueur.en_vie and not _a_touche and not heros.est_perche() and not heros.dans_cabane() \
 			and global_position.distance_to(heros.global_position) < PORTEE_TOUCHE:
 		_a_touche = true
 		if heros.recevoir_coup(Reglages.difficulte("degats_mitis"), _direction, _r("projection_cases") * CASE):

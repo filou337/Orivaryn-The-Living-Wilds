@@ -32,6 +32,7 @@ const DUREE_RAMASSE := 0.3     # le temps de se baisser
 # aussitôt, et le jeu dessinerait un rectangle blanc à sa place.
 const IMAGE_ETABLI := preload("res://assets/sprites/decors/etabli.png")
 const IMAGE_FOYER := preload("res://assets/sprites/decors/feu/foyer_eteint.png")
+const IMAGE_PLAN := preload("res://assets/sprites/decors/cabane/cabane_plan.png")
 const DUREE_MESSAGE := 1.2
 const PAPIER := Color("F9F6EF")
 const ABRICOT := Color("F0BE86")
@@ -121,6 +122,8 @@ var _alerte_armee := true              # le « ! » ne revient qu'après que l'i
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
 var _prochaine_eclaboussure := 0.0
 var _cible: Node2D                     # ce qu'on ramasserait / utiliserait en appuyant sur Action
+var _cabane: Cabane                    # la cabane où il est entré (null : dehors). Fiche docs/fiches/cabane.md
+var _forme: CollisionShape2D
 var _point_eau := Vector2.INF          # point d'eau où l'on boirait (Vector2.INF : pas d'eau à portée)
 var _ramasse := 0.0                    # temps restant accroupi
 var _indications: Node2D               # icône « main » et messages, dessinés par-dessus le monde
@@ -137,6 +140,7 @@ func _ready() -> void:
 	forme.shape = rectangle
 	forme.position = Vector2(0, -2.5)
 	add_child(forme)
+	_forme = forme
 	# Deux sprites superposés : cheveux encre (jour) et brun kraft (nuit).
 	# Le sprite de nuit devient opaque peu à peu au crépuscule : les cheveux changent en fondu.
 	_sprite_jour = _creer_sprite("jour")
@@ -186,12 +190,22 @@ func limiter_camera(taille: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not EtatJoueur.en_vie:
+		if _cabane:
+			sortir_cabane()   # mort de faim ou de soif dans la cabane : il réapparaîtra dehors
 		if _refuge:
 			_quitter_refuge()
 		velocity = Vector2.ZERO
 		EtatJoueur.en_course = false
 		_sonne_reste = 0.0
 		_au_sol = false
+		return
+	if _cabane:
+		# Dans la cabane : il ne bouge pas ; c'est le panneau qui reçoit les touches.
+		velocity = Vector2.ZERO
+		bruit = Bruit.IMMOBILE
+		EtatJoueur.en_course = false
+		EtatJoueur.pres_du_feu = false
+		_cible = null
 		return
 	# Invulnérable pendant la roulade, et un instant après un coup reçu.
 	_invuln_reste = maxf(_invuln_reste - delta, 0.0)
@@ -310,6 +324,14 @@ func _physics_process(delta: float) -> void:
 			_commencer_maintien(_cible, 1.0, _cible.demonter)
 		elif _cible is Etabli:
 			_commencer_maintien(_cible, 1.0, _cible.demonter)
+		elif _cible is Cabane:
+			# Appui court : déposer, ou entrer ; tenir : construire (hache), démonter (pioche), reprendre le plan.
+			var duree: float = _cible.duree_maintien()
+			if duree > 0.0:
+				_commencer_maintien(_cible, duree, _cible.maintien_fini)
+			else:
+				_ramasse = DUREE_RAMASSE
+				_cible.interagir()
 		elif _cible is Piege:
 			# Appui court : ramasser, réarmer, appât… (interagir) ; tenir : le reprendre (fiche docs/fiches/pieges.md).
 			_commencer_maintien(_cible, Reglages.val("pieges", "reprendre_s"), _cible.maintien_fini)
@@ -467,7 +489,31 @@ func _commencer_fosse() -> void:
 	_commencer_maintien(fosse, Reglages.val("pieges", "fosse_creuser_s"), fosse.maintien_fini)
 
 
+## Le plan de cabane : la case de sa porte (le milieu du bord avant), pour que les 3 × 3 cases soient devant le héros.
+func case_de_cabane() -> Vector2i:
+	var case := case_de_pose()
+	match regard:
+		"bas":
+			return case + Vector2i(0, 2)
+		"cote":
+			return case + Vector2i(-1 if _sprite_jour.flip_h else 1, 1)
+	return case
+
+
 func _poser() -> void:
+	if _pose_id == "plan_cabane":
+		var case_cabane := case_de_cabane()
+		if is_instance_valid(zone.cabane):
+			_afficher_message("Tu as déjà une cabane", ABRICOT)
+			return
+		if not zone.peut_poser_cabane(case_cabane) or not EtatJoueur.retirer_objet(_pose_id, 1):
+			_afficher_message("Pas ici : il faut 3 × 3 cases libres", ABRICOT)
+			return
+		zone.poser_cabane(case_cabane)
+		_afficher_message("Plan de cabane posé", SABLE)
+		_pose_id = ""
+		_ramasse = DUREE_RAMASSE
+		return
 	var case := case_de_pose()
 	if Piege.est_piege(_pose_id):
 		if not Piege.peut_poser(zone, case) or not EtatJoueur.retirer_objet(_pose_id, 1):
@@ -478,7 +524,7 @@ func _poser() -> void:
 		_pose_id = ""
 		_ramasse = DUREE_RAMASSE
 		return
-	if not zone.case_libre(case):
+	if not zone.case_libre(case) and not (_pose_id == "feu_de_camp" and zone.plancher_libre(case)):
 		_afficher_message("Pas ici", ABRICOT)
 		return
 	if not EtatJoueur.retirer_objet(_pose_id, 1):
@@ -547,7 +593,7 @@ func _animer_torches() -> void:
 		var torche: Sprite2D = _torches[main]
 		var tenu: Dictionary = EtatJoueur.mains[main]
 		var dessin: String = Reglages.objet(tenu.get("id", "")).get("tenu", "")   # objets.json : le dessin tenu
-		torche.visible = dessin != "" and _refuge_etape != "perche"
+		torche.visible = dessin != "" and _refuge_etape != "perche" and _cabane == null
 		if not torche.visible:
 			continue
 		var allumee: bool = tenu.get("allumee", false)
@@ -565,7 +611,7 @@ func _animer_torches() -> void:
 		torche.position = leve + Vector2(int(place[0]) - 11, -19 + tenu_y)
 		move_child(torche, 0 if place[1] else get_child_count() - 1)   # derrière ou devant les sprites du héros
 	var main_allumee := EtatJoueur.main_torche_allumee()
-	_lumiere_torche.enabled = main_allumee != ""
+	_lumiere_torche.enabled = main_allumee != "" and _cabane == null
 	if main_allumee == "":
 		return
 	var reste: float = EtatJoueur.mains[main_allumee].reste
@@ -644,9 +690,14 @@ func _dessiner_indications() -> void:
 	if _pose_id != "":
 		# Le fantôme de l'objet à poser : clair si la place est libre, teinté abricot sinon.
 		var case := case_de_pose()
-		var libre := zone.case_libre(case)
+		var libre := zone.case_libre(case) or (_pose_id == "feu_de_camp" and zone.plancher_libre(case))
 		var image: Texture2D = IMAGE_ETABLI if _pose_id == "etabli" else IMAGE_FOYER
 		var decalage := Vector2(-14, -18) if _pose_id == "etabli" else Vector2(-10, -13)
+		if _pose_id == "plan_cabane":
+			case = case_de_cabane()
+			libre = zone.peut_poser_cabane(case)
+			image = IMAGE_PLAN
+			decalage = Vector2(-26, -76)   # (l'origine de la cabane est au bas de la case, 2 px sous le pied)
 		if Piege.est_piege(_pose_id):
 			libre = Piege.peut_poser(zone, case)
 			image = load("res://assets/sprites/decors/pieges/%s.png" % ("machoires_ouvertes" if _pose_id == "machoires" else _pose_id + "_arme"))
@@ -923,6 +974,51 @@ func _creuser() -> void:
 
 
 ## Perché (ou en train de grimper / de redescendre) : Mitis ne peut pas l'atteindre.
+## Dans la cabane (fiche docs/fiches/cabane.md) : ni Mitis, ni les loups, ni l'ours ne l'atteignent ou ne l'entendent.
+func dans_cabane() -> bool:
+	return _cabane != null
+
+
+## Entre dans la cabane : il disparaît (devant la porte), le panneau s'ouvre.
+func entrer_cabane(cabane: Cabane) -> void:
+	_cabane = cabane
+	position = cabane.porte()
+	velocity = Vector2.ZERO
+	_pose_id = ""
+	_maintien = null
+	_recolte = null
+	regard = "bas"
+	_montrer_corps(false)
+	var inventaire := get_tree().get_first_node_in_group("inventaire")
+	if inventaire and inventaire.ouvert:
+		inventaire.ouvert = false
+		inventaire.visible = false
+	var panneau := get_tree().get_first_node_in_group("panneau_cabane")
+	if panneau:
+		panneau.ouvrir(cabane)
+
+
+## Ressort devant la porte.
+func sortir_cabane() -> void:
+	if _cabane == null:
+		return
+	position = _cabane.porte()
+	_cabane = null
+	_montrer_corps(true)
+	_ramasse = DUREE_RAMASSE   # l'appui qui l'a fait sortir ne doit pas agir aussitôt dehors
+	var panneau := get_tree().get_first_node_in_group("panneau_cabane")
+	if panneau:
+		panneau.fermer()
+
+
+func _montrer_corps(oui: bool) -> void:
+	_sprite_jour.visible = oui
+	_sprite_nuit.visible = oui
+	_poussiere.visible = oui
+	_eau.visible = oui
+	_forme.set_deferred("disabled", not oui)   # les bêtes ne se cognent pas à un héros invisible
+
+
 func est_perche() -> bool:
 	return _refuge != null
 

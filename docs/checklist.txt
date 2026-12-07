@@ -17,7 +17,7 @@ LÉGENDE
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
   PARTIE 2 — DÉMO itch.io ......... 27 / 71 faits, 11 en partie
-  PARTIE 3 — V1 PC ................ 9 / 57 faits, 4 en partie
+  PARTIE 3 — V1 PC ................ 10 / 58 faits, 5 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -425,7 +425,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         9 / 57 faits, 4 en partie
+  PARTIE 3 — V1 PC                                                         10 / 58 faits, 5 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -436,8 +436,9 @@ RÉSUMÉ
 
   HÉROS
 
-  [ ] Dormir au feu de camp (passer la nuit)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Dormir au feu de camp (passer la nuit)
+        [x] fiche (cabane.md)  [x] dessin  [~] jeu  [~] test
+        Fait : dormir dans la cabane · COMMIT. Reste : au feu de camp (à décider).
   [x] Fabriquer (animation courte) · 2026-12-07 · 0cd4e73
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Animations d'ambiance : bâillement, regarder autour (reprendre la mascotte)
@@ -445,6 +446,9 @@ RÉSUMÉ
 
   SYSTÈMES
 
+  [x] Cabane bâtie par étapes (sol, charpente, murs, toit, cheminée) : refuge, dormir, coffre, réapparition ;
+      Mitis gratte aux murs ; démontable · 2026-12-07 · COMMIT
+        [x] fiche (cabane.md)  [x] dessin  [x] jeu  [x] test   (l'intérieur en vue de côté : mise à jour 1.1)
   [ ] Progression : ressource rare → nouvelle zone
         [ ] fiche  — dessin  [ ] jeu  [ ] test
   [~] Repousse des ressources

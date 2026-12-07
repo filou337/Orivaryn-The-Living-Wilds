@@ -26,6 +26,7 @@ func _ready() -> void:
 	interface.add_child(Jauges.new())
 	interface.add_child(Inventaire.new())
 	interface.add_child(ControlesTactiles.new())
+	interface.add_child(PanneauCabane.new())   # après les commandes tactiles : il reçoit les touchers avant elles
 	_voile = ColorRect.new()
 	_voile.color = Color("2A2620", 0.0)
 	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE

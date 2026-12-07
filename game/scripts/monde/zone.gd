@@ -30,6 +30,8 @@ var _sol: Node2D             # les marques au sol (trous, tas de terre), sous to
 var _trous := {}             # case → le trou (MarqueSol)
 var _creuse_case := Vector2i(-1, -1)   # la case qu'on est en train de creuser, et les coups déjà donnés
 var _creuse_coups := 0
+## La cabane du joueur (une seule ; null : aucune). Fiche docs/fiches/cabane.md
+var cabane: Cabane
 
 
 func _ready() -> void:
@@ -181,8 +183,11 @@ func mourir() -> void:
 	sauvegarder()   # sinon, en quittant le jeu, on retrouverait la partie d'avant la mort
 
 
-## Juste devant le dernier feu allumé ou nourri ; s'il n'y en a pas : le point de départ (@).
+## Devant la porte de la cabane si elle est finie (fiche docs/fiches/cabane.md) ; sinon juste devant le dernier
+## feu allumé ou nourri ; s'il n'y en a pas : le point de départ (@).
 func point_de_reapparition() -> Vector2:
+	if is_instance_valid(cabane) and cabane.finie():
+		return cabane.porte()
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feu.identifiant == EtatJoueur.dernier_feu:
 			return feu.position + Vector2(0, 14)
@@ -229,6 +234,9 @@ func sauvegarder() -> void:
 	for p in get_tree().get_nodes_in_group("pieges"):
 		if not p.chantier:
 			pieges.append(p.etat())
+	var la_cabane = null
+	if is_instance_valid(cabane):
+		la_cabane = cabane.etat()
 	var baluchon = null
 	if is_instance_valid(_baluchon):
 		baluchon = {"x": _baluchon.position.x, "y": _baluchon.position.y, "contenu": _baluchon.contenu}
@@ -247,6 +255,7 @@ func sauvegarder() -> void:
 		"corps": corps,
 		"fleches": fleches,
 		"pieges": pieges,
+		"cabane": la_cabane,
 	})
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 
@@ -287,6 +296,9 @@ func _charger() -> void:
 	for p in donnees.get("pieges", []):
 		if p is Dictionary:
 			_sol.add_child(Piege.depuis(self, p))
+	var la_cabane = donnees.get("cabane")
+	if la_cabane is Dictionary:
+		_ajouter_cabane(Cabane.depuis(self, la_cabane))
 	var feux: Dictionary = donnees.get("feux", {})
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feux.has(feu.identifiant):
@@ -340,6 +352,8 @@ func est_praticable(position_px: Vector2) -> bool:
 		return false  # moitié droite d'une bûche
 	if _poses.has(case_de(position_px)):
 		return false  # un établi ou un feu posé par le joueur
+	if is_instance_valid(cabane) and cabane.bloque() and cabane.couvre(case_de(position_px)):
+		return false  # les murs de la cabane
 	if _liberees.has(case_de(position_px)):
 		return true   # rocher cassé, souche arrachée
 	return not lettre(position_px) in ["#", "~", "A", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F", "m"]
@@ -357,6 +371,8 @@ func pied_de(case: Vector2i) -> Vector2:
 
 ## Peut-on poser un établi ou un feu sur cette case ? Herbe, terre ou chemin, rien dessus (fiche docs/fiches/etabli.md).
 func case_libre(case: Vector2i) -> bool:
+	if is_instance_valid(cabane) and cabane.couvre(case):
+		return false   # la cabane (même en chantier) : on ne pose rien dessus (sauf un feu sur le plancher, voir Heros)
 	var centre := Vector2(case.x * CASE + 8, case.y * CASE + 8)
 	if not est_praticable(centre) or lettre(centre) in ["h", "r", "c", ",", "L", "M"]:
 		return false
@@ -391,6 +407,88 @@ func poser(id: String, case: Vector2i) -> Node2D:
 	if _chemins:
 		_chemins.set_point_solid(case, true)
 	return objet
+
+
+## Le plan de cabane (fiche docs/fiches/cabane.md) : la case donnée est celle du milieu, au bord avant ;
+## les 9 cases doivent être libres, et la case devant la porte praticable (sinon on ne pourrait pas entrer).
+func peut_poser_cabane(case: Vector2i) -> bool:
+	if is_instance_valid(cabane):
+		return false
+	var devant_porte := pied_de(case + Vector2i.DOWN) - Vector2(0, 6)
+	if not est_praticable(devant_porte) or lettre(devant_porte) == "#":
+		return false
+	var enclos := get_tree().get_first_node_in_group("troupeaux") as Node2D
+	for dy in range(-2, 1):
+		for dx in range(-1, 2):
+			var c := case + Vector2i(dx, dy)
+			if not case_libre(c) or lettre(Vector2(c.x * CASE + 8, c.y * CASE + 8)) == ":":
+				return false
+			if enclos and enclos.global_position.distance_to(pied_de(c)) < 4 * CASE:
+				return false
+	return true
+
+
+func poser_cabane(case: Vector2i) -> Cabane:
+	var nouvelle := Cabane.nouvelle(self, case)
+	_ajouter_cabane(nouvelle)
+	return nouvelle
+
+
+func _ajouter_cabane(nouvelle: Cabane) -> void:
+	cabane = nouvelle
+	_monde.add_child(nouvelle)
+	cabane_changee()
+
+
+## La cabane a changé d'étape : avec les murs, Mitis ne peut plus passer par ses cases.
+func cabane_changee() -> void:
+	if _chemins == null or not is_instance_valid(cabane):
+		return
+	for dy in range(-2, 1):
+		for dx in range(-1, 2):
+			var c := cabane.case_avant + Vector2i(dx, dy)
+			if _chemins.is_in_boundsv(c):
+				_chemins.set_point_solid(c, not praticable_mitis(Vector2(c.x * CASE + 8, c.y * CASE + 8)))
+
+
+func retirer_cabane() -> void:
+	if not is_instance_valid(cabane):
+		return
+	var ancienne := cabane
+	cabane = null
+	ancienne.queue_free()
+	if _chemins:
+		for dy in range(-2, 1):
+			for dx in range(-1, 2):
+				var c := ancienne.case_avant + Vector2i(dx, dy)
+				if _chemins.is_in_boundsv(c):
+					_chemins.set_point_solid(c, not praticable_mitis(Vector2(c.x * CASE + 8, c.y * CASE + 8)))
+
+
+## Un feu de camp posé sur le plancher de cette cabane ?
+func feu_sur(la_cabane: Cabane) -> bool:
+	for case in _poses:
+		if _poses[case] is FeuDeCamp and la_cabane.couvre(case):
+			return true
+	return false
+
+
+## Un feu de camp peut-il se poser sur cette case du plancher (sol ou charpente, rien d'autre dessus) ?
+func plancher_libre(case: Vector2i) -> bool:
+	return is_instance_valid(cabane) and cabane.etape >= Cabane.SOL and not cabane.bloque() \
+		and cabane.couvre(case) and not _poses.has(case) and case != cabane.case_avant
+
+
+func couche_sol() -> Node2D:
+	return _sol
+
+
+func monde() -> Node2D:
+	return _monde
+
+
+func ajouter_au_monde(objet: Node2D) -> void:
+	_monde.add_child(objet)
 
 
 ## Pose un piège (fiche docs/fiches/pieges.md) dans la couche du sol : on peut marcher dessus.
