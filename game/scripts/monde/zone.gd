@@ -111,6 +111,16 @@ func _ready() -> void:
 					var meute := Meute.new()   # la tanière d'une meute de loups (fiche docs/fiches/loup.md)
 					meute.zone = self
 					_placer(meute, pied)
+				"m":
+					# un morceau du muret de l'ancien enclos ; la variante écroulée une fois sur cinq
+					# (pas la variante écroulée au milieu d'un mur qui descend : elle laisserait un trou)
+					var suite := y > 0 and carte[y - 1][x] == "m"
+					var v := 3 if (x * 7 + y * 13) % 5 == 0 and not suite else 1 + (x + y) % 2
+					_placer(Muret.new(v, suite), pied)
+				"Y":
+					var troupeau := Troupeau.new()   # les moutons de l'enclos (fiche docs/fiches/mouton.md)
+					troupeau.zone = self
+					_placer(troupeau, pied)
 				"U":
 					var ours := Ours.new()   # le coin d'un ours brun (fiche docs/fiches/ours.md)
 					ours.zone = self
@@ -199,6 +209,10 @@ func sauvegarder() -> void:
 	var poses := []
 	for case in _poses:
 		poses.append({"id": "etabli" if _poses[case] is Etabli else "feu_de_camp", "x": case.x, "y": case.y})
+	var troupeau := {}
+	var leurs := get_tree().get_first_node_in_group("troupeaux")
+	if leurs:
+		troupeau = leurs.etat()
 	var baluchon = null
 	if is_instance_valid(_baluchon):
 		baluchon = {"x": _baluchon.position.x, "y": _baluchon.position.y, "contenu": _baluchon.contenu}
@@ -212,6 +226,7 @@ func sauvegarder() -> void:
 		"poses": poses,
 		"arbres": arbres,
 		"rochers": rochers,
+		"troupeau": troupeau,
 	})
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 
@@ -234,6 +249,10 @@ func _charger() -> void:
 	for arbre in get_tree().get_nodes_in_group("frappables"):
 		if arbre is Arbre and arbres.has(arbre.identifiant()):
 			arbre.restaurer(arbres[arbre.identifiant()])
+	var troupeau: Dictionary = donnees.get("troupeau", {})
+	var leurs := get_tree().get_first_node_in_group("troupeaux")
+	if leurs and not troupeau.is_empty():
+		leurs.restaurer(troupeau)
 	var feux: Dictionary = donnees.get("feux", {})
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feux.has(feu.identifiant):
@@ -289,7 +308,7 @@ func est_praticable(position_px: Vector2) -> bool:
 		return false  # un établi ou un feu posé par le joueur
 	if _liberees.has(case_de(position_px)):
 		return true   # rocher cassé, souche arrachée
-	return not lettre(position_px) in ["#", "~", "A", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F"]
+	return not lettre(position_px) in ["#", "~", "A", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F", "m"]
 
 
 ## La case (sur la grille de la carte) qui contient ce point.
