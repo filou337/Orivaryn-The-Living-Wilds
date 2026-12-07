@@ -123,3 +123,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : cerf et biches : une harde (lettre D), broute à l'aube et au crépuscule, couchée le jour ; se fige, le cerf tape du pied, fuite en bonds ; fuit Mitis ; empreintes de sabots.
 - 2026-12-07 : loups : une meute de 2 ou 3 (lettre W), dort le jour, hurle au crépuscule (arcs à l'écran), rôde la nuit ; suit, gronde (sauf difficile), charge et mord ; feu, torche, refuge et 2 coups la repoussent ; part quand Mitis approche.
 - 2026-12-07 : loup redessiné plus détaillé (tête pixel par pixel, pelage en 4 gris, crocs au grognement, queue touffue).
+- 2026-12-07 : ours brun : défend son coin (lettre U), mange les baies (buisson vidé), pêche, dort la nuit ; se dresse, grogne, fausse charge, fixe, charge si on insiste ; feu, torche, refuge ; grogne vers Mitis puis part ; empreintes et griffures.

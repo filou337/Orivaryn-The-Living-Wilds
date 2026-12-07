@@ -46,6 +46,16 @@ func recolter() -> bool:
 	return true
 
 
+## Vidé sans rien donner au héros (l'ours a mangé les baies) : repousse comme après une cueillette.
+func vider() -> void:
+	if not disponible:
+		return
+	disponible = false
+	_repousse_a = Temps.total + float(gain().repousse_jours) * Temps.duree_jour()
+	get_parent().quand_recolte()
+	set_process(true)
+
+
 ## Nom unique (d'après la source et la position), pour la sauvegarde.
 func identifiant() -> String:
 	return "%s@%d,%d" % [source, global_position.x, global_position.y]

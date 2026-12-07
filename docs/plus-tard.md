@@ -25,7 +25,5 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
   dans la sauvegarde.
 - **Silex** : allumer un feu (silex + bois, sans attendre) ; meilleurs outils (pointe de lance, outils en silex).
   Argile et ver : construction, appât de pêche.
-- **Ours** (demandé le 2026-12-07, fiche à faire) : peut attaquer mais prévient (grognement, posture), feu et
-  torche le tiennent à distance ; on le repousse sans le tuer ; il sent Mitis (indices). Le loup est fait.
 - **Loups** : vrai hurlement quand les sons existeront ; tanière dessinée (pour l'instant, rien ne la montre).
   **Chasse du cerf** à la lance (viande, peau).

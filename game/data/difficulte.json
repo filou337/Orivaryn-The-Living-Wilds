@@ -1,6 +1,7 @@
 {
-	"_aide": "Réglages selon la difficulté. risque_eau : chance (0 à 1) de tomber malade à chaque gorgée d'eau non bouillie. part_gardee : part de l'inventaire conservée (0 à 1). recuperable : le reste reste-t-il sur le lieu de la mort ? vie_max_apres_mort : vie maximale juste après la mort (elle remonte à 100 pendant malus_duree_s secondes). malus_force : intensité du malus (1 = normal, pour les malus à venir). portee_instinct : à combien de cases de Mitis l'instinct commence à monter. degats_mitis : vie perdue quand Mitis touche le héros. poursuite_s : combien de temps Mitis poursuit le héros avant de renoncer. oiseau_voit / oiseau_pique : rôle de l'oiseau de Mitis (il voit le héros pour elle / il pique). degats_loup : vie perdue à une morsure de loup ; loup_previent : le loup gronde avant de charger ; loup_vie_min : les loups ne mordent plus sous cette vie (fiche docs/fiches/loup.md).",
+	"_aide": "Réglages selon la difficulté. risque_eau : chance (0 à 1) de tomber malade à chaque gorgée d'eau non bouillie. part_gardee : part de l'inventaire conservée (0 à 1). recuperable : le reste reste-t-il sur le lieu de la mort ? vie_max_apres_mort : vie maximale juste après la mort (elle remonte à 100 pendant malus_duree_s secondes). malus_force : intensité du malus (1 = normal, pour les malus à venir). portee_instinct : à combien de cases de Mitis l'instinct commence à monter. degats_mitis : vie perdue quand Mitis touche le héros. poursuite_s : combien de temps Mitis poursuit le héros avant de renoncer. oiseau_voit / oiseau_pique : rôle de l'oiseau de Mitis (il voit le héros pour elle / il pique). degats_loup : vie perdue à une morsure de loup ; loup_previent : le loup gronde avant de charger ; loup_vie_min : les loups ne mordent plus sous cette vie (fiche docs/fiches/loup.md). degats_ours : vie perdue à un coup de patte d'ours (fiche docs/fiches/ours.md).",
 	"facile": {
+		"degats_ours": 15,
 		"degats_loup": 10,
 		"loup_previent": true,
 		"loup_vie_min": 20,
@@ -17,6 +18,7 @@
 		"malus_duree_s": 120
 	},
 	"moyen": {
+		"degats_ours": 25,
 		"degats_loup": 15,
 		"loup_previent": true,
 		"loup_vie_min": 0,
@@ -33,6 +35,7 @@
 		"malus_duree_s": 180
 	},
 	"difficile": {
+		"degats_ours": 35,
 		"degats_loup": 20,
 		"loup_previent": false,
 		"loup_vie_min": 0,
