@@ -30,6 +30,10 @@ var _coffre := false      # le coffre est ouvert
 var _place := 0           # coffre : 0 à 7 le sac, 8 à 23 le coffre, 24 « Retour »
 var _attente := true      # il faut lâcher Action avant qu'elle serve (l'appui qui a fait entrer)
 var _dort := false
+# Cuire à la cheminée (fiche docs/fiches/cuisine_soins.md) : la liste des choix, puis la cuisson en cours.
+var _choix_cuire := false
+var _cuisson: Dictionary = {}   # { type, icone, entree } ; vide : on ne cuit pas
+var _cuisson_temps := 0.0
 var _voile: ColorRect     # le noir du sommeil
 var _images := {}
 
@@ -42,6 +46,7 @@ func _ready() -> void:
 	_images.assis_jour = load("res://assets/sprites/heros/jour/heros_assis_bas.png")
 	_images.assis_nuit = load("res://assets/sprites/heros/nuit/heros_assis_bas.png")
 	_images.flammes = load("res://assets/sprites/decors/feu/flammes_vif.png")
+	_images.broche = load("res://assets/sprites/decors/feu/broche.png")
 	_voile = ColorRect.new()
 	_voile.color = Color(ENCRE, 0.0)
 	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -58,10 +63,14 @@ func ouvrir(cabane: Cabane) -> void:
 	_coffre = false
 	_choisi = 0
 	_attente = true
+	_choix_cuire = false
+	_cuisson = {}
 
 
 func fermer() -> void:
 	ouvert = false
+	_cuisson = {}
+	_choix_cuire = false
 	visible = _dort   # (le noir du sommeil finit son fondu)
 	_coffre = false
 
@@ -76,7 +85,8 @@ func _echelle() -> float:
 func _taille() -> Vector2:
 	if _coffre:
 		return Vector2(MARGE * 3 + 2 * _largeur_grille(), MARGE * 2 + 9 + 4 * (CASE + 2) + 10 + BOUTON.y)
-	return Vector2(MARGE * 3 + VIGNETTE.x + BOUTON.x, MARGE * 2 + 9 + maxf(VIGNETTE.y, 5 * (BOUTON.y + ECART)))
+	var rangees := maxi(5, _boutons().size()) if is_instance_valid(_cabane) else 5
+	return Vector2(MARGE * 3 + VIGNETTE.x + BOUTON.x, MARGE * 2 + 9 + maxf(VIGNETTE.y, rangees * (BOUTON.y + ECART)))
 
 
 func _largeur_grille() -> int:
@@ -85,16 +95,34 @@ func _largeur_grille() -> int:
 
 ## Les boutons du moment, dans l'ordre.
 func _boutons() -> Array:
+	if not _cuisson.is_empty():
+		return ["Arrêter"]
+	if _choix_cuire:
+		return _options_cuire().keys() + ["Retour"]
 	var liste := []
 	if Temps.phase == "nuit":
 		liste.append("Dormir")
 	liste.append("Coffre")
 	if _cabane.a_cheminee():
 		liste.append("Nourrir le feu" if _cabane.feu_allume else "Allumer le feu")
+		if _cabane.feu_allume and not EtatJoueur.choses_au_feu().is_empty():
+			liste.append("Cuire")
 		if _cabane.feu_allume and EtatJoueur.peut_allumer_torche():
 			liste.append("Allumer une torche")
 	liste.append("Sortir")
 	return liste
+
+
+## Ce qu'on peut cuire (ou faire bouillir) : { « nom du bouton » : le choix }.
+func _options_cuire() -> Dictionary:
+	var options := {}
+	for choix in EtatJoueur.choses_au_feu():
+		if choix.type == "bouillir":
+			options["Bouillir l'eau"] = choix
+		else:
+			var nom := str(Reglages.objet(choix.entree.donne).get("nom", choix.entree.donne))
+			options[nom[0].to_upper() + nom.substr(1)] = choix   # « Viande grillée »
+	return options
 
 
 func _rect_bouton(i: int) -> Rect2:
@@ -128,6 +156,7 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 	if not Input.is_action_pressed("action"):
 		_attente = false
+	_cuire(_delta)
 	var inventaire := get_tree().get_first_node_in_group("inventaire")
 	if _dort or (inventaire and inventaire.ouvert):
 		return   # le sac ouvert : Action y sert (manger…)
@@ -218,9 +247,47 @@ func _appuyer(bouton: String) -> void:
 			_cabane.feu_action()
 		"Allumer une torche":
 			EtatJoueur.allumer_torche()
+		"Cuire":
+			_choix_cuire = true
+			_choisi = 0
+		"Retour":
+			_choix_cuire = false
+			_choisi = 0
+		"Arrêter":
+			_cuisson = {}
+			_choisi = 0
 		"Sortir":
 			if heros:
 				heros.sortir_cabane()
+		_:
+			var options := _options_cuire()
+			if _choix_cuire and options.has(bouton):
+				_cuisson = options[bouton]
+				_cuisson_temps = 0.0
+				_choix_cuire = false
+				_choisi = 0
+
+
+## La cuisson à la cheminée : un morceau toutes les cuire_s, jusqu'à « Arrêter », plus de cru, ou le feu éteint ;
+## l'eau de la gourde bout en bouillir_s.
+func _cuire(delta: float) -> void:
+	if _cuisson.is_empty():
+		return
+	if not _cabane.feu_allume:
+		_cuisson = {}
+		return
+	_cuisson_temps += delta
+	var duree := Reglages.val("cuisine", "bouillir_s" if _cuisson.type == "bouillir" else "cuire_s")
+	if _cuisson_temps < duree:
+		return
+	_cuisson_temps = 0.0
+	if _cuisson.type == "bouillir":
+		EtatJoueur.bouillir_gourde()
+		_cuisson = {}
+		return
+	var entree: Dictionary = _cuisson.entree
+	if not EtatJoueur.cuire(entree) or EtatJoueur.quantite(entree.cru) < int(entree.nombre):
+		_cuisson = {}
 
 
 ## Une place passe du sac au coffre, ou du coffre au sac (toute la pile).
@@ -248,7 +315,7 @@ func _deplacer(i: int) -> void:
 ## Range une place dans le coffre : sur les piles du même objet, puis dans les places vides. Tout ou rien.
 func _ranger_au_coffre(place: Dictionary) -> bool:
 	var coffre := _cabane.coffre
-	if place.has("reste"):   # une torche : une place à elle
+	if EtatJoueur.est_unique(place):   # une torche, une gourde : une place à elle
 		for j in coffre.size():
 			if coffre[j].is_empty():
 				coffre[j] = place.duplicate()
@@ -257,7 +324,7 @@ func _ranger_au_coffre(place: Dictionary) -> bool:
 	var pile := int(Reglages.objet(place.id).get("pile_max", 20))
 	var libre := 0
 	for p in coffre:
-		libre += pile if p.is_empty() else (pile - int(p.quantite) if p.id == place.id and not p.has("reste") else 0)
+		libre += pile if p.is_empty() else (pile - int(p.quantite) if p.id == place.id and not EtatJoueur.est_unique(p) else 0)
 	if libre < int(place.quantite):
 		return false
 	var reste := int(place.quantite)
@@ -265,7 +332,7 @@ func _ranger_au_coffre(place: Dictionary) -> bool:
 		for j in coffre.size():
 			if reste == 0:
 				break
-			if passage == 0 and not coffre[j].is_empty() and coffre[j].id == place.id and not coffre[j].has("reste"):
+			if passage == 0 and not coffre[j].is_empty() and coffre[j].id == place.id and not EtatJoueur.est_unique(coffre[j]):
 				var ajout := mini(reste, pile - int(coffre[j].quantite))
 				coffre[j].quantite = int(coffre[j].quantite) + ajout
 				reste -= ajout
@@ -348,6 +415,14 @@ func _dessiner_vignette(coin: Vector2) -> void:
 		var image := (Time.get_ticks_msec() / 120) % 4
 		draw_texture_rect_region(_images.flammes, Rect2(coin + FOYER - Vector2(6, 16), Vector2(12, 16)),
 			Rect2(image * 12, 0, 12, 16))
+	if feu and not _cuisson.is_empty():
+		# La broche au-dessus du feu, le morceau dessus ; un petit cercle qui se remplit.
+		draw_texture(_images.broche, coin + FOYER + Vector2(-12, -18))
+		draw_texture_rect(Inventaire.icone_objet(_cuisson.icone), Rect2(coin + FOYER + Vector2(-4, -21), Vector2(8, 8)), false)
+		var duree := Reglages.val("cuisine", "bouillir_s" if _cuisson.type == "bouillir" else "cuire_s")
+		var centre := coin + FOYER + Vector2(0, -30)
+		draw_arc(centre, 4.0, 0.0, TAU, 16, Color(PAPIER, 0.4), 1.0)
+		draw_arc(centre, 4.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(_cuisson_temps / duree, 0.0, 1.0), 16, PAPIER, 1.0)
 	draw_rect(Rect2(coin, VIGNETTE), Color(0.08, 0.09, 0.16, 0.4 * nuit))   # la pièce s'assombrit la nuit
 	if feu:   # la lueur du feu : des cercles de plus en plus petits
 		for r in range(60, 10, -10):
@@ -371,7 +446,7 @@ func _dessiner_coffre(taille: Vector2) -> void:
 		if place.is_empty():
 			continue
 		draw_texture(Inventaire.icone_objet(EtatJoueur.icone(place)), coin + Vector2(2, 2))
-		if place.has("reste"):
+		if EtatJoueur.est_unique(place):
 			Inventaire.dessiner_reste(self, place, coin + Vector2(3, CASE - 4), CASE - 6)
 		else:
 			var nombre := str(place.quantite)

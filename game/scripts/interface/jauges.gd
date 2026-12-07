@@ -90,6 +90,10 @@ func _draw() -> void:
 		i += 1
 	if EtatJoueur.malade > 0.0:
 		draw_texture(_malade, Vector2(LONGUEUR + 14, 9))
+	if EtatJoueur.soin_reste > 0.0:
+		# Un bandage agit : une petite croix sable au bout de la barre de vie (fiche docs/fiches/cuisine_soins.md).
+		draw_rect(Rect2(LONGUEUR + 16, 0, 1, 5), Color("E3CD8B"))
+		draw_rect(Rect2(LONGUEUR + 14, 2, 5, 1), Color("E3CD8B"))
 	_dessiner_mains()
 
 

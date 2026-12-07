@@ -33,6 +33,7 @@ const DUREE_RAMASSE := 0.3     # le temps de se baisser
 const IMAGE_ETABLI := preload("res://assets/sprites/decors/etabli.png")
 const IMAGE_FOYER := preload("res://assets/sprites/decors/feu/foyer_eteint.png")
 const IMAGE_PLAN := preload("res://assets/sprites/decors/cabane/cabane_plan.png")
+const IMAGE_BROCHE := preload("res://assets/sprites/decors/feu/broche.png")
 const DUREE_MESSAGE := 1.2
 const PAPIER := Color("F9F6EF")
 const ABRICOT := Color("F0BE86")
@@ -123,6 +124,13 @@ var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
 var _prochaine_eclaboussure := 0.0
 var _cible: Node2D                     # ce qu'on ramasserait / utiliserait en appuyant sur Action
 var _cabane: Cabane                    # la cabane où il est entré (null : dehors). Fiche docs/fiches/cabane.md
+# Au feu (fiche docs/fiches/cuisine_soins.md) : ce qu'on peut y faire, et ce qui est choisi.
+var _choix_feu: Array = []             # [{ type : « torche », « cuire », « bouillir » ; icone ; entree }] (vide : rien)
+var _choix_i := 0
+var _feu_choix: Node2D                 # le feu où l'on cuit
+var _maintien_suite := false           # la cuisson continue d'elle-même : lâcher Action ne fait pas l'appui court
+## Hauteur du cercle quand on tient Action sur soi-même (remplir la gourde à la rivière).
+var hauteur := 22.0
 var _forme: CollisionShape2D
 var _point_eau := Vector2.INF          # point d'eau où l'on boirait (Vector2.INF : pas d'eau à portée)
 var _ramasse := 0.0                    # temps restant accroupi
@@ -318,8 +326,8 @@ func _physics_process(delta: float) -> void:
 		elif _cible is Recoltable:
 			_recolte = _cible   # il commence à se baisser ; tant qu'on tient Action, le cercle se remplit
 			_recolte_temps = 0.0
-		elif _cible is FeuDeCamp and _cible.allume and EtatJoueur.peut_allumer_torche():
-			_commencer_maintien(_cible, Reglages.val("torche", "allumer_s"), EtatJoueur.allumer_torche)
+		elif _cible is FeuDeCamp and _cible.allume and not _choses_au_feu().is_empty():
+			_commencer_au_feu(_cible)   # torche, cuisson, gourde (fiche docs/fiches/cuisine_soins.md)
 		elif _cible is FeuDeCamp and _cible.pose and not _cible.allume:
 			_commencer_maintien(_cible, 1.0, _cible.demonter)
 		elif _cible is Etabli:
@@ -338,6 +346,9 @@ func _physics_process(delta: float) -> void:
 		elif _cible:
 			_ramasse = DUREE_RAMASSE   # on se baisse (allumer le feu, reprendre le baluchon…)
 			_cible.call("interagir")
+		elif _point_eau != Vector2.INF and EtatJoueur.gourde_a_remplir():
+			# Appui court : boire (ou remplir la gourde si on n'a plus soif) ; tenir : remplir la gourde.
+			_commencer_maintien(self, Reglages.val("cuisine", "remplir_s"), EtatJoueur.remplir_gourde)
 		elif _point_eau != Vector2.INF:
 			_ramasse = DUREE_RAMASSE   # on se baisse pour boire
 			EtatJoueur.boire()
@@ -443,22 +454,106 @@ func _commencer_maintien(cible: Node2D, duree: float, long: Callable) -> void:
 func _maintenir(delta: float) -> void:
 	velocity = Vector2.ZERO
 	bruit = Bruit.IMMOBILE
-	if Commandes.direction() != Vector2.ZERO or not is_instance_valid(_maintien):
+	# Au feu, avec plusieurs choix : gauche / droite choisissent (haut / bas annulent) ; sinon, bouger annule.
+	var bouge := Commandes.direction() != Vector2.ZERO
+	if _choix_feu.size() > 1:
+		bouge = absf(Commandes.direction().y) > 0.5
+		var sens := int(Input.is_action_just_pressed("droite")) - int(Input.is_action_just_pressed("gauche"))
+		if sens != 0:
+			_choisir_au_feu((_choix_i + sens + _choix_feu.size()) % _choix_feu.size())
+	if bouge or not is_instance_valid(_maintien):
 		_maintien = null
+		_choix_feu = []
+		_maintien_suite = false
 		return
 	if not Input.is_action_pressed("action"):
 		_ramasse = DUREE_RAMASSE
 		var cible := _maintien
 		_maintien = null
+		_choix_feu = []
+		if _maintien_suite:
+			_maintien_suite = false   # on arrête de cuire : ce qui est cuit reste cuit
+			return
 		cible.interagir()
 		return
 	_maintien_temps += delta
 	for sprite in [_sprite_jour, _sprite_nuit]:
-		sprite.play("penche_" + regard)
+		sprite.play(("ramasse_" if not _choix_feu.is_empty() else "penche_") + regard)
 	if _maintien_temps >= _maintien_duree:
 		_maintien = null
 		_ramasse = DUREE_RAMASSE
+		_maintien_suite = false
 		_maintien_long.call()
+
+
+## Appui court à la rivière, avec une gourde à remplir : on boit, ou, si on n'a plus soif, la gourde se remplit.
+func interagir() -> void:
+	if EtatJoueur.soif >= EtatJoueur.JAUGE_MAX - 1.0:   # (elle baisse un peu à chaque instant)
+		EtatJoueur.remplir_gourde()
+	else:
+		EtatJoueur.boire()
+
+
+# --- Au feu : torche, cuisson, gourde (fiche docs/fiches/cuisine_soins.md) ----------------------------------------
+
+## Ce qu'on peut faire à un feu allumé avec ce qu'on a : allumer une torche, cuire, faire bouillir la gourde.
+func _choses_au_feu() -> Array:
+	var liste := []
+	if EtatJoueur.peut_allumer_torche():
+		liste.append({"type": "torche", "icone": "torche_eteinte"})
+	return liste + EtatJoueur.choses_au_feu()
+
+
+func _commencer_au_feu(feu: Node2D) -> void:
+	_feu_choix = feu
+	_choix_feu = _choses_au_feu()
+	_choisir_au_feu(clampi(_choix_i, 0, _choix_feu.size() - 1))
+
+
+## Choisit une chose au feu : le cercle repart de zéro, avec la durée de cette chose.
+func _choisir_au_feu(i: int) -> void:
+	_choix_i = i
+	var duree := {"torche": Reglages.val("torche", "allumer_s"), "cuire": Reglages.val("cuisine", "cuire_s"),
+		"bouillir": Reglages.val("cuisine", "bouillir_s")}[_choix_feu[i].type] as float
+	_commencer_maintien(_feu_choix, duree, _fini_au_feu)
+
+
+## Le cercle est plein : la torche s'allume, l'eau bout, ou un morceau est cuit ; tant qu'on tient Action et qu'il
+## reste du cru, le morceau suivant commence.
+func _fini_au_feu() -> void:
+	var choix: Dictionary = _choix_feu[_choix_i]
+	match choix.type:
+		"torche":
+			EtatJoueur.allumer_torche()
+		"bouillir":
+			EtatJoueur.bouillir_gourde()
+		"cuire":
+			var encore: bool = EtatJoueur.cuire(choix.entree) and Input.is_action_pressed("action") \
+				and EtatJoueur.quantite(choix.entree.cru) >= int(choix.entree.nombre) \
+				and is_instance_valid(_feu_choix) and _feu_choix.allume
+			if encore:
+				_ramasse = 0.0
+				_choisir_au_feu(_choix_i)
+				_maintien_suite = true
+				return
+	_choix_feu = []
+
+
+## Les cases de la rangée de choix, au-dessus du feu (en coordonnées du monde).
+func _rect_choix(i: int) -> Rect2:
+	var centre := _feu_choix.global_position - Vector2(0, float(_feu_choix.get("hauteur")) + 5)
+	return Rect2(centre + Vector2(-_choix_feu.size() * 9 + i * 18, -28), Vector2(17, 17))
+
+
+## Tactile : toucher une case de la rangée la choisit (le doigt sur le bouton Action continue de tenir).
+func _input(evenement: InputEvent) -> void:
+	if _choix_feu.size() > 1 and _maintien and evenement is InputEventScreenTouch and evenement.pressed:
+		var point: Vector2 = get_canvas_transform().affine_inverse() * evenement.position
+		for i in _choix_feu.size():
+			if _rect_choix(i).has_point(point):
+				_choisir_au_feu(i)
+				get_viewport().set_input_as_handled()
+				return
 
 
 ## Appelée par le sac (bouton « Poser ») : un fantôme de l'objet suit le héros, 1 case devant lui.
@@ -668,7 +763,11 @@ func _dessiner_indications() -> void:
 					var etincelle := global_position + Vector2(randf_range(-9, 9), randf_range(-7, -1))
 					_indications.draw_rect(Rect2(etincelle.round(), Vector2.ONE), ABRICOT if randf() < 0.5 else SABLE)
 	elif _maintien:
+		if not _choix_feu.is_empty() and is_instance_valid(_feu_choix):
+			_dessiner_au_feu()
 		var centre_feu := (_maintien.global_position - Vector2(0, float(_maintien.get("hauteur")) + 5)).round()
+		if not _choix_feu.is_empty() and _choix_feu[_choix_i].type != "torche":
+			centre_feu.y -= 8   # au-dessus du morceau sur la broche
 		var part_feu := clampf(_maintien_temps / _maintien_duree, 0.0, 1.0)
 		_indications.draw_arc(centre_feu, 4.0, 0.0, TAU, 16, Color(PAPIER, 0.3), 1.0)
 		_indications.draw_arc(centre_feu, 4.0, -PI / 2.0, -PI / 2.0 + TAU * part_feu, 16, PAPIER, 1.0)
@@ -719,6 +818,24 @@ func _dessiner_indications() -> void:
 		var largeur := Texte.largeur(message.texte)
 		var pos: Vector2 = message.pos + Vector2(-largeur / 2.0, -12.0 * avance)
 		Texte.dessiner(_indications, message.texte, pos, Color(message.couleur, opacite))
+
+
+## Au feu : la broche en travers du feu avec le morceau qui cuit (ou la gourde) ; s'il y a plusieurs choix, la rangée
+## d'icônes au-dessus (cadres papier, le choisi bordé d'abricot).
+func _dessiner_au_feu() -> void:
+	var choix: Dictionary = _choix_feu[_choix_i]
+	var feu := _feu_choix.global_position
+	if choix.type != "torche":
+		_indications.draw_texture(IMAGE_BROCHE, (feu + Vector2(-12, -20)).round())
+		_indications.draw_texture_rect(Inventaire.icone_objet(choix.icone), Rect2((feu + Vector2(-4, -23)).round(), Vector2(8, 8)), false)
+	if _choix_feu.size() < 2:
+		return
+	for i in _choix_feu.size():
+		var rect := _rect_choix(i)
+		rect.position = rect.position.round()
+		_indications.draw_rect(rect, PAPIER)
+		_indications.draw_rect(Rect2(rect.position + Vector2(0.5, 0.5), rect.size - Vector2.ONE), ABRICOT if i == _choix_i else Color("2A2620"), false, 1.0)
+		_indications.draw_texture(Inventaire.icone_objet(_choix_feu[i].icone), rect.position + Vector2(1, 1))
 
 
 ## Dans le gué, à chaque pas, quelques gouttes sautent et retombent.
@@ -840,6 +957,7 @@ func _peut_frapper() -> bool:
 
 func _commencer_frappe() -> void:
 	_annuler_recolte()
+	EtatJoueur.arreter_soin()   # frapper arrête le bandage (fiche docs/fiches/cuisine_soins.md)
 	var entree := Commandes.direction()
 	if entree != Vector2.ZERO:
 		_animer(entree, false, false)   # il se tourne vers où on pousse
@@ -1207,6 +1325,7 @@ func ramasse_en_cours() -> bool:
 func recevoir_coup(degats: float, sens: Vector2, distance: float, tombe := false) -> bool:
 	if EtatJoueur.invulnerable:
 		return false
+	EtatJoueur.arreter_soin()
 	EtatJoueur.modifier_jauges(-degats)
 	if distance > 0.0:
 		projeter(sens, distance)

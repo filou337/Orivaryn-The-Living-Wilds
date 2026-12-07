@@ -292,6 +292,15 @@
 		"cout_faim": 1,
 		"cout_soif": 1
 	},
+	"cuisine": {
+		"_aide": "Cuisine et soins (fiche docs/fiches/cuisine_soins.md). cuire_s : un morceau au feu. bouillir_s : faire bouillir la gourde. gorgees_gourde : ce qu'elle contient ; remplir_s : tenir Action à la rivière. bandage_vie : la vie rendue par un bandage, en bandage_s secondes.",
+		"cuire_s": 4,
+		"bouillir_s": 6,
+		"gorgees_gourde": 3,
+		"remplir_s": 1,
+		"bandage_vie": 25,
+		"bandage_s": 10
+	},
 	"cabane": {
 		"_aide": "La cabane (fiche docs/fiches/cabane.md). etapes : dans l'ordre, les matériaux de chaque étape (la dernière, la cheminée, est en option). construire_s : tenir Action, la hache en main. demonter_s : tenir Action, la pioche en main ; demonter_part : part des matériaux rendus. reprendre_plan_s : le plan seul. dormir_faim / dormir_soif : ce qu'elles perdent en dormant ; dormir_vie : ce que la vie gagne (tout si le feu de la cheminée brûle). coffre_places. feu_sol_facteur : un feu de camp posé sur le plancher brûle plus longtemps. mitis_chance : chaque nuit, la chance que Mitis vienne gratter si le héros est dedans ; mitis_visite_s : combien de temps elle reste. Le feu de la cheminée suit la section « feu » (coût, durée, bois ajouté).",
 		"etapes": [

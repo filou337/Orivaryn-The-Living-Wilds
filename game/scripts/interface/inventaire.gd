@@ -92,7 +92,7 @@ func veut_action() -> bool:
 		return EtatJoueur.peut_fabriquer(_recettes()[_choisie])
 	if EtatJoueur.sac[_choisie].is_empty():
 		return false
-	return EtatJoueur.est_mangeable(EtatJoueur.sac[_choisie].id) or _a_poser()
+	return EtatJoueur.est_mangeable(EtatJoueur.sac[_choisie].id) or _a_poser() or _texte_bouton() in ["Boire", "Soigner"]
 
 
 ## L'objet choisi dans le sac se pose dans le monde (établi, feu de camp).
@@ -122,6 +122,12 @@ func _agir() -> void:
 	if _a_poser():
 		if heros:
 			heros.commencer_pose(EtatJoueur.sac[_choisie].id)   # un fantôme suit le héros ; Action : posé
+	elif onglet == "Sac" and _texte_bouton() == "Boire":
+		EtatJoueur.boire_gourde()   # fiche docs/fiches/cuisine_soins.md
+		return
+	elif onglet == "Sac" and _texte_bouton() == "Soigner":
+		EtatJoueur.soigner()
+		return
 	elif onglet == "Sac":
 		EtatJoueur.manger(EtatJoueur.sac[_choisie].id)
 		return
@@ -183,6 +189,12 @@ func _rect_bouton_manger() -> Rect2:
 func _texte_bouton() -> String:
 	if onglet != "Sac":
 		return "Fabriquer"
+	if _choisie != -1 and not EtatJoueur.sac[_choisie].is_empty():
+		var place: Dictionary = EtatJoueur.sac[_choisie]
+		if place.id == "gourde" and int(place.get("eau", 0)) > 0:
+			return "Boire"
+		if Reglages.objet(place.id).get("soigne", false):
+			return "Soigner"
 	return "Poser" if _a_poser() else "Manger"
 
 
@@ -235,7 +247,7 @@ func _draw() -> void:
 		if place.is_empty():
 			continue
 		draw_texture(icone_objet(EtatJoueur.icone(place)), coin + Vector2(2, 2))
-		if place.has("reste"):
+		if EtatJoueur.est_unique(place):
 			dessiner_reste(self, place, coin + Vector2(3, CASE - 4), CASE - 6)
 		else:
 			var nombre := str(place.quantite)
@@ -289,9 +301,13 @@ func _dessiner_bouton(bouton: Rect2, texte: String) -> void:
 	Texte.dessiner(self, texte, bouton.position + Vector2(3, 2), ENCRE, false)
 
 
-## Petite barre de ce qui reste à une torche (sable sur fond encre), de `largeur` pixels.
+## Petite barre de ce qui reste à une torche, ou des gorgées d'une gourde (sable sur fond encre), de `largeur` pixels.
 static func dessiner_reste(item: CanvasItem, place: Dictionary, coin: Vector2, largeur: int) -> void:
-	var part := clampf(float(place.reste) / float(Reglages.objet(place.id).get("duree_s", 180)), 0.0, 1.0)
+	var part := 0.0
+	if place.has("eau"):
+		part = clampf(float(place.eau) / Reglages.val("cuisine", "gorgees_gourde"), 0.0, 1.0)
+	else:
+		part = clampf(float(place.reste) / float(Reglages.objet(place.id).get("duree_s", 180)), 0.0, 1.0)
 	item.draw_rect(Rect2(coin, Vector2(largeur, 2)), Color(ENCRE, 0.7))
 	item.draw_rect(Rect2(coin, Vector2(roundi(largeur * part), 2)), SABLE)
 

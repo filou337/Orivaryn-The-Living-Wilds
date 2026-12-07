@@ -27,6 +27,7 @@ Une seule tâche par session, choisie la veille.
 - [x] Armes et chasse, 2e partie : arc et flèches (2026-12-07)
 - [x] Pièges : collet, assommoir, fosse à pieux, mâchoires, appât (2026-12-07)
 - [x] Cabane construite par étapes : refuge, dormir, coffre, cheminée, réapparition (2026-12-07) ; l'intérieur en vue de côté attend la 1.1
+- [x] Cuisine et soins : plats cuits au feu, gourde et eau bouillie, bandage (2026-12-07)
 
 ## En cours
 

@@ -5,6 +5,8 @@
 		{"id": "corde", "a_la_main": true, "ingredients": {"fibres": 3}, "donne": "corde", "quantite": 1, "duree_s": 2},
 		{"id": "corde_laine", "a_la_main": true, "ingredients": {"laine": 2}, "donne": "corde", "quantite": 1, "duree_s": 2},
 		{"id": "baton_taille", "a_la_main": true, "ingredients": {"branche": 1, "pierre": 1}, "donne": "baton_taille", "quantite": 1, "duree_s": 2},
+		{"id": "bandage", "a_la_main": true, "ingredients": {"fibres": 2, "laine": 1}, "donne": "bandage", "quantite": 2, "duree_s": 3},
+		{"id": "bandage_peau", "a_la_main": true, "ingredients": {"fibres": 2, "peau_cerf": 1}, "donne": "bandage", "quantite": 2, "duree_s": 3},
 		{"id": "plan_cabane", "a_la_main": true, "ingredients": {"branche": 4, "corde": 1}, "donne": "plan_cabane", "quantite": 1, "duree_s": 2},
 		{"id": "etabli", "a_la_main": true, "ingredients": {"bois": 4, "corde": 2, "pierre": 2}, "donne": "etabli", "quantite": 1, "duree_s": 4},
 		{"id": "feu_de_camp", "etabli": true, "ingredients": {"pierre": 6, "bois": 3}, "donne": "feu_de_camp", "quantite": 1, "duree_s": 4},
@@ -26,5 +28,12 @@
 		{"id": "collet", "a_la_main": true, "ingredients": {"corde": 1, "branche": 1}, "donne": "collet", "quantite": 1, "duree_s": 2},
 		{"id": "assommoir", "a_la_main": true, "ingredients": {"pierre": 1, "branche": 2, "corde": 1}, "donne": "assommoir", "quantite": 1, "duree_s": 3},
 		{"id": "machoires", "etabli": true, "ingredients": {"bois_cerf": 2, "corde": 2, "colle": 1, "silex": 1}, "donne": "machoires", "quantite": 1, "duree_s": 6}
+	],
+	"_aide_au_feu": "Ce qui se cuit au feu (fiche docs/fiches/cuisine_soins.md) : cru (combien) → donne. La durée : reglages.json, section « cuisine ». L'ordre est celui de la rangée de choix.",
+	"au_feu": [
+		{"cru": "viande_crue", "nombre": 1, "donne": "viande_grillee"},
+		{"cru": "champignon", "nombre": 2, "donne": "champignons_grilles"},
+		{"cru": "baie", "nombre": 3, "donne": "baies_cuites"},
+		{"cru": "ver", "nombre": 1, "donne": "ver_grille"}
 	]
 }

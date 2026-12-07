@@ -26,7 +26,7 @@ func _ready() -> void:
 
 func interagir() -> void:
 	for objet in contenu:
-		if objet.has("reste"):   # une torche : elle reprend sa place entière, avec ce qui lui reste
+		if EtatJoueur.est_unique(objet):   # une torche, une gourde : elle reprend sa place entière, avec son état
 			if EtatJoueur.ajouter_place(objet.duplicate()):
 				objet.quantite = 0
 			continue

@@ -181,7 +181,7 @@ func interagir() -> void:
 	if reste.is_empty():
 		EtatJoueur.message.emit("Tout est là : tiens Action, la hache en main", SABLE)
 	else:
-		EtatJoueur.message.emit("%s : il manque %s" % [_nom_etape(etape + 1).capitalize(), _liste(reste)], ABRICOT)
+		EtatJoueur.message.emit("%s : il manque %s" % [_majuscule(_nom_etape(etape + 1)), _liste(reste)], ABRICOT)
 
 
 ## Action tenue jusqu'au bout.
@@ -350,6 +350,10 @@ func _nom(id: String, nombre: int) -> String:
 
 func _liste(objets: Dictionary) -> String:
 	return ", ".join(objets.keys().map(func(id): return "%d %s" % [objets[id], _nom(id, int(objets[id]))]))
+
+
+func _majuscule(texte: String) -> String:
+	return texte[0].to_upper() + texte.substr(1) if texte != "" else texte
 
 
 func _nom_etape(i: int) -> String:
