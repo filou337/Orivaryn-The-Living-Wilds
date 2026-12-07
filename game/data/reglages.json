@@ -32,7 +32,7 @@
 		"cout_soif": 1
 	},
 	"mitis": {
-		"_aide": "Mitis, la créature cachée (fiche docs/fiches/mitis_chiffres.md). alerte_* : à combien de cases elle entend le héros (immobile, marche, course/dash, récolte). vitesses en px/s. recherche_s : temps passé à chercher là où elle a entendu un bruit. signal_cases : distance du héros qui déclenche le signal ; signal_s : sa durée ; bond_cases / bond_s : longueur et durée du bond ; projection_cases : recul du héros touché. retour_* : secondes avant qu'elle revienne (touché ou esquivée / frappée). distance_torche_cases : distance gardée avec une torche. Les dégâts sont dans difficulte.json (degats_mitis).",
+		"_aide": "Mitis, la créature cachée (fiche docs/fiches/mitis_chiffres.md). alerte_* : à combien de cases elle entend le héros (immobile, marche, course/dash, récolte). vitesses en px/s. recherche_s : temps passé à chercher là où elle a entendu un bruit. signal_cases : distance du héros qui déclenche le signal ; signal_s : sa durée ; bond_cases / bond_s : longueur et durée du bond ; projection_cases : recul du héros touché. retour_* : secondes avant qu'elle revienne (touché ou esquivée / frappée). distance_torche_cases : distance gardée avec une torche. appel_* : un coup sur un arbre le soir ou la nuit s'entend jusqu'à appel_cases ; elle vient voir entre appel_delai_min_s et appel_delai_max_s plus tard. Les dégâts sont dans difficulte.json (degats_mitis).",
 		"alerte_immobile": 1,
 		"alerte_marche": 3,
 		"alerte_course": 7,
@@ -50,7 +50,10 @@
 		"retour_max_s": 60,
 		"retour_frappee_min_s": 180,
 		"retour_frappee_max_s": 300,
-		"distance_torche_cases": 3
+		"distance_torche_cases": 3,
+		"appel_cases": 15,
+		"appel_delai_min_s": 10,
+		"appel_delai_max_s": 20
 	},
 	"oiseau_mitis": {
 		"_aide": "L'oiseau perché sur Mitis (fiche docs/fiches/mitis_chiffres.md). vue_cases : il voit le héros (facile, difficile) ; pique_cases / pique_degats / pique_recharge_s : son piqué (moyen, difficile).",

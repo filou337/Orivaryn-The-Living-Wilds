@@ -19,6 +19,7 @@ const ANIMATIONS := {
 	"ramasse_bas": 0.5, "ramasse_haut": 0.5, "ramasse_cote": 0.5,
 	"course_bas": 0.08, "course_haut": 0.08, "course_cote": 0.08,   # fiche docs/fiches/course_heros.md
 	"roulade_bas": 0.07, "roulade_haut": 0.07, "roulade_cote": 0.07, # fiche docs/fiches/roulade.md
+	"penche_bas": 0.5, "penche_haut": 0.5, "penche_cote": 0.5,       # fiche docs/fiches/recolte_progressive.md
 	"frappe_bas": 0.083, "frappe_haut": 0.083, "frappe_cote": 0.083, # fiche docs/fiches/frappe.md
 }
 const PORTEE_RECOLTE := 18.0   # distance (pixels) jusqu'à laquelle on peut ramasser
@@ -62,6 +63,10 @@ var _roulade_recharge := 0.0
 var _frappe_reste := 0.0               # temps restant du coup en cours (il ne bouge pas)
 var _frappe_recharge := 0.0            # temps avant de pouvoir refrapper
 var _frappe_faite := false             # le coup a-t-il déjà touché ? (une seule fois par coup)
+var _coup_bruyant := false             # le coup a touché un arbre : il s'entend comme une course
+# Récolte progressive (fiche docs/fiches/recolte_progressive.md) : on maintient Action, un cercle se remplit.
+var _recolte: Recoltable               # ce qu'il est en train de ramasser (null : rien)
+var _recolte_temps := 0.0              # depuis combien de temps il tient Action dessus
 # Instinct (fiche docs/fiches/instinct.md)
 var _projection_reste := 0.0           # > 0 : il est projeté (touché par Mitis)
 var _alerte := 0.0                     # > 0 : le « ! » est affiché au-dessus de la tête (secondes restantes)
@@ -151,6 +156,9 @@ func _physics_process(delta: float) -> void:
 			_commencer_frappe()
 		_frapper(delta)
 		return
+	if _recolte:
+		_recolter(delta)
+		return
 	if _ramasse > 0.0:
 		# Accroupi : on ne bouge pas le temps de ramasser.
 		_ramasse -= delta
@@ -195,7 +203,8 @@ func _physics_process(delta: float) -> void:
 	var sac_prend_l_action: bool = inventaire != null and inventaire.veut_action()   # manger depuis le sac
 	if Input.is_action_just_pressed("action") and not sac_prend_l_action:
 		if _cible is Recoltable:
-			_ramasser(_cible)
+			_recolte = _cible   # il commence à se baisser ; tant qu'on tient Action, le cercle se remplit
+			_recolte_temps = 0.0
 		elif _cible:
 			_ramasse = DUREE_RAMASSE   # on se baisse (allumer le feu, reprendre le baluchon…)
 			_cible.call("interagir")
@@ -261,6 +270,34 @@ func _pres_d_un_feu() -> bool:
 	return false
 
 
+## Récolte progressive : tant qu'on tient Action sans bouger, le temps avance (penché, puis accroupi).
+## Au bout de la durée de la source (objets.json, duree_s), l'objet est ramassé. Lâcher ou bouger : annulé.
+func _recolter(delta: float) -> void:
+	velocity = Vector2.ZERO
+	bruit = Bruit.IMMOBILE
+	if not Input.is_action_pressed("action") or Commandes.direction() != Vector2.ZERO or not _recolte.disponible:
+		_annuler_recolte()
+		return
+	_recolte_temps += delta
+	var duree := _duree_recolte()
+	var pose := "penche_" if _recolte_temps < duree / 2.0 else "ramasse_"
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.play(pose + regard)
+	if _recolte_temps >= duree:
+		var objet := _recolte
+		_recolte = null
+		_ramasser(objet)
+
+
+func _duree_recolte() -> float:
+	return float(_recolte.gain().get("duree_s", 0.5))
+
+
+func _annuler_recolte() -> void:
+	_recolte = null
+	_recolte_temps = 0.0
+
+
 func _ramasser(objet: Recoltable) -> void:
 	var gain := objet.gain()
 	if objet.recolter():
@@ -279,7 +316,13 @@ func _afficher_message(texte: String, couleur: Color) -> void:
 ## Icône « main » qui flotte au-dessus de l'objet à ramasser ; messages qui montent et s'effacent.
 func _dessiner_indications() -> void:
 	var flotte: float = round(sin(Time.get_ticks_msec() / 250.0))   # petit mouvement de haut en bas
-	if _cible and _ramasse <= 0.0:
+	if _recolte:
+		# Le cercle de récolte : un fond léger, et l'arc papier qui se remplit (part du haut, sens horaire).
+		var centre := (_recolte.global_position - Vector2(0, _recolte.hauteur + 5)).round()
+		var part := clampf(_recolte_temps / _duree_recolte(), 0.0, 1.0)
+		_indications.draw_arc(centre, 4.0, 0.0, TAU, 16, Color(PAPIER, 0.3), 1.0)
+		_indications.draw_arc(centre, 4.0, -PI / 2.0, -PI / 2.0 + TAU * part, 16, PAPIER, 1.0)
+	elif _cible and _ramasse <= 0.0:
 		var pos := _cible.global_position - Vector2(4, float(_cible.get("hauteur")) + 9 + flotte)
 		_indications.draw_texture(_icone_main, pos.round())
 	elif _point_eau != Vector2.INF and _ramasse <= 0.0:
@@ -379,6 +422,7 @@ func _direction_regard() -> Vector2:
 
 
 func _commencer_roulade() -> void:
+	_annuler_recolte()
 	# En marchant : dans le sens de la marche (il se tourne) ; immobile : là où il regarde.
 	var entree := Commandes.direction()
 	if entree != Vector2.ZERO:
@@ -420,6 +464,7 @@ func _peut_frapper() -> bool:
 
 
 func _commencer_frappe() -> void:
+	_annuler_recolte()
 	var entree := Commandes.direction()
 	if entree != Vector2.ZERO:
 		_animer(entree, false, false)   # il se tourne vers où on pousse
@@ -427,6 +472,7 @@ func _commencer_frappe() -> void:
 	_frappe_reste = Reglages.val("frappe", "duree")
 	_frappe_recharge = _frappe_reste + Reglages.val("frappe", "recharge")
 	_frappe_faite = false
+	_coup_bruyant = false
 	for sprite in [_sprite_jour, _sprite_nuit]:
 		sprite.play("frappe_" + regard)
 
@@ -434,7 +480,7 @@ func _commencer_frappe() -> void:
 ## Pendant le coup : il ne bouge pas. Le coup touche une fois, quand le bâton s'abat (image 2 sur 3).
 func _frapper(delta: float) -> void:
 	velocity = Vector2.ZERO
-	bruit = Bruit.MARCHE
+	bruit = Bruit.COURSE if _coup_bruyant else Bruit.MARCHE   # un coup sur un arbre s'entend de loin
 	_frappe_reste -= delta
 	if not _frappe_faite and _frappe_reste <= Reglages.val("frappe", "duree") * 2.0 / 3.0:
 		_frappe_faite = true
@@ -458,7 +504,8 @@ func _toucher() -> void:
 			continue
 		if vers.length() > 12.0 and absf(devant.angle_to(vers)) > deg_to_rad(70):
 			continue
-		cible.recevoir_frappe()
+		if cible.recevoir_frappe() and cible is Arbre:
+			_coup_bruyant = true
 
 
 ## Une petite bouffée de poussière au pied (pas dans l'eau).
@@ -469,6 +516,7 @@ func _bouffee_simple() -> void:
 
 
 func _commencer_dash() -> void:
+	_annuler_recolte()
 	var entree := Commandes.direction()
 	_dash_direction = entree.normalized()
 	_dash_reste = Reglages.val("dash", "duree")
@@ -554,11 +602,12 @@ func _dessiner_poussiere() -> void:
 
 ## Est-il en train de ramasser ? (Mitis entend la récolte de plus loin.)
 func ramasse_en_cours() -> bool:
-	return _ramasse > 0.0
+	return _ramasse > 0.0 or _recolte != null
 
 
 ## Touché par Mitis : il recule de `distance` pixels dans `sens`, en 0,15 s (les obstacles l'arrêtent).
 func projeter(sens: Vector2, distance: float) -> void:
+	_annuler_recolte()
 	_projection_reste = 0.15
 	velocity = sens.normalized() * distance / _projection_reste
 	_dash_reste = 0.0
