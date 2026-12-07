@@ -535,7 +535,7 @@ RÉSUMÉ
 
   [x] Cerfs (fuient quand le héros approche) · 2026-12-07 · 4a706b4
         [x] fiche (cerf.md)  [x] dessin  [x] jeu  [x] test
-  [x] Loups : meute, hurlement, grognement, charge ; feu, torche, coups la repoussent · 2026-12-07 · COMMIT
+  [x] Loups : meute, hurlement, grognement, charge ; feu, torche, coups la repoussent · 2026-12-07 · 9e98c81
         [x] fiche (loup.md)  [x] dessin  [x] jeu  [x] test
   [ ] Ours (prévient avant d'attaquer ; feu et torche le tiennent à distance)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
