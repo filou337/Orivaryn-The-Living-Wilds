@@ -129,6 +129,14 @@ func _process(delta: float) -> void:
 		en_signal = false
 		_mettre_a_jour_sprites()
 		return
+	# Le héros tient une torche allumée : elle reste à distance et tourne autour de lui, tant que dure sa poursuite.
+	if heros and heros.torche_allumee() and _poursuite_reste > 0.0 and etat in [Etat.APPROCHE, Etat.CHERCHE] \
+			and global_position.distance_to(heros.global_position) < (_r("distance_torche_cases") + 2) * CASE:
+		etat = Etat.APPROCHE
+		_tourner_autour_torche(heros, delta)
+		en_signal = false
+		_mettre_a_jour_sprites()
+		return
 	_corps.position.x = 0.0
 	_yeux.position.x = 0.0
 	match etat:
@@ -232,7 +240,7 @@ func _entend(heros: Heros) -> bool:
 ## (ensuite il ne l'arrête plus : il lui a seulement fait perdre quelques secondes).
 func _peut_attaquer(heros: Heros) -> bool:
 	return global_position.distance_to(heros.global_position) <= _r("signal_cases") * CASE \
-		and not heros.est_perche() \
+		and not heros.est_perche() and not heros.torche_allumee() \
 		and (_repoussee or not _dans_la_lumiere(heros.global_position))
 
 
@@ -276,6 +284,21 @@ func _laisser_indices(heros: Heros, delta: float) -> void:
 			_clin_reste = 0.2
 			_prochain_clin = randf_range(2.0, 5.0)
 	_yeux.visible = _clin_reste <= 0.0
+
+
+## Face à la torche : elle tourne autour du héros à distance_torche_cases, sans signal ni bond, et attend.
+func _tourner_autour_torche(heros: Heros, delta: float) -> void:
+	_corps.position.x = 0.0
+	_yeux.position.x = 0.0
+	var rayon := _r("distance_torche_cases") * CASE
+	var depuis := global_position - heros.global_position
+	var angle := depuis.angle() + 0.6 * delta * 3.0   # elle avance sur le cercle
+	var point := heros.global_position + Vector2.from_angle(angle) * rayon
+	var pas := (point - global_position).limit_length(_r("vitesse_rode") * 1.5 * delta)
+	if pas.length() > 0.01 and zone.praticable_mitis(global_position + pas):
+		global_position += pas
+		_direction = pas.normalized()
+	_jouer("rode")
 
 
 ## Au pied de l'arbre-refuge : 3 s à tourner autour (une ellipse autour du tronc), puis 1 s à gratter le tronc

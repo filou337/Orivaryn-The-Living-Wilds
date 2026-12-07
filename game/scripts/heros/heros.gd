@@ -72,6 +72,20 @@ var _recolte_temps := 0.0              # depuis combien de temps il tient Action
 var _refuge: ArbreRefuge               # l'arbre où il grimpe, est perché ou redescend (null : au sol)
 var _refuge_etape := ""                # "monte", "perche" ou "descend"
 var _refuge_reste := 0.0               # temps restant de la montée ou de la descente
+# Torche (fiche docs/fiches/torche.md, réglages : section "torche" de reglages.json)
+var _torches := {}                     # main → Sprite2D : la torche dessinée dans sa main
+var _lumiere_torche: PointLight2D      # le halo de la torche allumée
+var _allumage: FeuDeCamp               # près d'un feu, on tient Action : le feu (null : rien)
+var _allumage_temps := 0.0
+## Où est la main dans l'image du héros (16 × 18), selon la direction et la main ; et si la torche passe
+## derrière lui (de profil, la main du fond). « droite » / « gauche » : de profil, tourné vers la droite / gauche.
+## Mêmes valeurs que l'aperçu (art/outils/generer_torche.py).
+const MAINS_TORCHE := {
+	"bas": {"gauche": [12, false], "droite": [3, false]},
+	"haut": {"gauche": [3, false], "droite": [12, false]},
+	"droite": {"gauche": [3, true], "droite": [10, false]},
+	"gauche": {"gauche": [5, false], "droite": [12, true]},
+}
 # Instinct (fiche docs/fiches/instinct.md)
 var _projection_reste := 0.0           # > 0 : il est projeté (touché par Mitis)
 var _alerte := 0.0                     # > 0 : le « ! » est affiché au-dessus de la tête (secondes restantes)
@@ -109,6 +123,16 @@ func _ready() -> void:
 	_eau = Node2D.new()
 	_eau.draw.connect(_dessiner_eau)
 	add_child(_eau)
+	for main in ["gauche", "droite"]:
+		var torche := Sprite2D.new()
+		torche.centered = false
+		torche.visible = false
+		add_child(torche)
+		_torches[main] = torche
+	_lumiere_torche = PointLight2D.new()
+	_lumiere_torche.texture = FeuDeCamp._texture_halo()
+	_lumiere_torche.color = Color("F0BE86")
+	add_child(_lumiere_torche)
 	# Indications : top_level = position indépendante du héros ; z_index élevé = toujours par-dessus.
 	_indications = Node2D.new()
 	_indications.top_level = true
@@ -169,6 +193,9 @@ func _physics_process(delta: float) -> void:
 	if _recolte:
 		_recolter(delta)
 		return
+	if _allumage:
+		_allumer(delta)
+		return
 	if _ramasse > 0.0:
 		# Accroupi : on ne bouge pas le temps de ramasser.
 		_ramasse -= delta
@@ -217,6 +244,9 @@ func _physics_process(delta: float) -> void:
 		elif _cible is Recoltable:
 			_recolte = _cible   # il commence à se baisser ; tant qu'on tient Action, le cercle se remplit
 			_recolte_temps = 0.0
+		elif _cible is FeuDeCamp and _cible.allume and EtatJoueur.peut_allumer_torche():
+			_allumage = _cible   # appui court : nourrir le feu ; appui long : allumer une torche (voir _allumer)
+			_allumage_temps = 0.0
 		elif _cible:
 			_ramasse = DUREE_RAMASSE   # on se baisse (allumer le feu, reprendre le baluchon…)
 			_cible.call("interagir")
@@ -234,6 +264,7 @@ func _process(delta: float) -> void:
 	# Perché : la vue s'élargit doucement (en 0,5 s) ; au sol, elle revient.
 	var zoom_cible := 1.0 / Reglages.val("refuge", "zoom") if _refuge_etape == "perche" else 1.0
 	_camera.zoom = _camera.zoom.move_toward(Vector2.ONE * zoom_cible, delta / 0.5 * absf(1.0 - 1.0 / Reglages.val("refuge", "zoom")))
+	_animer_torches()
 	_animer_eclaboussures(delta)
 	_animer_poussiere(delta)
 	_surveiller_instinct(delta)
@@ -304,6 +335,65 @@ func _recolter(delta: float) -> void:
 		_ramasser(objet)
 
 
+## Près d'un feu allumé, Action tenue : lâchée avant allumer_s, on nourrit le feu (comme un appui court) ;
+## tenue jusqu'au bout, on allume une torche (EtatJoueur.allumer_torche). Bouger : annulé.
+func _allumer(delta: float) -> void:
+	velocity = Vector2.ZERO
+	bruit = Bruit.IMMOBILE
+	if Commandes.direction() != Vector2.ZERO or not _allumage.allume:
+		_allumage = null
+		return
+	if not Input.is_action_pressed("action"):
+		_ramasse = DUREE_RAMASSE
+		_allumage.interagir()
+		_allumage = null
+		return
+	_allumage_temps += delta
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.play("penche_" + regard)
+	if _allumage_temps >= Reglages.val("torche", "allumer_s"):
+		_allumage = null
+		_ramasse = DUREE_RAMASSE
+		EtatJoueur.allumer_torche()
+
+
+## Tient-il une torche allumée ? (Mitis garde ses distances, son oiseau ne pique pas.)
+func torche_allumee() -> bool:
+	return EtatJoueur.main_torche_allumee() != ""
+
+
+## La torche dans sa main : placée selon la direction et la main (derrière lui de profil pour la main du fond),
+## la flamme qui danse ; le halo la nuit, qui rétrécit et vacille les dernières secondes.
+func _animer_torches() -> void:
+	var sens: String = regard
+	if regard == "cote":
+		sens = "gauche" if _sprite_jour.flip_h else "droite"
+	var leve := _sprite_jour.position   # suit le sprite (il monte quand il grimpe)
+	for main in _torches:
+		var torche: Sprite2D = _torches[main]
+		var tenu: Dictionary = EtatJoueur.mains[main]
+		torche.visible = tenu.get("id", "") == "torche" and _refuge_etape != "perche"
+		if not torche.visible:
+			continue
+		var allumee: bool = tenu.allumee
+		torche.texture = load("res://assets/sprites/objets/torche/torche_%s.png" % ("allumee" if allumee else "eteinte"))
+		torche.hframes = 3 if allumee else 1
+		torche.frame = (Time.get_ticks_msec() / 120) % 3 if allumee else 0
+		var place: Array = MAINS_TORCHE[sens][main]
+		torche.position = leve + Vector2(int(place[0]) - 11, -19)
+		move_child(torche, 0 if place[1] else get_child_count() - 1)   # derrière ou devant les sprites du héros
+	var main_allumee := EtatJoueur.main_torche_allumee()
+	_lumiere_torche.enabled = main_allumee != ""
+	if main_allumee == "":
+		return
+	var reste: float = EtatJoueur.mains[main_allumee].reste
+	var fin := clampf(reste / Reglages.val("torche", "fin_s"), 0.0, 1.0)   # 1 = vive ; vers 0 = elle va s'éteindre
+	var vacille := 0.1 if fin >= 1.0 else 0.35 * randf()
+	_lumiere_torche.texture_scale = Reglages.val("torche", "halo_cases") * 16.0 * 2.0 / 64.0 * lerpf(0.5, 1.0, fin)
+	_lumiere_torche.energy = Temps.facteur_nuit * (0.9 - vacille + 0.1 * sin(Time.get_ticks_msec() / 110.0))
+	_lumiere_torche.position = (point_vise() - global_position) if _refuge else leve + Vector2(0, -14)
+
+
 func _duree_recolte() -> float:
 	return float(_recolte.gain().get("duree_s", 0.5))
 
@@ -311,6 +401,7 @@ func _duree_recolte() -> float:
 func _annuler_recolte() -> void:
 	_recolte = null
 	_recolte_temps = 0.0
+	_allumage = null
 
 
 func _ramasser(objet: Recoltable) -> void:
@@ -333,6 +424,11 @@ func _dessiner_indications() -> void:
 	var flotte: float = round(sin(Time.get_ticks_msec() / 250.0))   # petit mouvement de haut en bas
 	if _refuge:
 		pass   # perché : pas d'icône main
+	elif _allumage:
+		var centre_feu := (_allumage.global_position - Vector2(0, _allumage.hauteur + 5)).round()
+		var part_feu := clampf(_allumage_temps / Reglages.val("torche", "allumer_s"), 0.0, 1.0)
+		_indications.draw_arc(centre_feu, 4.0, 0.0, TAU, 16, Color(PAPIER, 0.3), 1.0)
+		_indications.draw_arc(centre_feu, 4.0, -PI / 2.0, -PI / 2.0 + TAU * part_feu, 16, PAPIER, 1.0)
 	elif _recolte:
 		# Le cercle de récolte : un fond léger, et l'arc papier qui se remplit (part du haut, sens horaire).
 		var centre := (_recolte.global_position - Vector2(0, _recolte.hauteur + 5)).round()

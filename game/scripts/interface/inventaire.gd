@@ -4,6 +4,8 @@ extends Node2D
 ## S'ouvre et se ferme avec I / Tab (ou le bouton « sac » en tactile). Le jeu continue pendant ce temps.
 ## Survoler ou toucher une place (ou touches 1 à 8) la choisit et affiche le nom de l'objet.
 ## Un objet qui se mange : Action (E / Espace / bouton main) ou le bouton « Manger » sous la grille.
+## Un objet « plaçable » (la torche) : boutons « Gauche » / « Droite » (ou G / H) pour le tenir en main
+## (fiche docs/fiches/torche.md). Une torche montre ce qui lui reste (petite barre sous l'icône).
 ## Le contenu vient de EtatJoueur.sac. Fiches : docs/fiches/recolte.md, docs/fiches/jauges_survie.md
 
 const COLONNES := 4
@@ -18,7 +20,7 @@ const ABRICOT := Color("F0BE86")
 var ouvert := false
 
 var _choisie := -1      # place survolée ou touchée (-1 : aucune)
-var _icones := {}       # id d'objet → Texture2D
+static var _icones := {}   # nom d'icône → Texture2D
 
 
 func _ready() -> void:
@@ -51,6 +53,12 @@ func _input(evenement: InputEvent) -> void:
 			and _rect_bouton_manger().has_point(evenement.position - position):
 		EtatJoueur.manger(EtatJoueur.sac[_choisie].id)
 		return
+	if evenement is InputEventScreenTouch and evenement.pressed and place_placable() != -1:
+		for main in ["gauche", "droite"]:
+			if _rect_bouton_main(main).has_point(evenement.position - position):
+				EtatJoueur.placer_en_main(_choisie, main)
+				get_viewport().set_input_as_handled()
+				return
 	if evenement is InputEventMouseMotion or (evenement is InputEventScreenTouch and evenement.pressed):
 		var place := _place_sous(evenement.position - position)
 		if place != -1:
@@ -63,10 +71,26 @@ func veut_action() -> bool:
 		and EtatJoueur.est_mangeable(EtatJoueur.sac[_choisie].id)
 
 
+## La place choisie, si le sac est ouvert et qu'elle contient un objet qu'on peut tenir en main (-1 sinon).
+func place_placable() -> int:
+	if ouvert and _choisie != -1 and not EtatJoueur.sac[_choisie].is_empty() \
+			and Reglages.objet(EtatJoueur.sac[_choisie].id).get("placable", false):
+		return _choisie
+	return -1
+
+
+## Les boutons « Gauche » et « Droite », sur la dernière ligne, à droite (après le mot « Main »).
+func _rect_bouton_main(main: String) -> Rect2:
+	var taille := _taille()
+	var largeur := Texte.largeur("Droite") + 6
+	var x := taille.x - MARGE - largeur * (2 if main == "gauche" else 1) - (2 if main == "gauche" else 0)
+	return Rect2(x, taille.y - MARGE - 8, largeur, 10)
+
+
 func _rect_bouton_manger() -> Rect2:
 	var taille := _taille()
 	var largeur := Texte.largeur("Manger") + 6
-	return Rect2(taille.x - MARGE - largeur, taille.y - MARGE - 8, largeur, 10)
+	return Rect2(taille.x - MARGE - largeur, taille.y - MARGE - 20, largeur, 10)   # sur la ligne du nom
 
 
 func _rangees() -> int:
@@ -75,7 +99,7 @@ func _rangees() -> int:
 
 func _taille() -> Vector2:
 	return Vector2(MARGE * 2 + COLONNES * CASE + (COLONNES - 1) * ECART,
-		MARGE * 2 + 9 + _rangees() * CASE + (_rangees() - 1) * ECART + 10)
+		MARGE * 2 + 9 + _rangees() * CASE + (_rangees() - 1) * ECART + 10 + 12)   # + 12 : la ligne des mains
 
 
 func _coin_place(i: int) -> Vector2:
@@ -101,21 +125,38 @@ func _draw() -> void:
 		draw_rect(Rect2(coin + Vector2(0.5, 0.5), Vector2(CASE - 1, CASE - 1)), ABRICOT if i == _choisie else ENCRE, false, 1.0)
 		if place.is_empty():
 			continue
-		draw_texture(_icone(place.id), coin + Vector2(2, 2))
-		var nombre := str(place.quantite)
-		Texte.dessiner(self, nombre, coin + Vector2(CASE - 1 - Texte.largeur(nombre), CASE - 7), PAPIER)
-	# Nom de l'objet choisi, sous la grille.
+		draw_texture(icone_objet(EtatJoueur.icone(place)), coin + Vector2(2, 2))
+		if place.has("reste"):
+			dessiner_reste(self, place, coin + Vector2(3, CASE - 4), CASE - 6)
+		else:
+			var nombre := str(place.quantite)
+			Texte.dessiner(self, nombre, coin + Vector2(CASE - 1 - Texte.largeur(nombre), CASE - 7), PAPIER)
+	# Nom de l'objet choisi, sous la grille (12 px plus haut : la dernière ligne est celle des mains).
 	if _choisie != -1 and not EtatJoueur.sac[_choisie].is_empty():
 		var id: String = EtatJoueur.sac[_choisie].id
-		Texte.dessiner(self, Reglages.objet(id).get("nom", id), Vector2(MARGE, taille.y - MARGE - 6), ENCRE, false)
+		Texte.dessiner(self, Reglages.objet(id).get("nom", id), Vector2(MARGE, taille.y - MARGE - 18), ENCRE, false)
 	if veut_action():
-		var bouton := _rect_bouton_manger()
-		draw_rect(bouton, ABRICOT)
-		draw_rect(Rect2(bouton.position + Vector2(0.5, 0.5), bouton.size - Vector2.ONE), ENCRE, false, 1.0)
-		Texte.dessiner(self, "Manger", bouton.position + Vector2(3, 2), ENCRE, false)
+		_dessiner_bouton(_rect_bouton_manger(), "Manger")
+	if place_placable() != -1:
+		Texte.dessiner(self, "Main", Vector2(MARGE, taille.y - MARGE - 6), ENCRE, false)
+		_dessiner_bouton(_rect_bouton_main("gauche"), "Gauche")
+		_dessiner_bouton(_rect_bouton_main("droite"), "Droite")
 
 
-func _icone(id: String) -> Texture2D:
-	if not _icones.has(id):
-		_icones[id] = load("res://assets/sprites/objets/icones/%s.png" % id)
-	return _icones[id]
+func _dessiner_bouton(bouton: Rect2, texte: String) -> void:
+	draw_rect(bouton, ABRICOT)
+	draw_rect(Rect2(bouton.position + Vector2(0.5, 0.5), bouton.size - Vector2.ONE), ENCRE, false, 1.0)
+	Texte.dessiner(self, texte, bouton.position + Vector2(3, 2), ENCRE, false)
+
+
+## Petite barre de ce qui reste à une torche (sable sur fond encre), de `largeur` pixels.
+static func dessiner_reste(item: CanvasItem, place: Dictionary, coin: Vector2, largeur: int) -> void:
+	var part := clampf(float(place.reste) / Reglages.val("torche", "duree_s"), 0.0, 1.0)
+	item.draw_rect(Rect2(coin, Vector2(largeur, 2)), Color(ENCRE, 0.7))
+	item.draw_rect(Rect2(coin, Vector2(roundi(largeur * part), 2)), SABLE)
+
+
+static func icone_objet(nom: String) -> Texture2D:
+	if not _icones.has(nom):
+		_icones[nom] = load("res://assets/sprites/objets/icones/%s.png" % nom)
+	return _icones[nom]

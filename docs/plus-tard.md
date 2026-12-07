@@ -11,3 +11,10 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
 - Personnages secondaires recolorés : survivants, marchands, habitants de camp.
 - Une mine (zone souterraine à exploiter) : idée notée le 2026-12-07, hors périmètre.
 - Mitis : plus de variantes d'attaque (le porteur le veut, plus tard) : idée notée le 2026-12-07.
+- **Fabrication** (demandée le 2026-12-07, à faire juste après la torche, chacune avec sa fiche) :
+  - à la main : torche sans feu (branche + écorce + quelques matériaux, barre de chargement et animation du héros
+    qui tente d'allumer) ;
+  - un **établi** qu'on construit au début (bois + autres matériaux) ; on y fabrique le feu de camp et les outils.
+- **Mitis et les obstacles** (remarqué le 2026-12-07) : elle peut lancer son signal à travers un arbre ou un rocher
+  (à 3 cases) ; son bond s'arrête alors contre l'obstacle et ne touche pas. À décider : exiger une ligne libre
+  pour le signal, ou garder (l'obstacle protège).

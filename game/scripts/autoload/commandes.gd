@@ -20,6 +20,8 @@ const DEFAUT := {
 	"frapper": [KEY_F, 0],               # coup de bâton (fiche docs/fiches/frappe.md)
 	"action": [KEY_E, KEY_SPACE],        # ramasser, boire, allumer le feu…
 	"inventaire": [KEY_I, KEY_TAB],      # ouvrir / fermer le sac
+	"main_gauche": [KEY_G, 0],           # sac ouvert : tenir l'objet choisi en main gauche ; sinon : la ranger
+	"main_droite": [KEY_H, 0],           # pareil, main droite (fiche docs/fiches/torche.md)
 	"parametres": [KEY_ESCAPE, KEY_P],   # ouvrir / fermer les paramètres (met le jeu en pause)
 }
 ## Touches qu'on ne peut pas choisir : Échap (annuler), Entrée (valider), outils de test, plein écran.

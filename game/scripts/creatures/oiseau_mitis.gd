@@ -107,7 +107,7 @@ func _voit(heros: Heros) -> bool:
 
 ## Il pique quand Mitis s'approche du héros, s'il est à portée et que sa recharge est finie.
 func _peut_piquer(heros: Heros) -> bool:
-	return Reglages.difficulte("oiseau_pique") > 0.0 and _recharge <= 0.0 \
+	return Reglages.difficulte("oiseau_pique") > 0.0 and _recharge <= 0.0 and not heros.torche_allumee() \
 		and mitis.etat == Mitis.Etat.APPROCHE \
 		and global_position.distance_to(heros.global_position) < Reglages.val("oiseau_mitis", "pique_cases") * CASE \
 		and not _dans_la_lumiere(heros.global_position)

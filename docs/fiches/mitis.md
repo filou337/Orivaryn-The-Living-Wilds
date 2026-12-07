@@ -65,7 +65,7 @@ dans le sous-bois et les grottes, surtout la nuit, et qui bondit par surprise su
 `game/scripts/creatures/mitis.gd` : machine à états (cachée le jour, rôde la nuit, s'approche d'un bruit,
 cherche puis perd la trace, signal, bond, fuite, absente). Cachette : lettre **M** dans la carte
 (`zone_test.txt`, dans les pins à l'est de la rivière). Son oiseau : `oiseau_mitis.gd` (fait le 2026-12-07). Indices, frappe, arbre-refuge : faits le 2026-12-07
-(voir indices_mitis.md, frappe.md, arbre_refuge.md). Pas encore fait : la torche, les grottes.
+(voir indices_mitis.md, frappe.md, arbre_refuge.md). Torche : faite le 2026-12-07 (torche.md). Pas encore fait : les grottes.
 
 ## Mitis « libre » (2026-12-07, demandé par le porteur)
 - Elle **contourne les obstacles** (vrai chemin calculé par la zone, `Zone.chemin_mitis`) et **traverse l'eau**.

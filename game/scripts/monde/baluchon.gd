@@ -26,6 +26,10 @@ func _ready() -> void:
 
 func interagir() -> void:
 	for objet in contenu:
+		if objet.has("reste"):   # une torche : elle reprend sa place entière, avec ce qui lui reste
+			if EtatJoueur.ajouter_place(objet.duplicate()):
+				objet.quantite = 0
+			continue
 		var nombre := mini(int(objet.quantite), EtatJoueur.place_libre(objet.id))
 		if nombre > 0:
 			EtatJoueur.ajouter_objet(objet.id, nombre)
