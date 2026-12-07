@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 3 / 68 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io ......... 4 / 68 faits, 9 en partie
   PARTIE 3 — V1 PC ................ 1 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                3 / 68 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io                                                4 / 68 faits, 9 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -223,8 +223,8 @@ RÉSUMÉ
 
   HÉROS  (chaque animation : 4 directions, jour et nuit)
 
-  [ ] Roulade (esquive, invulnérable pendant la roulade)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Roulade : 2 cases, invulnérable, C / >>> à l'arrêt .............. 2026-12-07 · 0b380c0
+        [x] fiche (roulade.md)  [x] dessin  [x] jeu  [x] test
   [x] Dash : élan de 3 cases (C / bouton >>>), fantômes, traits de vitesse, poussière ... 2026-12-07 · db3b7b4
         [x] fiche (dash.md)  [x] dessin  [x] jeu  [x] test
   [ ] Frappe (une attaque)
