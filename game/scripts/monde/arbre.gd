@@ -10,6 +10,10 @@ extends StaticBody2D
 ## Bouleau (fiche docs/fiches/fabrication.md) : on pèle son écorce (Action tenue au pied) ; pelé, une petite tache
 ## caramel reste sur le tronc jusqu'à ce que l'écorce repousse (1 jour).
 ##
+## Hache (fiche docs/fiches/hache.md) : tenue en main, chaque coup compte ; au dernier (3 petit, 6 grand), l'arbre
+## bascule et s'efface, donne son bois et laisse une souche. 3 jours : une pousse ; 6 jours : un petit arbre.
+## Pas les arbres-refuges ni ceux du bord (coupable = false, réglé par la zone).
+##
 ## L'origine est au pied du tronc (bas de l'image).
 
 const DUREE_IMAGE_VENT := 0.45   # secondes par image d'ondulation
@@ -70,6 +74,15 @@ var _branches := BRANCHES_MAX     # branches qu'il peut encore donner
 var _repousse_a := 0.0            # moment (Temps.total) où ses branches auront repoussé
 var _secousse := 0.0              # > 0 : frappé, le feuillage tremble (secondes restantes)
 var _pelure: Node2D               # bouleau : la tache claire de l'écorce pelée (cachée tant qu'il a son écorce)
+## La hache (fiche docs/fiches/hache.md)
+var coupable := false             # réglé par la zone : ni refuge, ni bord de carte
+var etat := "arbre"               # « arbre », « chute » (il tombe), « souche », « pousse »
+var coupe_a := -1.0               # moment (Temps.total) où il a été coupé (-1 : jamais)
+var taille_coupee := ""           # sa taille quand on l'a coupé (pour l'image de la souche)
+var _coups_hache := 0
+var _souche: Sprite2D
+var _pousse: Sprite2D
+var _copeaux: Array[Dictionary] = []   # { pos, vitesse, age }
 
 
 func _init(quelle_espece := "chene", quelle_taille := "grand") -> void:
@@ -81,6 +94,12 @@ func _ready() -> void:
 	var chemin := "res://assets/sprites/decors/arbres/%s_%s_" % [espece, taille]
 	_tronc = _creer_sprite(load(chemin + "tronc.png"), 1)
 	_feuillage = _creer_sprite(load(chemin + "feuillage.png"), 4)
+	_souche = _creer_sprite(load(chemin + "tronc.png"), 1)   # l'image changera à la coupe
+	_souche.visible = false
+	add_child(_souche)
+	_pousse = _creer_sprite(load("res://assets/sprites/decors/arbres/pousse.png"), 1)
+	_pousse.visible = false
+	add_child(_pousse)
 	_couche_feuilles = Node2D.new()
 	_couche_feuilles.draw.connect(_dessiner_feuilles)
 	add_child(_tronc)
@@ -105,6 +124,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_animer_copeaux(delta)
+	if etat == "souche" or etat == "pousse":
+		_repousser()
+		return
+	if etat == "chute":
+		return
 	_vent += delta / DUREE_IMAGE_VENT
 	_feuillage.frame = int(_vent) % 4
 	_regler_transparence(delta)
@@ -150,6 +175,10 @@ func quand_repousse() -> void:
 ## Le héros le frappe : il tremble, quelques feuilles tombent ; au 3e coup, une branche (s'il en reste).
 ## Le bruit : Mitis l'entend de loin le soir et la nuit (elle viendra voir plus tard : voir Mitis.entendre_coup).
 func recevoir_frappe() -> bool:
+	if etat != "arbre":
+		return false   # souche, pousse : le coup passe à côté
+	if coupable and EtatJoueur.tient("hache"):
+		return _coup_de_hache()
 	_secousse = 0.3
 	for i in 3:
 		_ajouter_feuille()
@@ -168,6 +197,140 @@ func recevoir_frappe() -> bool:
 		branche.position = position + Vector2(cote * 10.0, 5.0)
 		get_parent().add_child(branche)
 	return true
+
+
+## Pour la sauvegarde (zone.gd) : un nom unique (sa place sur la carte).
+func identifiant() -> String:
+	return "arbre@%d,%d" % [position.x, position.y]
+
+
+func _r(cle: String) -> float:
+	return Reglages.val("hache", cle)
+
+
+## Un coup de hache : secousse, feuilles, copeaux, bruit (Mitis, oiseaux) ; au dernier, il tombe.
+func _coup_de_hache() -> bool:
+	_secousse = 0.3
+	for i in 2:
+		_ajouter_feuille()
+	for i in 4:
+		_copeaux.append({"pos": Vector2(randf_range(-3, 3), -6), "age": 0.0,
+			"vitesse": Vector2(randf_range(-30, 30), randf_range(-40, -15))})
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D
+	var point := heros.global_position if heros else global_position
+	get_tree().call_group("mitis", "entendre_coup", point)
+	for groupe in get_tree().get_nodes_in_group("oiseaux_poses"):
+		if groupe.global_position.distance_to(global_position) < _r("oiseaux_cases") * 16.0:
+			groupe._s_envoler(global_position)
+	_coups_hache += 1
+	if _coups_hache >= int(_r("coups_grand" if taille == "grand" else "coups_petit")):
+		_abattre(point)
+	return true
+
+
+## Il tombe : il bascule du côté opposé au héros et s'efface ; le bois va dans le sac (le reste : un baluchon).
+func _abattre(depuis: Vector2) -> void:
+	etat = "chute"
+	_donner_bois()
+	var sens := 1.0 if global_position.x >= depuis.x else -1.0
+	var chute := create_tween().set_parallel(true)
+	for sprite in [_tronc, _feuillage]:
+		chute.tween_property(sprite, "rotation", sens * PI / 2.0, 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		chute.tween_property(sprite, "modulate:a", 0.0, 0.3).set_delay(0.5)
+	if _pelure:
+		_pelure.visible = false
+	chute.chain().tween_callback(func(): _devenir_souche(Temps.total, taille))
+
+
+func _donner_bois() -> void:
+	var gains := {"bois": int(_r("bois_grand" if taille == "grand" else "bois_petit"))}
+	if taille == "grand":
+		gains["branche"] = int(_r("branches_grand"))
+	if espece == "bouleau":
+		gains["ecorce"] = int(_r("ecorces_bouleau"))
+	var reste := []
+	for id in gains:
+		var nombre := mini(gains[id], EtatJoueur.place_libre(id))
+		if nombre > 0:
+			EtatJoueur.ajouter_objet(id, nombre)
+		if gains[id] - nombre > 0:
+			reste.append({"id": id, "quantite": gains[id] - nombre})
+	EtatJoueur.message.emit("+%d bois" % gains.bois, Color("E3CD8B"))
+	if not reste.is_empty():   # sac plein : un petit baluchon au pied de la souche
+		var baluchon := Baluchon.new(reste)
+		baluchon.position = position + Vector2(0, 8)
+		get_parent().add_child(baluchon)
+		EtatJoueur.message.emit("Sac plein : le reste est au pied de l'arbre", Color("F0BE86"))
+
+
+## Devient une souche (coupé à ce moment-là, à cette taille) ; aussi à la reprise d'une partie.
+func _devenir_souche(quand: float, quelle_taille: String) -> void:
+	etat = "souche"
+	coupe_a = quand
+	taille_coupee = quelle_taille
+	_coups_hache = 0
+	_tronc.visible = false
+	_feuillage.visible = false
+	_couche_feuilles.visible = false
+	_souche.texture = load("res://assets/sprites/decors/arbres/%s_%s_souche.png" % [espece, quelle_taille])
+	_souche.offset = Vector2(-_souche.texture.get_width() / 2.0, -_souche.texture.get_height())
+	_souche.visible = true
+	_pousse.position = Vector2(0, -_souche.texture.get_height() + 2)
+	for enfant in get_children():   # le bouleau : plus d'écorce à peler
+		if enfant is Recoltable:
+			enfant.remove_from_group("recoltables")
+	queue_redraw()
+	_repousser()
+
+
+## Souche → pousse (pousse_jours) → petit arbre (arbre_jours), selon le temps écoulé depuis la coupe.
+func _repousser() -> void:
+	var jours := (Temps.total - coupe_a) / Temps.duree_jour()
+	if jours >= _r("arbre_jours"):
+		_redevenir_arbre()
+	elif jours >= _r("pousse_jours") and etat == "souche":
+		etat = "pousse"
+		_pousse.visible = true
+
+
+## Il a repoussé : un petit arbre de la même espèce (on pourra le recouper).
+func _redevenir_arbre() -> void:
+	etat = "arbre"
+	taille = "petit"
+	var chemin := "res://assets/sprites/decors/arbres/%s_petit_" % espece
+	for paire in [[_tronc, "tronc.png", 1], [_feuillage, "feuillage.png", 4]]:
+		var sprite: Sprite2D = paire[0]
+		sprite.texture = load(chemin + paire[1])
+		sprite.offset = Vector2(-sprite.texture.get_width() / paire[2] / 2.0, -sprite.texture.get_height())
+		sprite.rotation = 0.0
+		sprite.modulate.a = 1.0
+		sprite.visible = true
+	_couche_feuilles.visible = true
+	_souche.visible = false
+	_pousse.visible = false
+	_branches = BRANCHES_MAX
+	for enfant in get_children():
+		if enfant is Recoltable:
+			enfant.add_to_group("recoltables")
+	if _pelure:
+		_pelure.position = _tache_ecorce()
+	queue_redraw()
+
+
+## À la reprise d'une partie (zone.gd) : il avait été coupé.
+func restaurer(donnees: Dictionary) -> void:
+	_devenir_souche(float(donnees.coupe_a), str(donnees.taille))
+
+
+func _animer_copeaux(delta: float) -> void:
+	if _copeaux.is_empty():
+		return
+	for copeau in _copeaux:
+		copeau.age += delta
+		copeau.vitesse.y += 90.0 * delta
+		copeau.pos += copeau.vitesse * delta
+	_copeaux = _copeaux.filter(func(c): return c.age < 0.5)
+	_couche_feuilles.queue_redraw()
 
 
 func _regler_transparence(delta: float) -> void:
@@ -205,6 +368,8 @@ func _ajouter_feuille() -> void:
 
 
 func _dessiner_feuilles() -> void:
+	for copeau in _copeaux:
+		_couche_feuilles.draw_rect(Rect2(copeau.pos.round(), Vector2.ONE), Color("E3CD8B"))
 	var chute: Dictionary = ESPECES[espece].chute
 	for feuille in _feuilles:
 		var opacite := clampf(chute.duree - feuille.age, 0.0, 1.0)
@@ -214,6 +379,8 @@ func _dessiner_feuilles() -> void:
 ## Ombre au sol (dessinée sous le tronc et le feuillage).
 func _draw() -> void:
 	var rayon := 12.0 if taille == "grand" else 7.0
+	if etat == "souche" or etat == "pousse":
+		rayon = 6.0
 	draw_colored_polygon(Decor.ellipse(Vector2(0, -1), rayon, rayon * 0.3), Color("2A2620", 0.3))
 
 

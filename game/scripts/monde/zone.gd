@@ -55,23 +55,23 @@ func _ready() -> void:
 				_placer(Brindilles.new(), pied + Vector2(9 if (x + y) % 2 == 0 else -9, 3))
 			match carte[y][x]:
 				"T":
-					_placer(Arbre.new("chene", "grand"), pied)
+					_placer_arbre("chene", "grand", pied, not bord)
 				"A":
 					_placer(ArbreRefuge.new(), pied)   # fiche docs/fiches/arbre_refuge.md
 				"t":
-					_placer(Arbre.new("chene", "petit"), pied)
+					_placer_arbre("chene", "petit", pied, not bord)
 				"B":
-					_placer(Arbre.new("bouleau", "grand"), pied)
+					_placer_arbre("bouleau", "grand", pied, not bord)
 				"b":
-					_placer(Arbre.new("bouleau", "petit"), pied)
+					_placer_arbre("bouleau", "petit", pied, not bord)
 				"P":
-					_placer(Arbre.new("pin", "grand"), pied)
+					_placer_arbre("pin", "grand", pied, not bord)
 				"p":
-					_placer(Arbre.new("pin", "petit"), pied)
+					_placer_arbre("pin", "petit", pied, not bord)
 				"S":
-					_placer(Arbre.new("saule", "grand"), pied)
+					_placer_arbre("saule", "grand", pied, not bord)
 				"s":
-					_placer(Arbre.new("saule", "petit"), pied)
+					_placer_arbre("saule", "petit", pied, not bord)
 				"R":
 					_placer(Rocher.new("moyen"), pied)
 				"G":
@@ -167,6 +167,10 @@ func sauvegarder() -> void:
 	for objet in get_tree().get_nodes_in_group("recoltables"):
 		if not objet.disponible:
 			recoltes[objet.identifiant()] = objet.etat()
+	var arbres := {}   # les arbres coupés (souche, pousse, ou repoussés) : quand, et à quelle taille
+	for arbre in get_tree().get_nodes_in_group("frappables"):
+		if arbre is Arbre and arbre.coupe_a >= 0.0:
+			arbres[arbre.identifiant()] = {"coupe_a": arbre.coupe_a, "taille": arbre.taille_coupee}
 	var poses := []
 	for case in _poses:
 		poses.append({"id": "etabli" if _poses[case] is Etabli else "feu_de_camp", "x": case.x, "y": case.y})
@@ -181,6 +185,7 @@ func sauvegarder() -> void:
 		"recoltes": recoltes,
 		"baluchon": baluchon,
 		"poses": poses,
+		"arbres": arbres,
 	})
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 
@@ -195,6 +200,10 @@ func _charger() -> void:
 	Temps.total = float(donnees.get("temps", {}).get("total", 0.0))
 	for pose in donnees.get("poses", []):   # avant les feux : un feu posé reprend ensuite son état
 		poser(pose.id, Vector2i(int(pose.x), int(pose.y)))
+	var arbres: Dictionary = donnees.get("arbres", {})
+	for arbre in get_tree().get_nodes_in_group("frappables"):
+		if arbre is Arbre and arbres.has(arbre.identifiant()):
+			arbre.restaurer(arbres[arbre.identifiant()])
 	var feux: Dictionary = donnees.get("feux", {})
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feux.has(feu.identifiant):
@@ -360,6 +369,13 @@ func _lire_carte() -> void:
 	for ligne in texte.split("\n"):
 		if ligne.strip_edges() != "" and not ligne.begins_with("#"):
 			carte.append(ligne.strip_edges())
+
+
+## Un arbre ; « coupable » : la hache peut l'abattre (pas ceux du bord de la carte). Fiche docs/fiches/hache.md
+func _placer_arbre(espece: String, taille_arbre: String, pied: Vector2, coupable: bool) -> void:
+	var arbre := Arbre.new(espece, taille_arbre)
+	arbre.coupable = coupable
+	_placer(arbre, pied)
 
 
 func _placer(objet: Node2D, pied: Vector2) -> void:

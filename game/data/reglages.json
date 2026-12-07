@@ -77,6 +77,18 @@
 		"battement_lent_s": 0.9,
 		"battement_rapide_s": 0.35
 	},
+	"hache": {
+		"_aide": "La hache coupe les arbres (fiche docs/fiches/hache.md). coups_petit / coups_grand : coups pour l'abattre. bois_petit / bois_grand, branches_grand, ecorces_bouleau : ce qu'il donne. pousse_jours / arbre_jours : la souche donne une pousse, puis un petit arbre. oiseaux_cases : les oiseaux posés si près s'envolent à chaque coup.",
+		"coups_petit": 3,
+		"coups_grand": 6,
+		"bois_petit": 3,
+		"bois_grand": 6,
+		"branches_grand": 2,
+		"ecorces_bouleau": 2,
+		"pousse_jours": 3,
+		"arbre_jours": 6,
+		"oiseaux_cases": 6
+	},
 	"indices": {
 		"_aide": "Indices de Mitis (fiche docs/fiches/indices_mitis.md). oiseaux_cases : les oiseaux s'envolent / ne se posent pas si près d'elle. buissons_cases : la nuit, buissons et herbes hautes tremblent si près d'elle. yeux_cases : ses yeux clignent si le héros est si près (tapie ou cherche). trace_tous_les_cases : une empreinte tous les … sur les chemins. traces_max : nombre d'empreintes à la fois.",
 		"oiseaux_cases": 6,
