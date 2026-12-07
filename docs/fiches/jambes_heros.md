@@ -21,6 +21,10 @@ Des jambes plus longues et plus souples : pantalon kraft, chaussures encre, geno
 
 La course utilise la marche, plus rapide (comme avant).
 
+## Corrections
+- 2026-12-07 : de profil, un reste des anciennes jambes grises et une tête qui se détachait du buste
+  (2 images) donnaient l'impression de membres détachés ; corrigé dans le générateur.
+
 ## Outil
 `art/outils/generer_jambes_heros.py` (`--apercu` pour seulement l'aperçu). Le haut du corps n'est jamais modifié.
 

@@ -17,13 +17,15 @@ const ANIMATIONS := {
 	"repos_bas": 0.5, "repos_haut": 0.5, "repos_cote": 0.5,
 	"marche_bas": 0.14, "marche_haut": 0.14, "marche_cote": 0.1,
 	"ramasse_bas": 0.5, "ramasse_haut": 0.5, "ramasse_cote": 0.5,
+	"course_bas": 0.08, "course_haut": 0.08, "course_cote": 0.08,   # fiche docs/fiches/course_heros.md
 }
 const PORTEE_RECOLTE := 18.0   # distance (pixels) jusqu'à laquelle on peut ramasser
 const DUREE_RAMASSE := 0.3     # le temps de se baisser
 const DUREE_MESSAGE := 1.2
 const PAPIER := Color("F9F6EF")
 const ABRICOT := Color("F0BE86")
-const VITESSE_ANIM_COURSE := 1.6  # en courant, les animations défilent plus vite
+const SABLE := Color("E3CD8B")
+const DUREE_POUSSIERE := 0.4      # durée de vie d'une bouffée de poussière (course)
 const EAU_CLAIRE := Color("3F6663")
 const ECUME := Color("8FB0A4")
 
@@ -38,6 +40,9 @@ var _sprite_jour: AnimatedSprite2D
 var _sprite_nuit: AnimatedSprite2D
 var _camera: Camera2D
 var _eau: Node2D                       # dessine l'eau sur ses pieds et les éclaboussures, dans le gué
+var _poussiere: Node2D                 # dessine les bouffées de poussière de la course, derrière le héros
+var _bouffees: Array[Dictionary] = []  # { "pos": position dans le monde, "age": secondes, "sens": ±1 }
+var _derniere_image := -1              # pour savoir quand la course passe à une nouvelle image
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
 var _prochaine_eclaboussure := 0.0
 var _cible: Node2D                     # ce qu'on ramasserait / utiliserait en appuyant sur Action
@@ -64,6 +69,10 @@ func _ready() -> void:
 	add_child(_sprite_jour)
 	add_child(_sprite_nuit)
 	# Ajouté après les sprites : il est donc dessiné par-dessus (l'eau cache le bas des jambes).
+	_poussiere = Node2D.new()
+	_poussiere.show_behind_parent = true   # derrière le sprite du héros, mais devant le sol
+	_poussiere.draw.connect(_dessiner_poussiere)
+	add_child(_poussiere)
 	_eau = Node2D.new()
 	_eau.draw.connect(_dessiner_eau)
 	add_child(_eau)
@@ -155,6 +164,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_sprite_nuit.modulate.a = Temps.facteur_nuit
 	_animer_eclaboussures(delta)
+	_animer_poussiere(delta)
 	for message in _messages:
 		message.age += delta
 	_messages = _messages.filter(func(m): return m.age < DUREE_MESSAGE)
@@ -277,11 +287,33 @@ func _animer(entree: Vector2, bouge: bool, court: bool) -> void:
 			regard = "bas"
 		else:
 			regard = "haut"
-	var nom := ("marche_" if bouge else "repos_") + regard
+	var nom := ("repos_" if not bouge else ("course_" if court else "marche_")) + regard
 	for sprite in [_sprite_jour, _sprite_nuit]:
-		sprite.speed_scale = VITESSE_ANIM_COURSE if court else 1.0
 		if sprite.animation != nom:
 			sprite.play(nom)
+	# Course : une bouffée de poussière à chaque appui (images 0 et 3), derrière le pied.
+	var image := _sprite_jour.frame
+	if nom.begins_with("course_") and image != _derniere_image and image in [0, 3]:
+		var arriere := -velocity.normalized() * 3.0
+		_bouffees.append({"pos": global_position + arriere, "age": 0.0, "sens": 1.0 if image == 0 else -1.0})
+	_derniere_image = image if nom.begins_with("course_") else -1
+
+
+func _animer_poussiere(delta: float) -> void:
+	for bouffee in _bouffees:
+		bouffee.age += delta
+	_bouffees = _bouffees.filter(func(b): return b.age < DUREE_POUSSIERE)
+	_poussiere.queue_redraw()
+
+
+## Chaque bouffée : 3 grains de sable qui s'écartent, montent un peu et s'effacent.
+func _dessiner_poussiere() -> void:
+	for bouffee in _bouffees:
+		var t: float = bouffee.age / DUREE_POUSSIERE
+		var centre: Vector2 = bouffee.pos - global_position + Vector2(0, -1 - 2.0 * t)
+		var couleur := Color(SABLE, 0.8 * (1.0 - t))
+		for decalage in [Vector2(-1 - 2.0 * t, 0), Vector2(1 + 2.0 * t, 0), Vector2(bouffee.sens * t, -1 - t)]:
+			_poussiere.draw_rect(Rect2((centre + decalage).round(), Vector2.ONE), couleur)
 
 
 func _creer_sprite(variante: String) -> AnimatedSprite2D:
