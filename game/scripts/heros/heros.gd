@@ -26,6 +26,8 @@ const PAPIER := Color("F9F6EF")
 const ABRICOT := Color("F0BE86")
 const SABLE := Color("E3CD8B")
 const DUREE_POUSSIERE := 0.4      # durée de vie d'une bouffée de poussière (course)
+const DUREE_FANTOME := 0.25       # images fantômes du dash
+const DUREE_TRAIT := 0.15         # traits de vitesse du dash
 const EAU_CLAIRE := Color("3F6663")
 const ECUME := Color("8FB0A4")
 
@@ -43,6 +45,13 @@ var _eau: Node2D                       # dessine l'eau sur ses pieds et les écl
 var _poussiere: Node2D                 # dessine les bouffées de poussière de la course, derrière le héros
 var _bouffees: Array[Dictionary] = []  # { "pos": position dans le monde, "age": secondes, "sens": ±1 }
 var _derniere_image := -1              # pour savoir quand la course passe à une nouvelle image
+# Dash (fiche docs/fiches/dash.md, réglages : section "dash" de reglages.json)
+var _dash_reste := 0.0                 # temps restant du dash en cours (0 : pas de dash)
+var _dash_direction := Vector2.ZERO
+var _dash_recharge := 0.0              # temps avant de pouvoir refaire un dash
+var _fantomes: Array[Dictionary] = []  # images fantômes : { "pos", "texture", "flip", "age" }
+var _traits: Array[Dictionary] = []    # traits de vitesse : { "pos", "age", "longueur" }
+var _prochain_fantome := 0.0
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
 var _prochaine_eclaboussure := 0.0
 var _cible: Node2D                     # ce qu'on ramasserait / utiliserait en appuyant sur Action
@@ -103,6 +112,12 @@ func _physics_process(delta: float) -> void:
 	if not EtatJoueur.en_vie:
 		velocity = Vector2.ZERO
 		EtatJoueur.en_course = false
+		return
+	_dash_recharge = maxf(_dash_recharge - delta, 0.0)
+	if _dash_reste > 0.0 or _peut_dasher():
+		if _dash_reste <= 0.0:
+			_commencer_dash()
+		_dasher(delta)
 		return
 	if _ramasse > 0.0:
 		# Accroupi : on ne bouge pas le temps de ramasser.
@@ -299,20 +314,95 @@ func _animer(entree: Vector2, bouge: bool, court: bool) -> void:
 	_derniere_image = image if nom.begins_with("course_") else -1
 
 
+## Dash : appui sur la touche, recharge finie, et ni affaibli, ni dans le gué, ni en train de ramasser.
+func _peut_dasher() -> bool:
+	return Input.is_action_just_pressed("dash") and _dash_recharge <= 0.0 and _ramasse <= 0.0 \
+		and not dans_gue and not EtatJoueur.est_affaibli()
+
+
+func _commencer_dash() -> void:
+	var entree := Commandes.direction()
+	if entree == Vector2.ZERO:   # immobile : là où il regarde
+		entree = {"bas": Vector2.DOWN, "haut": Vector2.UP, "cote": Vector2.LEFT if _sprite_jour.flip_h else Vector2.RIGHT}[regard]
+	_dash_direction = entree.normalized()
+	_dash_reste = Reglages.val("dash", "duree")
+	_dash_recharge = Reglages.val("dash", "recharge") + _dash_reste
+	EtatJoueur.modifier_jauges(0.0, -Reglages.val("dash", "cout_faim"), -Reglages.val("dash", "cout_soif"))
+	_animer(_dash_direction, true, true)   # pour qu'il se tourne dans le sens du dash
+	_grosse_bouffee()
+	_prochain_fantome = 0.0
+
+
+## Pendant le dash : vitesse constante (distance / durée), pose « en l'air » de la course, fantômes et traits.
+func _dasher(delta: float) -> void:
+	velocity = _dash_direction * Reglages.val("dash", "distance") / Reglages.val("dash", "duree")
+	move_and_slide()
+	bruit = Bruit.COURSE
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.play("course_" + regard)
+		sprite.pause()
+		sprite.frame = 2   # l'image « en l'air »
+	_prochain_fantome -= delta
+	if _prochain_fantome <= 0.0:
+		_prochain_fantome = Reglages.val("dash", "duree") / 3.0   # 3 fantômes par dash
+		_fantomes.append({"pos": global_position, "age": 0.0, "flip": _sprite_jour.flip_h,
+			"texture": _sprite_jour.sprite_frames.get_frame_texture(_sprite_jour.animation, 2)})
+	for i in 2:
+		var cote := _dash_direction.orthogonal() * randf_range(-6, 6)
+		_traits.append({"pos": global_position + cote + Vector2(0, randf_range(-12, -2)), "age": 0.0,
+			"longueur": randf_range(4, 9), "direction": _dash_direction})
+	_dash_reste -= delta
+	if _dash_reste <= 0.0:
+		_dash_reste = 0.0
+		velocity = _dash_direction * Reglages.val("heros", "vitesse_course") * 0.5
+		_grosse_bouffee()
+		for sprite in [_sprite_jour, _sprite_nuit]:
+			sprite.play()
+
+
+## Une grosse bouffée de poussière au pied (pas dans l'eau).
+func _grosse_bouffee() -> void:
+	if zone != null and zone.lettre(global_position) in ["~", "n", "o", "g"]:
+		return
+	_bouffees.append({"pos": global_position, "age": 0.0, "sens": 0.0, "gros": true})
+
+
 func _animer_poussiere(delta: float) -> void:
 	for bouffee in _bouffees:
 		bouffee.age += delta
 	_bouffees = _bouffees.filter(func(b): return b.age < DUREE_POUSSIERE)
+	for fantome in _fantomes:
+		fantome.age += delta
+	_fantomes = _fantomes.filter(func(f): return f.age < DUREE_FANTOME)
+	for trait_vitesse in _traits:
+		trait_vitesse.age += delta
+	_traits = _traits.filter(func(t): return t.age < DUREE_TRAIT)
 	_poussiere.queue_redraw()
 
 
-## Chaque bouffée : 3 grains de sable qui s'écartent, montent un peu et s'effacent.
+## Derrière le héros : fantômes et traits du dash, puis bouffées de poussière (3 grains, ou 8 pour une grosse)
+## qui s'écartent, montent un peu et s'effacent.
 func _dessiner_poussiere() -> void:
+	for fantome in _fantomes:
+		var texture: Texture2D = fantome.texture
+		var taille := texture.get_size()
+		var coin: Vector2 = (fantome.pos - global_position + Vector2(0, -9) - taille / 2.0).round()
+		var largeur := -taille.x if fantome.flip else taille.x   # largeur négative : image retournée
+		var cadre := Rect2(coin + (Vector2(taille.x, 0) if fantome.flip else Vector2.ZERO), Vector2(largeur, taille.y))
+		_poussiere.draw_texture_rect(texture, cadre, false, Color(PAPIER, 0.55 * (1.0 - fantome.age / DUREE_FANTOME)))
+	for trait_vitesse in _traits:
+		var debut: Vector2 = trait_vitesse.pos - global_position
+		var fin: Vector2 = debut - trait_vitesse.direction * trait_vitesse.longueur
+		_poussiere.draw_line(debut.round(), fin.round(), Color(PAPIER, 0.7 * (1.0 - trait_vitesse.age / DUREE_TRAIT)), 1.0)
 	for bouffee in _bouffees:
 		var t: float = bouffee.age / DUREE_POUSSIERE
 		var centre: Vector2 = bouffee.pos - global_position + Vector2(0, -1 - 2.0 * t)
 		var couleur := Color(SABLE, 0.8 * (1.0 - t))
-		for decalage in [Vector2(-1 - 2.0 * t, 0), Vector2(1 + 2.0 * t, 0), Vector2(bouffee.sens * t, -1 - t)]:
+		var grains := [Vector2(-1 - 2.0 * t, 0), Vector2(1 + 2.0 * t, 0), Vector2(bouffee.sens * t, -1 - t)]
+		if bouffee.get("gros", false):
+			grains += [Vector2(-3 - 4.0 * t, -1), Vector2(3 + 4.0 * t, -1), Vector2(-2 - 2.0 * t, -2 - t),
+				Vector2(2 + 2.0 * t, -2 - t), Vector2(0, -3 - 2.0 * t)]
+		for decalage in grains:
 			_poussiere.draw_rect(Rect2((centre + decalage).round(), Vector2.ONE), couleur)
 
 

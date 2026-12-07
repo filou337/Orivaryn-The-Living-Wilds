@@ -1,7 +1,8 @@
 class_name ControlesTactiles
 extends Node2D
-## Commandes tactiles : joystick flottant (moitié gauche de l'écran) et trois boutons :
-## « course » (en bas à droite, à maintenir), « main » (à gauche du bouton course : ramasser)
+## Commandes tactiles : joystick flottant (moitié gauche de l'écran) et quatre boutons :
+## « course » (en bas à droite, à maintenir), « dash » (au-dessus de course : élan rapide),
+## « main » (à gauche du bouton course : ramasser)
 ## et « sac » (en haut à droite, à côté de l'horloge : ouvrir / fermer l'inventaire).
 ## Rien n'est affiché tant qu'on n'a pas touché l'écran.
 ## Sur PC, un clic de souris fait comme un doigt : pratique pour tester.
@@ -39,8 +40,10 @@ func _boutons() -> Array:
 	if Parametres.val("gaucher"):   # en miroir : les boutons passent à gauche
 		courir.x = taille.x - courir.x
 		action.x = taille.x - action.x
+	var dash := courir - Vector2(0, 30 * t)
 	return [
 		{"action": "courir", "centre": courir, "rayon": 14.0 * t},
+		{"action": "dash", "centre": dash, "rayon": 10.0 * t},
 		{"action": "action", "centre": action, "rayon": 14.0 * t},
 		{"action": "inventaire", "centre": Vector2(taille.x - 33 * i, 12 * i), "rayon": 9.0 * i},
 	]
@@ -122,6 +125,11 @@ func _draw() -> void:
 					draw_line(pointe + Vector2(-3, 4), pointe, Color(PAPIER, 0.9), 1.0)
 			"action":
 				draw_texture(_icone_main, (centre - Vector2(4, 4)).round())
+			"dash":
+				for decalage in [-4, 0, 4]:  # trois petits chevrons « >>> »
+					var pointe := centre + Vector2(decalage + 2, 0)
+					draw_line(pointe + Vector2(-2, -3), pointe, Color(PAPIER, 0.9), 1.0)
+					draw_line(pointe + Vector2(-2, 3), pointe, Color(PAPIER, 0.9), 1.0)
 			"inventaire":
 				var i := Parametres.echelle_interface()
 				draw_texture_rect(_icone_sac, Rect2((centre - Vector2(7, 7) * i).round(), Vector2(14, 14) * i), false)

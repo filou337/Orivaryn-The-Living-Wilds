@@ -23,7 +23,7 @@ petits nuages de poussière à chaque appui.
 ## Le dash (plus tard, partie Démo — noté dans la checklist)
 - Le dash et la roulade **existent tous les deux** : roulade = esquive ; dash = élan rapide pour aller plus vite
   (ou esquiver). Effet : **images fantômes**, **traits de vitesse**, **nuage de poussière plus gros** (départ et arrivée).
-- Sa fiche complète sera faite le moment venu (coût ? durée ? distance ? touche ?).
+- Fiche complète : docs/fiches/dash.md (fait le 2026-12-07).
 
 ## Outil
 `art/outils/generer_jambes_heros.py` (planches `heros_course_<bas|haut|cote>.png`, `--apercu` pour valider).
