@@ -16,8 +16,8 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 21 / 71 faits, 10 en partie
-  PARTIE 3 — V1 PC ................ 2 / 54 faits, 2 en partie
+  PARTIE 2 — DÉMO itch.io ......... 23 / 71 faits, 12 en partie
+  PARTIE 3 — V1 PC ................ 4 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                21 / 71 faits, 10 en partie
+  PARTIE 2 — DÉMO itch.io                                                23 / 71 faits, 12 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -249,7 +249,7 @@ RÉSUMÉ
 
   [~] Fabrication (recettes lues dans game/data/recettes.json)
         [x] fiche (fabrication.md)  [x] dessin  [~] jeu  [x] test
-        Fait : à la main (torche, corde, bâton taillé) le 2026-12-07 · COMMIT. Reste : l'établi.
+        Fait : à la main (torche, corde, bâton taillé) le 2026-12-07 · 0cd4e73. Reste : l'établi.
   [ ] Outils : hache, pioche ; récolte selon l'outil
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Lumière : torche, feu, obscurité des grottes
@@ -292,7 +292,7 @@ RÉSUMÉ
 
   [x] Jauges finales en pixel art (les icônes cœur, pain, goutte sont gardées) ...... 2026-12-06 · f5a8b3d (validé le 2026-12-07)
         [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
-  [x] Fenêtre de fabrication (onglet « Fabriquer » du sac) · 2026-12-07 · COMMIT
+  [x] Fenêtre de fabrication (onglet « Fabriquer » du sac) · 2026-12-07 · 0cd4e73
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Écran de mort (à la place du fondu noir provisoire), écran de chargement
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -376,7 +376,7 @@ RÉSUMÉ
   [~] Fibres : branches souples de saule (osier) → cordes, bandages, paniers, sacs
         [~] fiche (recolte.md)  [ ] dessin  [ ] jeu  [ ] test
         Fait : fibres des roseaux et herbes hautes. Reste : l'osier du saule.
-  [x] Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre) · 2026-12-07 · COMMIT
+  [x] Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre) · 2026-12-07 · 0cd4e73
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [~] Champignons comestibles ET toxiques (à apprendre à reconnaître)
         [~] fiche (recolte.md)  [~] dessin  [~] jeu  [ ] test
@@ -394,7 +394,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Bâton / lance (la frappe)
         [x] fiche (fabrication.md)  [x] dessin  [~] jeu  [x] test
-        Fait : bâton taillé (frappe à 2 cases) · COMMIT. Reste : la lance.
+        Fait : bâton taillé (frappe à 2 cases) · 0cd4e73. Reste : la lance.
 
 --------------------------------------------------------------------------------
   ZONE : SOUS-SOL — Grotte 1 : la Gueule (sombre, peu profonde, torche indispensable)
@@ -421,7 +421,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         2 / 54 faits, 2 en partie
+  PARTIE 3 — V1 PC                                                         4 / 54 faits, 2 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -434,7 +434,7 @@ RÉSUMÉ
 
   [ ] Dormir au feu de camp (passer la nuit)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Fabriquer (animation courte) · 2026-12-07 · COMMIT
+  [x] Fabriquer (animation courte) · 2026-12-07 · 0cd4e73
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Animations d'ambiance : bâillement, regarder autour (reprendre la mascotte)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -469,7 +469,7 @@ RÉSUMÉ
 
   [ ] Pioche (casser la pierre, accès à la ressource rare)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Corde (fibres) · 2026-12-07 · COMMIT
+  [x] Corde (fibres) · 2026-12-07 · 0cd4e73
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Bandage (soigne la vie)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test

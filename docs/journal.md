@@ -115,3 +115,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : arbre-refuge (3 sur la carte) : grimper, perché, redescendre ; Mitis tourne au pied ; l'oiseau peut encore piquer.
 - 2026-12-07 : indices de Mitis : oiseaux qui fuient, buissons qui tremblent la nuit, yeux qui clignent, empreintes sur les chemins (1 jour).
 - 2026-12-07 : torche et mains : branche allumée au feu (appui long), tenue en main, 3 min, halo ; Mitis tourne autour à 3 cases ; fabrication et établi notés pour la suite.
+- 2026-12-07 : fabrication à la main : écorce de bouleau, onglet Fabriquer du sac, torche / corde / bâton taillé (frappe à 2 cases).
