@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 		return
 	# Le héros entre dans son coin et il le voit : il va charger (sans fausse charge).
 	if etat in [Etat.VIT, Etat.DRESSE, Etat.GROGNE, Etat.FIXE] and _ignore <= 0.0 and Temps.phase != "nuit" \
-			and _dans_le_coin(heros) and d < _r("voit_cases") * CASE:
+			and _dans_le_coin(heros) and d < _r("voit_cases") * CASE and not heros.dans_cabane():
 		_coups = 0
 		etat = Etat.COIN
 		_minuteur = Reglages.difficulte("ours_coin_grogne_s")
@@ -102,8 +102,8 @@ func _process(delta: float) -> void:
 		if heros.est_perche():
 			etat = Etat.SECOUE
 			_minuteur = _r("secoue_s")
-		elif _a_la_lumiere(heros):
-			etat = Etat.FEU
+		elif _a_la_lumiere(heros) or heros.dans_cabane():
+			etat = Etat.FEU   # (la cabane : il attend devant en grognant, puis il rentre)
 			_minuteur = _r("attente_feu_s")
 	match etat:
 		Etat.VIT:

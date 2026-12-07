@@ -471,7 +471,7 @@ func _montrer(oui: bool) -> void:
 
 
 func _a_l_abri(heros: Heros) -> bool:
-	if heros.est_perche() or heros.torche_allumee():
+	if heros.est_perche() or heros.torche_allumee() or heros.dans_cabane():
 		return true
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feu.protege(heros.global_position):

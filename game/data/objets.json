@@ -16,6 +16,7 @@
 		"baton_taille": {"nom": "bâton taillé", "pluriel": "bâtons taillés", "pile_max": 1, "placable": true, "tenu": "baton/baton_taille", "portee_frappe_cases": 2.0, "degats": 2},
 		"etabli": {"nom": "établi", "pluriel": "établis", "pile_max": 1, "a_poser": true},
 		"feu_de_camp": {"nom": "feu de camp", "pluriel": "feux de camp", "pile_max": 3, "a_poser": true},
+		"plan_cabane": {"nom": "plan de cabane", "pluriel": "plans de cabane", "pile_max": 1, "a_poser": true},
 		"hache": {"nom": "hache", "pluriel": "haches", "pile_max": 1, "placable": true, "tenu": "outils/hache", "portee_frappe_cases": 2.0, "degats": 3},
 		"pioche": {"nom": "pioche", "pluriel": "pioches", "pile_max": 1, "placable": true, "tenu": "outils/pioche", "portee_frappe_cases": 2.0, "degats": 3},
 		"pic": {"nom": "pic en pierre", "pluriel": "pics en pierre", "pile_max": 1, "placable": true, "tenu": "outils/pic", "portee_frappe_cases": 2.0, "degats": 2},

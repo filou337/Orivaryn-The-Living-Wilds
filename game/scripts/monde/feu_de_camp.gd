@@ -138,8 +138,13 @@ func restaurer(donnees: Dictionary) -> void:
 	_mettre_a_jour_aspect()
 
 
+## Combien de temps il brûle, plein. Posé sur le plancher de la cabane, abrité du vent : plus longtemps
+## (fiche docs/fiches/cabane.md).
 func _duree() -> float:
-	return Reglages.val("feu", "duree_jours") * Temps.duree_jour()
+	var duree := Reglages.val("feu", "duree_jours") * Temps.duree_jour()
+	if pose and zone and is_instance_valid(zone.cabane) and zone.cabane.couvre(zone.case_de(position)):
+		duree *= Reglages.val("cabane", "feu_sol_facteur")
+	return duree
 
 
 func _faiblit() -> bool:
