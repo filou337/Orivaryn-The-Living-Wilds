@@ -464,6 +464,11 @@ func fabriquer(recette: Dictionary) -> bool:
 	return true
 
 
+## Tient-on cet objet dans une main (la hache pour couper, fiche docs/fiches/hache.md) ?
+func tient(id: String) -> bool:
+	return mains.gauche.get("id", "") == id or mains.droite.get("id", "") == id
+
+
 ## Jusqu'où porte la frappe (en cases) : le plus long des objets tenus (bâton taillé : 2), sinon le bâton de base.
 func portee_frappe_cases() -> float:
 	var portee := Reglages.val("frappe", "portee_cases")

@@ -21,3 +21,5 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
 - **Usages des objets de l'établi** (demandés le 2026-12-07, chacun sa fiche) : hache (couper les arbres → bois,
   planches), pioche et pic (casser les rochers), pelle (creuser), couteau, gourde (remplir, boire, eau bouillie),
   planches / colle / cordes pour **construire petit à petit une cabane ou une tente**.
+- **Arracher une souche** (pelle) pour libérer la case et construire ; garder le petit baluchon de bois (sac plein)
+  dans la sauvegarde.
