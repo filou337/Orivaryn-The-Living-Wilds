@@ -1,0 +1,314 @@
+"""Génère les moutons ensauvagés (brebis, bélier, agneau ; en laine ou tondus), le muret de l'ancien enclos
+et l'icône de la laine. Même méthode que le loup : tête pixel par pixel, corps en formes simples ombrées,
+contour encre ajouté autour.
+
+Usage : python3 art/outils/generer_mouton.py            (écrit les planches)
+        python3 art/outils/generer_mouton.py --apercu   (n'écrit que l'aperçu, pour valider)
+Sorties :
+  game/assets/sprites/faune/mouton/<modele>_<animation>.png   cases de 24 × 18, sol en y = 17
+     modèles : brebis, brebis_tondue, belier, belier_tondu, agneau
+     animations : repos (1), broute (2), marche (4), trotte (4), bele (2), couche (1)
+  game/assets/sprites/decors/muret/muret_<1..3>.png           18 × 18, le pied en bas
+  game/assets/sprites/objets/icones/laine.png                 16 × 16
+  (copies dans art/export/…) ; art/export/personnages/mouton/apercu_mouton.png pour valider.
+Fiche : docs/fiches/mouton.md
+"""
+import os
+import random
+import shutil
+import sys
+
+from PIL import Image
+
+RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+EXPORT = os.path.join(RACINE, "art", "export")
+JEU = os.path.join(RACINE, "game", "assets", "sprites")
+H = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+ENCRE, PAPIER, CREME, CLAIR, GRIS = H("2A2620"), H("F9F6EF"), H("DBC8B0"), H("B3AC9E"), H("8A8378")
+TAUPE, SOMBRE, SABLE, BOIS, KRAFT = H("6A645A"), H("4A4640"), H("E3CD8B"), H("8F6243"), H("6E4A38")
+MOUSSE, VERT = H("4A5E3C"), H("7E8F55")
+L, HT = 24, 18
+
+# Têtes de profil vers la droite. c : laine du front, t : face, d : oreille et ombre, k : œil, museau ;
+# h / o : corne (bélier) ; r : bouche ouverte.
+TETES = {
+    "brebis": [
+        ".cc.....",
+        "cccttt..",
+        "dttkttt.",
+        "ddttttt.",
+        "..ttttdk",
+        "...ttt..",
+    ],
+    "brebis_bele": [
+        ".cc.....",
+        "cccttt..",
+        "dttkttt.",
+        "ddttttt.",
+        "..tttrrk",
+        "...ttr..",
+    ],
+    "belier": [
+        "hhhh....",
+        "hoooh...",
+        "hohohtt.",
+        "hoohktt.",
+        ".hhtttt.",
+        "..ttttdk",
+        "...ttt..",
+    ],
+    "belier_bele": [
+        "hhhh....",
+        "hoooh...",
+        "hohohtt.",
+        "hoohktt.",
+        ".hhtttt.",
+        "..tttrrk",
+        "...ttr..",
+    ],
+    "agneau": [
+        "cc....",
+        "cttt..",
+        "dtktt.",
+        ".ttttk",
+        "..tt..",
+    ],
+    "agneau_bele": [
+        "cc....",
+        "cttt..",
+        "dtktt.",
+        ".ttrrk",
+        "..tr..",
+    ],
+}
+TEINTES = {   # couleurs par modèle : laine, laine claire, laine ombrée, mèches sales, face, ombre de face
+    "brebis": (CREME, PAPIER, CLAIR, GRIS, TAUPE, SOMBRE),
+    "belier": (CREME, PAPIER, CLAIR, GRIS, TAUPE, SOMBRE),
+    "agneau": (PAPIER, PAPIER, CREME, CLAIR, CLAIR, GRIS),
+}
+
+
+def pattes(a=0.0, b=0.0, c=0.0, d=0.0, haut=12):
+    return [((8, haut), (8 + a, 17), True), ((15, haut), (15 + c, 17), True),
+            ((9.5, haut), (9.5 + b, 17), False), ((16.5, haut), (16.5 + d, 17), False)]
+
+
+def pose(corps=(12, 9.5, 6, 3.6), tete=(15, 3), bele=False, jambes=None, couche=False):
+    return dict(corps=corps, tete=tete, bele=bele, pattes=jambes if jambes is not None else pattes(), couche=couche)
+
+
+POSES = {
+    "repos": [pose()],
+    "broute": [pose(tete=(16, 9), jambes=pattes(0, 0, 0.5, 0.5)), pose(tete=(16, 10), jambes=pattes(0, 0, 0.5, 0.5))],
+    "marche": [pose(jambes=pattes(-1, 1, 1, -1)), pose(corps=(12, 9, 6, 3.6), tete=(15, 2.6)),
+               pose(jambes=pattes(1, -1, -1, 1)), pose(corps=(12, 9, 6, 3.6), tete=(15, 2.6))],
+    "trotte": [pose(corps=(12, 9, 6, 3.4), tete=(15, 3), jambes=pattes(-2, -1, 2, 2.5, 11.5)),
+               pose(corps=(12, 8.4, 6, 3.4), tete=(15, 2.4), jambes=pattes(-2.5, -2, 3, 3, 11)),
+               pose(corps=(12, 9, 6, 3.4), tete=(15, 3), jambes=pattes(1.5, 2, -1.5, -1, 11.5)),
+               pose(corps=(12, 9.6, 6, 3.6), tete=(15, 3.6), jambes=pattes(0.5, 0.5, 0, 0))],
+    "bele": [pose(tete=(15, 2), bele=True), pose(tete=(15, 2.5))],
+    "couche": [pose(corps=(12, 13.4, 6.5, 3.4), tete=(15, 8.5), jambes=[], couche=True)],
+}
+
+
+def ovale(cx, cy, rx, ry, l=L, ht=HT):
+    return {(x, y) for x in range(l) for y in range(ht) if ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1}
+
+
+def trait(a, b, ep=1.0):
+    pts = set()
+    n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) * 3) + 1
+    for i in range(n + 1):
+        t = i / n
+        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                if (dx * dx + dy * dy) ** 0.5 <= ep / 2 + 0.01:
+                    pts.add((round(x + dx), round(y + dy)))
+    return pts
+
+
+def petit(p):
+    """L'agneau : la même pose, rapetissée vers le sol (le dos plus bas, le corps plus court)."""
+    k = 0.72
+    cx, cy, rx, ry = p["corps"]
+    q = dict(p)
+    q["corps"] = (12 + (cx - 12) * k, 17 - (17 - cy) * k, rx * k, ry * k)
+    q["tete"] = (12 + (p["tete"][0] - 12) * k + 0.5, 17 - (17 - p["tete"][1]) * k - 0.5)
+    q["pattes"] = [((12 + (h[0] - 12) * k, 17 - (17 - h[1]) * k), (12 + (b[0] - 12) * k, 17), loin)
+                   for (h, b, loin) in p["pattes"]]
+    return q
+
+
+def dessiner(p, modele, tondu):
+    laine, laine_claire, laine_ombre, meche, face, face_ombre = TEINTES[modele]
+    couleurs = {"c": laine, "t": face, "d": face_ombre, "k": ENCRE, "h": SABLE, "o": BOIS, "r": KRAFT}
+    if modele == "agneau":
+        p = petit(p)
+    c = {}
+    def peindre(pts, col):
+        for pt in pts:
+            if 0 <= pt[0] < L and 0 <= pt[1] < HT:
+                c[pt] = col
+
+    for (h, b, loin) in p["pattes"]:
+        if loin:
+            peindre(trait(h, b, 1.0), face_ombre)
+    cx, cy, rx, ry = p["corps"]
+    if tondu:
+        corps = ovale(cx, cy + 0.3, rx * 0.86, ry * 0.75)
+        peindre(corps, CLAIR)
+        peindre({(x, y) for (x, y) in corps if y >= cy + ry * 0.25}, GRIS)
+        peindre({(x, y) for (x, y) in corps if y <= min(yy for (_, yy) in corps)}, CREME)
+    else:
+        # La toison : des boucles (petits cercles) tout autour d'un ovale, pour un contour bosselé.
+        corps = ovale(cx, cy, rx, ry)
+        import math
+        for i in range(12):
+            a = i / 12 * 2 * math.pi
+            corps |= ovale(cx + math.cos(a) * rx * 0.85, cy + math.sin(a) * ry * 0.8, 1.9, 1.7)
+        peindre(corps, laine)
+        bas = cy + ry * 0.3
+        peindre({(x, y) for (x, y) in corps if y >= bas}, laine_ombre)
+        haut = min(y for (_, y) in corps)
+        peindre({(x, y) for (x, y) in corps if y <= haut + 1 and abs(x - cx) < rx * 0.7}, laine_claire)
+        alea = random.Random(int(cx * 10 + cy * 100))
+        for (x, y) in sorted(corps):   # les boucles et quelques mèches sales
+            if (x + 2 * y) % 4 == 0 and y > haut + 1 and y < bas:
+                peindre({(x, y)}, laine_ombre)
+            elif alea.random() < 0.05 and y >= bas - 1:
+                peindre({(x, y)}, meche)
+        peindre(ovale(cx - rx - 0.3, cy - 0.5, 1.4, 1.4), laine)   # la queue, courte
+    for (h, b, loin) in p["pattes"]:
+        if not loin:
+            peindre(trait(h, b, 1.0), face)
+            peindre({(round(b[0]), round(b[1]))}, face_ombre)   # le sabot
+    tete_nom = modele + ("_bele" if p["bele"] else "")
+    tete = TETES[tete_nom]
+    tx, ty = round(p["tete"][0]), round(p["tete"][1]) - (1 if modele == "belier" else 0)
+    peindre(trait((cx + rx * 0.6, cy - 0.5), (tx + 2, ty + len(tete) - 2.5), 2.6), laine if not tondu else CLAIR)
+    for y, ligne in enumerate(tete):
+        for x, lettre in enumerate(ligne):
+            if lettre != ".":
+                col = couleurs[lettre]
+                if lettre == "c" and tondu:
+                    col = CLAIR
+                peindre({(tx + x, ty + y)}, col)
+    return avec_contour(c, L, HT)
+
+
+def avec_contour(c, l, ht):
+    image = Image.new("RGBA", (l, ht))
+    contour = Image.new("RGBA", (l, ht))
+    for (x, y), col in c.items():
+        image.putpixel((x, y), col)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            v = (x + dx, y + dy)
+            if v not in c and 0 <= v[0] < l and 0 <= v[1] < ht:
+                contour.putpixel(v, ENCRE)
+    contour.alpha_composite(image)
+    return contour
+
+
+def muret(variante):
+    """Un morceau de muret en pierres sèches (18 × 18), vu de 3/4 : le dessus clair et moussu, la face en pierres
+    jointées de gris sombre. La variante 3 est à moitié écroulée (plus basse)."""
+    alea = random.Random(variante * 7 + 1)
+    l, ht = 18, 18
+    hauteur = 13 if variante != 3 else 9
+    haut = ht - hauteur
+    c = {}
+    # Le dessus (3 lignes), légèrement irrégulier.
+    for x in range(l):
+        bosse = 1 if alea.random() < 0.25 else 0
+        for y in range(haut + bosse, haut + 3):
+            c[(x, y)] = CLAIR if alea.random() < 0.7 else PAPIER
+        if alea.random() < 0.45:
+            c[(x, haut + bosse)] = MOUSSE if alea.random() < 0.6 else VERT
+    # La face : des rangs de pierres de 3 lignes, décalés ; les joints en gris sombre.
+    y = haut + 3
+    rang = 0
+    while y < ht:
+        x = -(rang % 2) * 2
+        while x < l:
+            largeur = alea.randint(3, 6)
+            teinte = alea.choice([GRIS, GRIS, CLAIR, TAUPE])
+            for xx in range(max(0, x), min(l, x + largeur)):
+                for yy in range(y, min(ht, y + 3)):
+                    joint = xx == x + largeur - 1 or yy == y + 2
+                    c[(xx, yy)] = SOMBRE if joint else teinte
+            if 0 <= x < l and y < ht:
+                c[(x, y)] = CLAIR if teinte != CLAIR else PAPIER   # le coin éclairé de la pierre
+            x += largeur
+        y += 3
+        rang += 1
+    for x in range(l):   # le pied, dans l'ombre
+        c[(x, ht - 1)] = SOMBRE
+    return avec_contour(c, l, ht)
+
+
+def icone_laine():
+    c = {}
+    import math
+    pelote = ovale(8, 9, 5.2, 4.6, 16, 16)
+    for (x, y) in pelote:
+        c[(x, y)] = CREME
+    for (x, y) in pelote:
+        if (x + y) % 3 == 0:
+            c[(x, y)] = CLAIR
+        if y <= 6:
+            c[(x, y)] = PAPIER if (x + y) % 3 else CREME
+    for x in range(3, 7):   # une mèche qui dépasse
+        c[(x, 13 + (x % 2))] = CREME
+    return avec_contour(c, 16, 16)
+
+
+def main():
+    ecrire = "--apercu" not in sys.argv
+    modeles = [("brebis", "brebis", False), ("brebis_tondue", "brebis", True), ("belier", "belier", False),
+               ("belier_tondu", "belier", True), ("agneau", "agneau", False)]
+    planches = {}
+    for nom, modele, tondu in modeles:
+        for anim, poses in POSES.items():
+            planche = Image.new("RGBA", (L * len(poses), HT))
+            for i, p in enumerate(poses):
+                planche.alpha_composite(dessiner(p, modele, tondu), (i * L, 0))
+            planches[(nom, anim)] = planche
+    murets = {v: muret(v) for v in (1, 2, 3)}
+    laine = icone_laine()
+    if ecrire:
+        for dossier in (os.path.join(EXPORT, "personnages", "mouton"), os.path.join(JEU, "faune", "mouton")):
+            os.makedirs(dossier, exist_ok=True)
+            for (nom, anim), planche in planches.items():
+                planche.save(os.path.join(dossier, f"{nom}_{anim}.png"))
+        for dossier in (os.path.join(EXPORT, "decors", "muret"), os.path.join(JEU, "decors", "muret")):
+            os.makedirs(dossier, exist_ok=True)
+            for v, im in murets.items():
+                im.save(os.path.join(dossier, f"muret_{v}.png"))
+        for dossier in (os.path.join(EXPORT, "objets", "icones"), os.path.join(JEU, "objets", "icones")):
+            os.makedirs(dossier, exist_ok=True)
+            laine.save(os.path.join(dossier, "laine.png"))
+    # Aperçu : une ligne par modèle (toutes les animations), puis l'enclos et la laine.
+    os.makedirs(os.path.join(EXPORT, "personnages", "mouton"), exist_ok=True)
+    apercu = Image.new("RGBA", (L * 14 + 20, HT * 5 + 44), H("5D7052"))
+    for r, (nom, _, _) in enumerate(modeles):
+        x = 2
+        for anim in POSES:
+            apercu.alpha_composite(planches[(nom, anim)], (x, 2 + r * (HT + 1)))
+            x += planches[(nom, anim)].width + 1
+    y = HT * 5 + 10
+    for i, v in enumerate((1, 2, 3, 1, 2, 3, 2)):
+        apercu.alpha_composite(murets[v], (4 + i * 16, y + 4))
+    apercu.alpha_composite(laine, (130, y + 4))
+    apercu.resize((apercu.width * 3, apercu.height * 3), Image.NEAREST).save(
+        os.path.join(EXPORT, "personnages", "mouton", "apercu_mouton.png"))
+    gros = Image.new("RGBA", (L * 4, HT), H("5D7052"))
+    for i, (nom, anim, k) in enumerate((("brebis", "repos", 0), ("belier", "repos", 0), ("agneau", "repos", 0),
+                                        ("brebis_tondue", "repos", 0))):
+        gros.alpha_composite(planches[(nom, anim)].crop((k * L, 0, k * L + L, HT)), (i * L, 0))
+    gros.resize((gros.width * 8, gros.height * 8), Image.NEAREST).save(
+        os.path.join(EXPORT, "personnages", "mouton", "gros_plan_mouton.png"))
+
+
+if __name__ == "__main__":
+    main()

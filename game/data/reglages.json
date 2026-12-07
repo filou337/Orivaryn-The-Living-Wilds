@@ -77,6 +77,28 @@
 		"battement_lent_s": 0.9,
 		"battement_rapide_s": 0.35
 	},
+	"mouton": {
+		"_aide": "Moutons (fiche docs/fiches/mouton.md). Distances en cases, vitesses en px/s. mefiance_cases : le héros marche vers un mouton sauvage si près : il trottine trot_cases plus loin (mefiance_course_cases si le héros court). broute_cases : le groupe reste si près de l'enclos. approche_cases / approche_attente_s : héros immobile avec des baies : le plus proche vient. baies_confiance : baies pour apprivoiser. suivre_s : le troupeau suit après une baie. laine_jours : repousse. alerte_cases : prédateur si près : ils bêlent. loup_odeur_cases : la meute sent le troupeau. feu_protege_cases : un feu allumé si près de l'enclos le protège. attaque_s : bêlements avant qu'un mouton soit tué. laine_perdue : laine laissée. naissance_jours / croissance_jours / troupeau_max : agneaux.",
+		"mefiance_cases": 3,
+		"mefiance_course_cases": 5,
+		"trot_cases": 2,
+		"vitesse_marche": 14,
+		"vitesse_trot": 45,
+		"broute_cases": 6,
+		"approche_cases": 5,
+		"approche_attente_s": 2,
+		"baies_confiance": 3,
+		"suivre_s": 30,
+		"laine_jours": 3,
+		"alerte_cases": 8,
+		"loup_odeur_cases": 12,
+		"feu_protege_cases": 4,
+		"attaque_s": 10,
+		"laine_perdue": 2,
+		"naissance_jours": 5,
+		"croissance_jours": 5,
+		"troupeau_max": 5
+	},
 	"ours": {
 		"_aide": "Ours (fiche docs/fiches/ours.md). Distances en cases, vitesses en px/s, durées en secondes. dresse_cases : il se dresse et regarde. fausse_charge_cases : grognement et fausse charge, puis il fixe le héros fixe_s ; s'éloigner en marchant au-delà de calme_cases le calme. charge_max_s : durée de la vraie charge. projection_cases : le héros est projeté. ignore_apres_coup_s : après un coup ou une charge, il rentre et ignore le héros. distance_feu_cases / attente_feu_s : feu ou torche. secoue_s : il secoue l'arbre-refuge. mitis_cases / retour_mitis_s : il part quand Mitis approche, revient après. cercle_cases : son coin. reveil_cases : courir si près le réveille la nuit. mange_s / peche_s : durée d'un repas, d'une pêche. arbres_griffes : troncs griffés autour de son coin.",
 		"dresse_cases": 6,

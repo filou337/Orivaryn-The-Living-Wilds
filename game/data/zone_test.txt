@@ -12,6 +12,7 @@
 #   D  harde de cerfs (un cerf et 1 ou 2 biches, fiche docs/fiches/cerf.md)
 #   W  tanière d'une meute de loups (2 ou 3, fiche docs/fiches/loup.md)
 #   U  coin d'un ours brun (fiche docs/fiches/ours.md)
+#   m  muret de l'ancien enclos (bloque)    Y  troupeau de moutons, dans l'enclos (fiche docs/fiches/mouton.md)
 #   M  cachette de Mitis (la créature cachée)
 #   A  arbre-refuge (on y grimpe pour échapper à Mitis)
 #   @  départ du héros
@@ -29,12 +30,12 @@ T......t......u..L..A....X....r~~~p....P
 T........A..B...c......b.O....s~~~..P..P
 T..L..:::::::::::::::::::::::::ggg::::.P
 T.....::R...::::::.B......P....ggg...A.P
-T...T.::..............R.......S~~~.R&..P
-T.=...::.u.O......b......U..T..~~~r..P.P
-T.....:t...D...R.....cu.......~o~hh....P
-T..G..:.............hhh...L...~~n.h..P.P
-T..R..:..t.....&.T..hhhh...p.r~~~...F..P
+T...T.::......mmmmmm..R.......S~~~.R&..P
+T.=...::.u.O..m....m.....U..T..~~~r..P.P
+T.....:t...D..m.Y..m.cu.......~o~hh....P
+T..G..:.......mm..mmhhh...L...~~n.h..P.P
+T..R..:..t.....&....hhhh...p.r~~~...F..P
 T.....:....c.........hh.t...r~~~...p...P
-T.....:.......T.....O...u...s~~~r......P
+T.....:.............O...u...s~~~r......P
 T.....:......................n~~r......P
 TtTtTtTtTtTtTtTtTtTtTtTtTtTtT~~~tPpPpPpP

@@ -10,11 +10,13 @@ extends Node2D
 ## - ATTEND  : le héros est au feu, tient une torche ou est perché : ils attendent à distance 20 s, puis partent ;
 ## - FUIT    : frappés (2 coups, 1 avec un outil) : toute la meute détale ;
 ## - PARTIE  : invisibles à la tanière jusqu'au crépuscule suivant (après une fuite, 2 morsures, Mitis, l'attente).
+## - CHASSE  (nuit) : ils sentent le troupeau de moutons (12 cases) sans feu près de l'enclos : ils tournent autour
+##             10 s (les moutons bêlent), puis un mouton est tué et ils partent ; le héros près d'eux : SUIT.
 ## Mitis à moins de 10 cases : ils se taisent et partent. Réglages : section « loup » de reglages.json,
 ## et degats_loup, loup_previent, loup_vie_min dans difficulte.json.
 
-enum Etat { DORT, HURLE, RODE, SUIT, GRONDE, CHARGE, RECUL, ATTEND, FUIT, PARTIE }
-const NOMS := ["DORT", "HURLE", "RODE", "SUIT", "GRONDE", "CHARGE", "RECUL", "ATTEND", "FUIT", "PARTIE"]
+enum Etat { DORT, HURLE, RODE, SUIT, GRONDE, CHARGE, RECUL, ATTEND, FUIT, PARTIE, CHASSE }
+const NOMS := ["DORT", "HURLE", "RODE", "SUIT", "GRONDE", "CHARGE", "RECUL", "ATTEND", "FUIT", "PARTIE", "CHASSE"]
 
 var zone: Zone
 var etat := Etat.DORT
@@ -31,6 +33,7 @@ var _attaquant: Loup
 var _depart_charge := Vector2.ZERO
 var _vu_le_jour := false             # PARTIE : il faut qu'un jour passe avant de revenir
 var _prochain_hurlement := 0.0
+var _proie: Troupeau                 # CHASSE : le troupeau attaqué
 var _onde: Node2D                    # les arcs du hurlement, dessinés près du héros
 var _onde_age := -1.0
 var _onde_sens := Vector2.ZERO
@@ -112,6 +115,26 @@ func _process(delta: float) -> void:
 				_partir()   # l'aube : ils rentrent
 			elif d < _r("repere_cases") * 16:
 				_suivre()
+			else:
+				_sentir_le_troupeau()
+		Etat.CHASSE:
+			# Ils tournent autour de l'enclos ; les moutons bêlent. Au bout du temps, un mouton est tué.
+			if _proie == null or not _proie.vulnerable():
+				_finir_chasse()
+				_partir()
+				return
+			var t := Time.get_ticks_msec() / 1500.0
+			for i in loups.size():
+				var autour := _proie.enclos() + Vector2.from_angle(t + i * TAU / loups.size()) * 3.0 * 16
+				if loups[i].aller_vers(autour, _r("vitesse_marche") * 1.5, delta, "course"):
+					loups[i].jouer("gronde")
+			if d < _r("repere_cases") * 16:
+				_finir_chasse()
+				_suivre()   # le héros arrive : ils s'occupent de lui
+			elif _minuteur <= 0.0:
+				_proie.tuer_un()
+				_finir_chasse()
+				_partir()
 		Etat.SUIT:
 			if _a_l_abri(heros):
 				etat = Etat.ATTEND
@@ -209,6 +232,23 @@ func loup_frappe(_loup: Loup) -> bool:
 		_minuteur = 2.0
 		EtatJoueur.message.emit("Les loups s'enfuient", Color("E3CD8B"))
 	return true
+
+
+## La nuit : le troupeau sans protection, assez près ? On y va.
+func _sentir_le_troupeau() -> void:
+	for troupeau in get_tree().get_nodes_in_group("troupeaux"):
+		if troupeau.vulnerable() and _centre_meute().distance_to(troupeau.enclos()) < Reglages.val("mouton", "loup_odeur_cases") * 16:
+			_proie = troupeau
+			_proie.en_danger = true
+			etat = Etat.CHASSE
+			_minuteur = Reglages.val("mouton", "attaque_s")
+			return
+
+
+func _finir_chasse() -> void:
+	if _proie:
+		_proie.en_danger = false
+	_proie = null
 
 
 func _suivre() -> void:

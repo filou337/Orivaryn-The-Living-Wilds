@@ -17,7 +17,7 @@ LÉGENDE
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
   PARTIE 2 — DÉMO itch.io ......... 25 / 71 faits, 11 en partie
-  PARTIE 3 — V1 PC ................ 7 / 56 faits, 2 en partie
+  PARTIE 3 — V1 PC ................ 8 / 57 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -424,7 +424,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         7 / 56 faits, 2 en partie
+  PARTIE 3 — V1 PC                                                         8 / 57 faits, 2 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -539,6 +539,8 @@ RÉSUMÉ
         [x] fiche (loup.md)  [x] dessin  [x] jeu  [x] test
   [x] Ours : défend son coin, fausse charge, charge ; feu, torche, recul le calment · 2026-12-07 · 2b44b64
         [x] fiche (ours.md)  [x] dessin  [x] jeu  [x] test
+  [x] Moutons : enclos, apprivoiser, tondre (laine → corde), bêlent ; les loups peuvent en tuer un · 2026-12-07 · COMMIT
+        [x] fiche (mouton.md)  [x] dessin  [x] jeu  [x] test
   [x] Oiseaux qui se taisent quand une créature approche (indice d'instinct) · 2026-12-07 · 3362512
         [x] fiche (oiseau.md, indices_mitis.md)  — dessin  [x] jeu  [x] test
   [ ] Papillons, lucioles la nuit, poissons

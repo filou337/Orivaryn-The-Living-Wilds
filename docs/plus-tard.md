@@ -27,3 +27,5 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
   Argile et ver : construction, appât de pêche.
 - **Loups** : vrai hurlement quand les sons existeront ; tanière dessinée (pour l'instant, rien ne la montre).
   **Chasse du cerf** à la lance (viande, peau).
+- **Moutons** (2026-12-07) : chasse (viande, peau) avec la lance ou le couteau ; fermer la brèche de l'enclos
+  (planches) ; couverture et vêtements en laine ; vrai bêlement quand les sons existeront.

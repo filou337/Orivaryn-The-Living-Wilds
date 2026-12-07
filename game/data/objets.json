@@ -4,6 +4,7 @@
 		"pierre": {"nom": "pierre", "pluriel": "pierres", "pile_max": 20},
 		"bois": {"nom": "bois", "pluriel": "bois", "pile_max": 20},
 		"fibres": {"nom": "fibres", "pluriel": "fibres", "pile_max": 20},
+		"laine": {"nom": "laine", "pluriel": "laines", "pile_max": 10},
 		"champignon": {"nom": "champignon", "pluriel": "champignons", "pile_max": 20, "nourrit": {"faim": 15, "soif": 0}},
 		"baie": {"nom": "baie", "pluriel": "baies", "pile_max": 20, "nourrit": {"faim": 8, "soif": 3}},
 		"viande_crue": {"nom": "viande crue", "pluriel": "viandes crues", "pile_max": 10, "nourrit": {"faim": 10, "soif": 0}, "crue": true},
