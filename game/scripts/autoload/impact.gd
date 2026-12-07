@@ -38,7 +38,8 @@ func _profil(matiere: String) -> Dictionary:
 
 
 ## Le héros a touché `cible` (en frappant depuis le point `depuis`).
-func frappe(cible: Node2D, depuis: Vector2) -> void:
+## `de_loin` (une flèche) : ni arrêt sur image ni tremblement.
+func frappe(cible: Node2D, depuis: Vector2, de_loin := false) -> void:
 	var matiere = cible.get("matiere")
 	if matiere == null:
 		return
@@ -48,8 +49,9 @@ func frappe(cible: Node2D, depuis: Vector2) -> void:
 	var sens := (cible.global_position - depuis).normalized()
 	if p.get("recul_cases", 0.0) > 0.0:
 		reculer(cible, sens, p.recul_cases * 16.0)
-	arreter(p.get("arret_s", 0.0))
-	trembler(p.get("tremble_px", 0.0), p.get("tremble_s", 0.0))
+	if not de_loin:
+		arreter(p.get("arret_s", 0.0))
+		trembler(p.get("tremble_px", 0.0), p.get("tremble_s", 0.0))
 	if p.get("flash_s", 0.0) > 0.0:
 		flasher(cible, p.flash_s)
 	if p.has("morceaux"):

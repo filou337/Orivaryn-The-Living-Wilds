@@ -222,6 +222,9 @@ func sauvegarder() -> void:
 	var corps := []
 	for c in get_tree().get_nodes_in_group("corps"):
 		corps.append(c.etat())
+	var fleches := []
+	for f in get_tree().get_nodes_in_group("fleches"):
+		fleches.append(f.etat())
 	var baluchon = null
 	if is_instance_valid(_baluchon):
 		baluchon = {"x": _baluchon.position.x, "y": _baluchon.position.y, "contenu": _baluchon.contenu}
@@ -238,6 +241,7 @@ func sauvegarder() -> void:
 		"troupeau": troupeau,
 		"faune": faune,
 		"corps": corps,
+		"fleches": fleches,
 	})
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 
@@ -272,6 +276,9 @@ func _charger() -> void:
 	for c in donnees.get("corps", []):
 		if c is Dictionary and float(c.get("fin_a", 0.0)) > Temps.total:
 			_monde.add_child(Corps.depuis(c))
+	for f in donnees.get("fleches", []):
+		if f is Dictionary and float(f.get("fin_a", 0.0)) > Temps.total:
+			_monde.add_child(FlechePlantee.depuis(f))
 	var feux: Dictionary = donnees.get("feux", {})
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feux.has(feu.identifiant):

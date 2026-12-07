@@ -181,8 +181,10 @@ func interagir(m: Mouton) -> void:
 
 
 func mouton_frappe(m: Mouton) -> void:
-	# La chasse (fiche docs/fiches/chasse.md) : il perd de la vie ; mort, le troupeau a peur et ne fait plus confiance.
-	m.vie -= EtatJoueur.degats_frappe()
+	# La chasse (fiche docs/fiches/chasse.md) : il perd de la vie (double s'il ne fuyait pas : surpris) ; mort, le
+	# troupeau a peur et ne fait plus confiance.
+	var surprise := m.fuit_reste <= 0.0
+	m.vie -= EtatJoueur.degats_frappe() * (Reglages.val("chasse", "surprise") if surprise else 1.0)
 	if m.vie <= 0.0:
 		_mouton_tue(m)
 		return

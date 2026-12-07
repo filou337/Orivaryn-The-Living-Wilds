@@ -550,7 +550,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Chasse (lapin, cerf) et pêche
         [x] fiche (chasse.md)  [x] dessin  [~] jeu  [~] test
-        Fait : vie des bêtes, loup, cerf, ours, mouton tuables, dépeçage au couteau · 7d8e3e0. Reste : l'arc, la pêche.
+        Fait : vie des bêtes, loup, cerf, ours, mouton tuables, dépeçage au couteau · 7d8e3e0. arc et flèches · COMMIT. Reste : la pêche.
   [ ] Sanglier (Bois-Noir) : charge en ligne droite, on l'esquive par une roulade
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 

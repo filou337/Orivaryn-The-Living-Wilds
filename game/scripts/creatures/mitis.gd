@@ -231,6 +231,14 @@ func entendre_coup(point: Vector2) -> void:
 	_appel_reste = randf_range(_r("appel_delai_min_s"), _r("appel_delai_max_s"))
 
 
+## Une flèche qui tombe (fiche docs/fiches/arc.md) : elle l'entend comme une marche, à cet endroit, et va voir.
+func entendre_fleche(point: Vector2) -> void:
+	if global_position.distance_to(point) > _r("alerte_marche") * CASE or _appel_reste > 0.0:
+		return
+	_appel_point = point
+	_appel_reste = 0.5
+
+
 ## Elle entend le héros ? Ça dépend de ce qu'il fait (immobile, marche, course / dash, récolte).
 func _entend(heros: Heros) -> bool:
 	var cle: String = "alerte_recolte" if heros.ramasse_en_cours() else \

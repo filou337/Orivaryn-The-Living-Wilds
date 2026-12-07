@@ -99,6 +99,18 @@
 		"croissance_jours": 5,
 		"troupeau_max": 5
 	},
+	"arc": {
+		"_aide": "Arc et flèches (fiche docs/fiches/arc.md ; chaque arc dans objets.json, « tir »). vitesse_cases_s : vitesse de la flèche. aide_degres : une bête visible si près de l'axe attire la flèche. nuit_vue_cases : la nuit, hors de la lumière, on ne vise que si près. trop_tot_degats / trop_tot_portee : relâché avant d'être bandé à fond. casse : part des flèches qui se cassent sur une bête. fleche_jours : une flèche plantée disparaît. tir_s : le héros reste immobile après le tir. regard_cases : une flèche qui rate fait tourner la tête des bêtes si près.",
+		"vitesse_cases_s": 14,
+		"aide_degres": 25,
+		"nuit_vue_cases": 3,
+		"trop_tot_degats": 1,
+		"trop_tot_portee": 0.5,
+		"casse": 0.334,
+		"fleche_jours": 1,
+		"tir_s": 0.25,
+		"regard_cases": 4
+	},
 	"chasse": {
 		"_aide": "La chasse (fiche docs/fiches/chasse.md). vie_* : la vie de chaque bête (les dégâts des armes sont dans objets.json). surprise : multiplie les dégâts sur une bête qui n'a pas repéré le héros. depecer_s : temps à tenir Action, couteau en main. butin : ce que donne chaque bête (laine en plus pour un mouton pas tondu). corps_jours / os_jours : le corps non dépecé, puis le tas d'os, disparaissent. retour_jours : une bête tuée est remplacée. ours_fuite : sous cette part de sa vie, l'ours s'enfuit ; ours_guerison_jours : il revient guéri. herbes_alerte_cases / herbes_fuite_cases : caché dans les herbes hautes, la harde ne le repère et ne détale que si près.",
 		"vie_loup": 8,
