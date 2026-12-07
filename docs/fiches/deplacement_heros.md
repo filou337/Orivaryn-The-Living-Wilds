@@ -31,7 +31,7 @@ Le héros se déplace librement dans 8 directions, avec un léger élan ; il mar
 Tri par la position des pieds (Y) : le héros passe derrière un arbre quand il est au-dessus de son pied, devant quand il est en dessous.
 
 ## Animations
-Repos et marche (bases existantes), course : marche accélérée en attendant une vraie animation.
+Repos et marche (bases existantes) ; course : vraie animation depuis le 2026-12-07 (fiche course_heros.md).
 
 ## Questions ouvertes
 Aucune.

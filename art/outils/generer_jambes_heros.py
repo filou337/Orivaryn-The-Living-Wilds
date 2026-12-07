@@ -1,5 +1,8 @@
 """Redessine les jambes du héros : pantalon kraft, chaussures encre, 2 pixels de plus (cases de 16 × 18).
 
+Ajoute aussi la COURSE (6 images par direction : grandes foulées, phase en l'air, corps penché, bras qui
+balancent) : heros_course_<bas|haut|cote>.png. Fiche : docs/fiches/course_heros.md
+
 Usage : python3 art/outils/generer_jambes_heros.py            (écrit les planches)
         python3 art/outils/generer_jambes_heros.py --apercu   (n'écrit que l'aperçu, pour valider)
 Lit le haut du corps (tête, buste : rangées 0 à 13) des planches actuelles de art/export/personnages/heros/,
@@ -86,6 +89,80 @@ def poses_profil():
         {"decalage": 0, "jambes": proche_fond(pliee(), appui_droit())},
     ]
     return repos, marche
+
+
+# ----- Course -----
+def poses_course_face():
+    """6 images (face et dos) : appui jambe gauche, compression, envol, puis la même chose de l'autre côté.
+    decalage = rebond du corps (−2 en l'air), mains = (décalage vertical main gauche, main droite)."""
+    appui_g = {"decalage": 0, "mains": (1, -1), "jambes": [jambe(14, [4, 4, 4], (3, 17)), jambe(14, [9, 9], (9, 15))]}
+    compression_g = {"decalage": 1, "mains": (1, -1), "jambes": [jambe(15, [5, 5], (4, 17)), jambe(15, [9], (9, 16))]}
+    envol_g = {"decalage": -2, "mains": (0, 0), "jambes": [jambe(12, [5, 5, 5], (4, 15)), jambe(12, [9, 9], (9, 14))]}
+    appui_d = {"decalage": 0, "mains": (-1, 1), "jambes": [jambe(14, [5, 5], (4, 15)), jambe(14, [10, 10, 10], (10, 17))]}
+    compression_d = {"decalage": 1, "mains": (-1, 1), "jambes": [jambe(15, [5], (4, 16)), jambe(15, [9, 9], (9, 17))]}
+    envol_d = {"decalage": -2, "mains": (0, 0), "jambes": [jambe(12, [5, 5], (4, 14)), jambe(12, [9, 9, 9], (9, 15))]}
+    return [appui_g, compression_g, envol_g, appui_d, compression_d, envol_d]
+
+
+def poses_course_profil():
+    """6 images de profil (tourné vers la droite) : contact, compression, envol, puis l'autre jambe.
+    mains = (décalage horizontal de la main proche, de la main du fond)."""
+    def p(dec, mains, proche, fond):
+        return {"decalage": dec, "mains": mains, "penche": 1, "jambes": [dict(fond, fond=True), proche]}
+    # Jambe tendue loin devant / jambe repliée haut derrière / jambes ramassées en l'air.
+    devant = lambda d: jambe(14 + d, [8, 9, 10, 11][: 4 - d], (11 - d, 17), 1)
+    derriere = lambda d: jambe(14 + d, [7, 6], (4, 15 + d), 1)
+    sous = lambda d: jambe(14 + d, [8, 8][: 2 - d] or [8], (8, 16), 1)
+    replie = lambda d: jambe(14 + d, [7], (5, 15 + d), 1)
+    air_avant = jambe(12, [8, 9, 10], (11, 15), 1)
+    air_arriere = jambe(12, [7, 6], (3, 14), 1)
+    return [
+        p(0, (1, -1), devant(0), derriere(0)),
+        p(1, (0, 0), sous(1), replie(1)),
+        p(-2, (-1, 1), air_arriere, air_avant),
+        p(0, (-1, 1), derriere(0), devant(0)),
+        p(1, (0, 0), replie(1), sous(1)),
+        p(-2, (1, -1), air_avant, air_arriere),
+    ]
+
+
+def pencher(case, decalage):
+    """Corps penché : la tête (tout ce qui est au-dessus du col) avance d'1 pixel vers la droite."""
+    col = HAUT_CORPS - 1 + decalage - 4    # le col est 4 rangées au-dessus de la ceinture
+    tete = case.crop((0, 0, LARGEUR, col))
+    for y in range(col):
+        for x in range(LARGEUR):
+            case.putpixel((x, y), (0, 0, 0, 0))
+    case.alpha_composite(tete, (1, 0))
+
+
+def bouger_mains(case, decalage, mains, profil):
+    """Les mains (les 2 pixels qui dépassent sur les côtés, à la rangée de la ceinture − 1) bougent, en restant
+    toujours collées au corps. De face / dos : vers le haut (−1) ou le bas (+1).
+    De profil : la main proche (devant) sort vers l'avant (+1) ou rentre (−1) ; la main du fond sort vers
+    l'arrière (−1) ou se cache derrière le corps (+1)."""
+    y = HAUT_CORPS - 2 + decalage
+    if profil:
+        # (pixel de la manche, pixel du bord, sens vers l'extérieur, déplacement qui fait « sortir » la main)
+        for (manche, bord, dehors, sortir), deplacement in zip([(12, 13, 1, 1), (3, 2, -1, -1)], mains):
+            if deplacement == 0:
+                continue
+            couleur = case.getpixel((manche, y))
+            if deplacement == sortir:   # le bras s'allonge d'1 pixel
+                case.putpixel((bord, y), couleur)
+                case.putpixel((bord + dehors, y), ENCRE)
+            else:                       # la main rentre : le bord redevient vide, la manche devient contour
+                case.putpixel((bord, y), (0, 0, 0, 0))
+                case.putpixel((manche, y), ENCRE)
+        return
+    for (manche, bord), deplacement in zip([(3, 2), (12, 13)], mains):
+        if deplacement == 0:
+            continue
+        couleur = case.getpixel((manche, y))
+        case.putpixel((bord, y), (0, 0, 0, 0))
+        case.putpixel((manche, y), ENCRE)
+        case.putpixel((manche, y + deplacement), couleur)
+        case.putpixel((bord, y + deplacement), ENCRE)
 
 
 def dessiner_jambes(image, ox, jambes):
@@ -202,6 +279,16 @@ def main():
                 cases.append(case)
             sorties[f"marche_{direction}"] = planche(cases)
             sorties[f"ramasse_{direction}"] = planche([accroupi(repos_src, direction == "cote")])
+            cases = []
+            profil = direction == "cote"
+            for pose in (poses_course_profil() if profil else poses_course_face()):
+                case = corps(repos_src, 0, pose["decalage"])
+                if pose.get("penche"):
+                    pencher(case, pose["decalage"])
+                bouger_mains(case, pose["decalage"], pose["mains"], profil)
+                dessiner_jambes(case, 0, pose["jambes"])
+                cases.append(case)
+            sorties[f"course_{direction}"] = planche(cases)
         for nom, image in sorties.items():
             if seulement_apercu:
                 break
@@ -212,8 +299,8 @@ def main():
             apercu_cases = sorties
     # Aperçu : une ligne par direction (repos, marche…, ramasse), sur l'herbe.
     lignes = [["repos_bas", "marche_bas", "ramasse_bas"], ["repos_cote", "marche_cote", "ramasse_cote"],
-              ["repos_haut", "marche_haut", "ramasse_haut"]]
-    apercu = Image.new("RGBA", (16 * 9, 20 * 3), H("5D7052"))
+              ["repos_haut", "marche_haut", "ramasse_haut"], ["course_bas"], ["course_cote"], ["course_haut"]]
+    apercu = Image.new("RGBA", (16 * 9, 20 * 6), H("5D7052"))
     for y, noms in enumerate(lignes):
         x = 0
         for nom in noms:
