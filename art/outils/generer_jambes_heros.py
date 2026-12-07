@@ -108,11 +108,47 @@ def dessiner_jambes(image, ox, jambes):
             image.putpixel((ox + x, cy), ENCRE)
 
 
+def ceinture(planche, i):
+    """La rangée du bas du buste (la « ceinture ») dans l'image i : la plus basse rangée, entre 0 et 13, qui a
+    au moins 10 pixels d'encre d'affilée. Selon les planches, elle est en 12 ou en 13."""
+    for y in range(HAUT_CORPS - 1, -1, -1):
+        suite = meilleure = 0
+        for x in range(16):
+            suite = suite + 1 if planche.getpixel((i * 16 + x, y)) == ENCRE else 0
+            meilleure = max(meilleure, suite)
+        if meilleure >= 10:
+            return y
+    raise ValueError("ceinture introuvable")
+
+
 def corps(planche, i, decalage):
-    """Le haut du corps de l'image i (rangées 0 à 13), décalé verticalement de `decalage`, dans une case 16 × 18."""
+    """Le haut du corps de l'image i (tout ce qui est au-dessus de la ceinture, ceinture comprise), posé dans une
+    case 16 × 18 avec la ceinture en rangée 13 + `decalage`. Ce qui est sous la ceinture (anciennes jambes) est
+    ignoré : relancer l'outil donne toujours le même résultat."""
     case = Image.new("RGBA", (LARGEUR, HAUTEUR))
-    buste = planche.crop((i * 16, 0, i * 16 + 16, HAUT_CORPS))
-    case.alpha_composite(buste, (0, decalage)) if decalage >= 0 else case.alpha_composite(buste.crop((0, -decalage, 16, HAUT_CORPS)), (0, 0))
+    bas = ceinture(planche, i)
+    buste = planche.crop((i * 16, 0, i * 16 + 16, bas + 1))
+    haut = HAUT_CORPS - 1 + decalage - bas   # où poser le buste pour que sa ceinture tombe au bon endroit
+    if haut < 0:
+        buste = buste.crop((0, -haut, 16, buste.height))
+        haut = 0
+    case.alpha_composite(buste, (0, haut))
+    return recoller_tete(case)
+
+
+def recoller_tete(case):
+    """Si une rangée vide sépare la tête du buste (la tête qui « saute » trop haut), descend la tête d'1 pixel
+    jusqu'à ce qu'elle touche le buste."""
+    def vide(y):
+        return all(case.getpixel((x, y))[3] == 0 for x in range(LARGEUR))
+    for y in range(1, HAUT_CORPS):
+        if vide(y) and not vide(y - 1) and not vide(y + 1):
+            tete = case.crop((0, 0, LARGEUR, y))
+            for yy in range(y + 1):
+                for x in range(LARGEUR):
+                    case.putpixel((x, yy), (0, 0, 0, 0))
+            case.alpha_composite(tete, (0, 1))
+            return recoller_tete(case)
     return case
 
 
@@ -126,7 +162,7 @@ def planche(cases):
 def accroupi(buste_repos, sens_profil):
     """Héros accroupi (ramasser) : le corps descend de 3 pixels, genoux pliés vers l'avant, pieds à plat."""
     case = Image.new("RGBA", (LARGEUR, HAUTEUR))
-    case.alpha_composite(buste_repos.crop((0, 0, 16, HAUT_CORPS)), (0, 3))
+    case.alpha_composite(corps(buste_repos, 0, 3), (0, 0))
     if sens_profil:
         jambes = [dict(jambe(17, [6], (5, 17), 1), fond=True), jambe(16, [10], (9, 17), 1)]
         # Genou proche, devant le buste.
