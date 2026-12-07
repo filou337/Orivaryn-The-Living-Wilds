@@ -32,7 +32,7 @@
 		"cout_soif": 1
 	},
 	"mitis": {
-		"_aide": "Mitis, la créature cachée (fiche docs/fiches/mitis_chiffres.md). alerte_* : à combien de cases elle entend le héros (immobile, marche, course/dash, récolte). vitesses en px/s. recherche_s : temps passé à chercher là où elle a entendu un bruit. signal_cases : distance du héros qui déclenche le signal ; signal_s : sa durée ; bond_cases / bond_s : longueur et durée du bond ; projection_cases : recul du héros touché. retour_* : secondes avant qu'elle revienne (touché ou esquivée / frappée). distance_torche_cases : distance gardée avec une torche. appel_* : un coup sur un arbre le soir ou la nuit s'entend jusqu'à appel_cases ; elle vient voir entre appel_delai_min_s et appel_delai_max_s plus tard. Les dégâts sont dans difficulte.json (degats_mitis).",
+		"_aide": "Mitis, la créature cachée (fiche docs/fiches/mitis_chiffres.md). alerte_* : à combien de cases elle entend le héros (immobile, marche, course/dash, récolte). vitesses en px/s. recherche_s : temps passé à chercher là où elle a entendu un bruit. signal_cases : distance du héros qui déclenche le signal ; signal_s : sa durée ; bond_cases / bond_s : longueur et durée du bond ; projection_cases : recul du héros touché. retour_* : secondes avant qu'elle revienne (touché ou esquivée / frappée). distance_torche_cases : distance gardée avec une torche. appel_* : un coup sur un arbre le soir ou la nuit s'entend jusqu'à appel_cases ; elle vient voir entre appel_delai_min_s et appel_delai_max_s plus tard. recul_* : secondes pendant lesquelles elle recule quand elle entre dans la lumière d'un feu (une fois par poursuite). renonce_s : après avoir renoncé à une poursuite, elle ignore le héros pendant ce temps. Les dégâts et la durée d'une poursuite sont dans difficulte.json (degats_mitis, poursuite_s).",
 		"alerte_immobile": 1,
 		"alerte_marche": 3,
 		"alerte_course": 7,
@@ -53,7 +53,10 @@
 		"distance_torche_cases": 3,
 		"appel_cases": 15,
 		"appel_delai_min_s": 10,
-		"appel_delai_max_s": 20
+		"appel_delai_max_s": 20,
+		"recul_min_s": 3,
+		"recul_max_s": 5,
+		"renonce_s": 20
 	},
 	"oiseau_mitis": {
 		"_aide": "L'oiseau perché sur Mitis (fiche docs/fiches/mitis_chiffres.md). vue_cases : il voit le héros (facile, difficile) ; pique_cases / pique_degats / pique_recharge_s : son piqué (moyen, difficile).",

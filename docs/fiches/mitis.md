@@ -25,7 +25,9 @@ dans le sous-bois et les grottes, surtout la nuit, et qui bondit par surprise su
 - **Elle chasse ce qui fait du bruit** (presque aveugle, elle chasse à l'oreille) : courir, dasher, récolter
   l'attirent ; marcher doucement ou rester immobile aide à passer. Elle utilise le bruit déjà calculé pour les
   lapins et les oiseaux (`heros.portee_bruit`).
-- **La lumière** : elle n'entre **jamais** dans le cercle d'un feu allumé (refuge sûr) ; une **torche** tenue
+- **La lumière** (changé le 2026-12-07 par le porteur) : le feu ne lui fait pas vraiment peur. Quand elle entre dans
+  sa lumière, elle **recule 3 à 5 s** (une fois par poursuite), puis elle peut revenir et attaquer, même près du feu.
+  Le feu fait gagner du temps, il ne protège plus. Une **torche** tenue
   la fait reculer : elle n'ose pas bondir de face, tourne autour et attend que la torche s'use.
 - **L'attaque surprise** : quand le héros est trop près, l'instinct monte au maximum, puis un **signal court**
   (≈ 0,5 s : yeux qui s'allument, souffle), puis elle **bondit** de 2 à 3 cases en ligne droite.
@@ -64,4 +66,11 @@ dans le sous-bois et les grottes, surtout la nuit, et qui bondit par surprise su
 cherche puis perd la trace, signal, bond, fuite, absente). Cachette : lettre **M** dans la carte
 (`zone_test.txt`, dans les pins à l'est de la rivière). Son oiseau : `oiseau_mitis.gd` (fait le 2026-12-07). Pas encore fait : les indices, la frappe
 (la fonction `frapper()` est prête), la torche, les grottes.
+
+## Mitis « libre » (2026-12-07, demandé par le porteur)
+- Elle **contourne les obstacles** (vrai chemin calculé par la zone, `Zone.chemin_mitis`) et **traverse l'eau**.
+- Une **poursuite** dure au plus **30 / 45 / 60 s** (facile / moyen / difficile, `difficulte.json`, `poursuite_s`),
+  au total (le temps ne repart pas à zéro quand elle réentend le héros). Ensuite elle **renonce** : elle cherche sur place,
+  repart rôder, et **ignore le héros 20 s** (`renonce_s`), même s'il fait encore du bruit.
+- Le feu : voir « La lumière » plus haut (`recul_min_s` / `recul_max_s`).
 

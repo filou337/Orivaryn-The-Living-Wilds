@@ -37,7 +37,10 @@ la difficulté (`game/data/difficulte.json`) : on les équilibre sans toucher au
 | Frappée pendant le signal | elle crie, s'enfuit et revient dans **3 à 5 min** |
 
 ## Lumière
-- Feu allumé : elle n'entre jamais dans son cercle de lumière (2 à 4 cases selon le bois, fiche feu_de_camp.md).
+- Feu allumé (changé le 2026-12-07) : en entrant dans sa lumière (2 à 4 cases selon le bois), elle **recule 3 à 5 s**,
+  une fois par poursuite, puis elle peut revenir et attaquer. Le feu ne protège plus, il fait gagner du temps.
+- Poursuite : **30 / 45 / 60 s** au plus selon la difficulté, puis elle renonce (ignore le héros **20 s**).
+  Elle contourne les obstacles et traverse l'eau.
 - Torche allumée : elle reste à **3 cases** au moins, tourne autour sans bondir (quand la torche existera).
 - Le jour : elle reste dans sa cachette (le fourré le plus sombre de la zone) et ne sort presque pas.
 

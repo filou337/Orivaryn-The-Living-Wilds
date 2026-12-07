@@ -21,6 +21,7 @@ var _baluchon: Baluchon   # le baluchon laissé à la dernière mort (null : auc
 ## Vrai pour le fond du menu principal : pas de héros, pas de sauvegarde lue, une caméra qui glisse seule.
 var decor := false
 var _camera_decor: Camera2D
+var _chemins: AStarGrid2D   # les cases où Mitis peut marcher, pour trouver un chemin (préparé au premier besoin)
 
 
 func _ready() -> void:
@@ -235,6 +236,53 @@ func est_praticable(position_px: Vector2) -> bool:
 	if lettre(position_px - Vector2(CASE, 0)) in ["=", "&"]:
 		return false  # moitié droite d'une bûche
 	return not lettre(position_px) in ["#", "~", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F"]
+
+
+## Mitis peut-elle aller là ? Comme un animal, mais l'eau ne l'arrête pas (fiche docs/fiches/mitis.md).
+func praticable_mitis(position_px: Vector2) -> bool:
+	if lettre(position_px) in ["~", "n", "g"]:
+		return true
+	return est_praticable(position_px)
+
+
+## Un chemin pour Mitis, de `de` à `vers`, qui contourne arbres et rochers : une liste de points (centres des cases).
+## AStarGrid2D (outil de Godot) cherche le plus court chemin de case en case. Vide si aucun chemin.
+func chemin_mitis(de: Vector2, vers: Vector2) -> PackedVector2Array:
+	if _chemins == null:
+		_preparer_chemins()
+	var depart := Vector2i(floori(de.x / CASE), floori(de.y / CASE))
+	var arrivee := _case_libre_proche(Vector2i(floori(vers.x / CASE), floori(vers.y / CASE)))
+	if not _chemins.is_in_boundsv(depart) or arrivee == Vector2i(-1, -1):
+		return PackedVector2Array()
+	# Sa propre case peut être marquée bloquée (elle est au bord d'un arbre) : on la libère le temps du calcul.
+	var depart_bloque := _chemins.is_point_solid(depart)
+	_chemins.set_point_solid(depart, false)
+	var chemin := _chemins.get_point_path(depart, arrivee)
+	_chemins.set_point_solid(depart, depart_bloque)
+	return chemin
+
+
+## La case elle-même si Mitis peut y aller, sinon une voisine libre (le héros peut se tenir au pied d'un arbre).
+func _case_libre_proche(case: Vector2i) -> Vector2i:
+	for decalage in [Vector2i.ZERO, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP,
+			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		var voisine: Vector2i = case + decalage
+		if _chemins.is_in_boundsv(voisine) and not _chemins.is_point_solid(voisine):
+			return voisine
+	return Vector2i(-1, -1)
+
+
+func _preparer_chemins() -> void:
+	_chemins = AStarGrid2D.new()
+	_chemins.region = Rect2i(0, 0, largeur(), carte.size())
+	_chemins.cell_size = Vector2(CASE, CASE)
+	_chemins.offset = Vector2(CASE / 2.0, CASE / 2.0)   # les points du chemin sont au centre des cases
+	_chemins.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES   # pas de coin coupé
+	_chemins.update()
+	for y in carte.size():
+		for x in largeur():
+			var centre := Vector2(x * CASE + CASE / 2.0, y * CASE + CASE / 2.0)
+			_chemins.set_point_solid(Vector2i(x, y), not praticable_mitis(centre))
 
 
 func _lire_carte() -> void:

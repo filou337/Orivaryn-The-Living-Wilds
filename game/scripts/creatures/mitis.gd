@@ -10,13 +10,16 @@ extends Node2D
 ##   CHERCHE  elle est arrivée, n'entend plus rien : elle attend un peu, puis repart rôder (perd la trace)
 ##   SIGNAL   le héros est tout près : 0,5 s de signal (pointes dressées, yeux), l'instinct est au maximum
 ##   BOND     elle bondit en ligne droite vers là où était le héros au début du signal
-##   TOUCHEE  frappée pendant le signal (la frappe viendra plus tard) : elle crie et recule
+##   TOUCHEE  frappée pendant le signal : elle crie et recule
 ##   FUITE    après une attaque : elle s'enfuit très vite et s'efface
 ##   ABSENTE  partie ; elle réapparaît à sa cachette après un moment
-## Elle n'entre jamais dans le cercle de lumière d'un feu allumé.
+##   RECULE   elle est entrée dans la lumière d'un feu : elle recule 3 à 5 s (une fois par poursuite), puis revient
+## Elle contourne les obstacles (chemin calculé par la zone) et traverse l'eau.
+## Une poursuite dure au plus poursuite_s (difficulte.json : 30 / 45 / 60 s) ; ensuite elle renonce
+## (elle cherche, puis repart rôder) et ignore le héros pendant renonce_s.
 ## Le groupe "mitis" et les variables `repere` / `en_signal` sont lus par l'instinct (instinct.gd).
 
-enum Etat { CACHEE, RODE, APPROCHE, CHERCHE, SIGNAL, BOND, TOUCHEE, FUITE, ABSENTE }
+enum Etat { CACHEE, RODE, APPROCHE, CHERCHE, SIGNAL, BOND, TOUCHEE, FUITE, ABSENTE, RECULE }
 
 const ENCRE := Color("2A2620")
 const CASE := 16.0
@@ -26,7 +29,6 @@ const VITESSE_ANIM_FUITE := 3.0
 const RAYON_RODE := 8.0 * CASE     # elle rôde à moins de 8 cases de sa cachette
 const DUREE_FUITE := 1.5
 const DUREE_TOUCHEE := 0.3
-const DUREE_APPROCHE_MAX := 15.0  # au-delà, elle renonce à atteindre l'endroit du bruit
 const PORTEE_TOUCHE := 12.0         # pixels : distance à laquelle le bond touche le héros
 
 var zone: Zone
@@ -44,6 +46,13 @@ var _a_touche := false            # le bond en cours a déjà touché (ou été 
 var _retour_frappee := false
 var _appel_reste := 0.0           # > 0 : elle a entendu un coup sur un arbre et ira voir dans ce temps-là
 var _appel_point := Vector2.ZERO  # où était ce coup
+var _chemin := PackedVector2Array()   # les points à suivre jusqu'à _cible (calculés par la zone)
+var _chemin_vers := Vector2.INF       # la cible pour laquelle ce chemin a été calculé
+var _poursuite_reste := 0.0       # > 0 : une poursuite est en cours ; à 0, elle renonce
+var _renonce_reste := 0.0         # > 0 : elle vient de renoncer et ignore le héros
+var _repoussee := false           # le feu l'a déjà fait reculer pendant cette poursuite
+var _feu_point := Vector2.ZERO    # le feu qui l'a fait reculer
+var _feu_portee := 0.0            # la portée de sa lumière à ce moment-là
 var _regard := "cote"
 var _corps: AnimatedSprite2D
 var _yeux: AnimatedSprite2D       # les yeux, à part : ils brillent la nuit (voir _process)
@@ -80,12 +89,25 @@ func _process(delta: float) -> void:
 	var vivant := heros != null and EtatJoueur.en_vie
 	# Elle repère le héros si elle l'entend, ou si son oiseau le voit (facile, difficile).
 	repere = vivant and (_entend(heros) or _oiseau.voit_heros)
+	_renonce_reste = maxf(_renonce_reste - delta, 0.0)
 	# Un coup sur un arbre entendu le soir : le moment venu, si elle n'est pas déjà occupée, elle va voir.
 	if _appel_reste > 0.0:
 		_appel_reste -= delta
 		if _appel_reste <= 0.0 and visible and etat in [Etat.CACHEE, Etat.RODE, Etat.CHERCHE]:
-			_cible = _appel_point
-			_aller(Etat.APPROCHE)
+			_poursuivre(_appel_point)
+	# La poursuite a une durée limitée (selon la difficulté) : ensuite, elle renonce.
+	if _poursuite_reste > 0.0:
+		_poursuite_reste -= delta
+		if _poursuite_reste <= 0.0 and etat in [Etat.APPROCHE, Etat.CHERCHE, Etat.RECULE]:
+			_renoncer()
+	# Elle entre dans la lumière d'un feu : elle recule quelques secondes (une seule fois par poursuite).
+	if etat in [Etat.RODE, Etat.APPROCHE, Etat.CHERCHE] and not _repoussee:
+		var feu := _feu_qui_eclaire(global_position)
+		if feu:
+			_feu_point = feu.global_position
+			_feu_portee = feu.portee()
+			_repoussee = true
+			_aller(Etat.RECULE)
 	match etat:
 		Etat.CACHEE:
 			_jouer("tapie")
@@ -98,9 +120,8 @@ func _process(delta: float) -> void:
 				_cible = cachette
 				if _marcher(_r("vitesse_rode"), delta):
 					_aller(Etat.CACHEE)
-			elif repere:
-				_cible = heros.global_position
-				_aller(Etat.APPROCHE)
+			elif repere and _renonce_reste <= 0.0:
+				_poursuivre(heros.global_position)
 			elif _marcher(_r("vitesse_rode"), delta) or _minuteur <= 0.0:
 				_choisir_promenade()
 		Etat.APPROCHE:
@@ -109,15 +130,15 @@ func _process(delta: float) -> void:
 				if _peut_attaquer(heros):
 					_commencer_signal(heros)
 					return
-			# Arrivée, bloquée, ou trop longue à arriver (de l'autre côté de l'eau…) : elle cherche sur place.
-			if _marcher(_r("vitesse_approche"), delta) or _minuteur <= 0.0:
-				_aller(Etat.CHERCHE)
+			if _marcher(_r("vitesse_approche"), delta):
+				_aller(Etat.CHERCHE)   # arrivée (ou aucun chemin) : elle cherche sur place
 		Etat.CHERCHE:
 			_jouer("tapie")
-			if repere:
-				_cible = heros.global_position
-				_aller(Etat.APPROCHE)
+			if repere and _renonce_reste <= 0.0:
+				_poursuivre(heros.global_position)
 			elif _minuteur <= 0.0:
+				_poursuite_reste = 0.0   # elle a perdu la trace : la poursuite est finie
+				_repoussee = false
 				_aller(Etat.RODE)
 		Etat.SIGNAL:
 			_jouer("signal")
@@ -135,6 +156,23 @@ func _process(delta: float) -> void:
 			modulate.a = clampf(_minuteur / 0.5, 0.0, 1.0)   # elle s'efface à la fin
 			if _minuteur <= 0.0:
 				_aller(Etat.ABSENTE)
+		Etat.RECULE:
+			# Elle sort de la lumière (jusqu'à une case au-delà), puis attend tapie, le regard vers le feu.
+			# Le temps écoulé, elle revient : vers le héros si elle l'entend, sinon là où elle l'a entendu en dernier.
+			var portee: float = _feu_portee + CASE
+			if global_position.distance_to(_feu_point) < portee:
+				_direction = (global_position - _feu_point).normalized()
+				var suivant := global_position + _direction * _r("vitesse_approche") * delta
+				if zone.praticable_mitis(suivant):
+					global_position = suivant
+				_jouer("rode")
+			else:
+				_direction = (_feu_point - global_position).normalized()
+				_jouer("tapie")
+			if _minuteur <= 0.0:
+				if repere and heros:
+					_cible = heros.global_position
+				_aller(Etat.APPROCHE)
 		Etat.ABSENTE:
 			if _minuteur <= 0.0:
 				var loin := heros == null or heros.global_position.distance_to(cachette) > 6 * CASE
@@ -167,37 +205,65 @@ func _entend(heros: Heros) -> bool:
 	return global_position.distance_to(heros.global_position) < _r(cle) * CASE
 
 
-## Le héros est assez près pour le signal, et pas à l'abri d'un feu.
+## Le héros est assez près pour le signal. Près d'un feu, seulement si le feu l'a déjà fait reculer une fois
+## (ensuite il ne l'arrête plus : il lui a seulement fait perdre quelques secondes).
 func _peut_attaquer(heros: Heros) -> bool:
 	return global_position.distance_to(heros.global_position) <= _r("signal_cases") * CASE \
-		and not _dans_la_lumiere(heros.global_position)
+		and (_repoussee or not _dans_la_lumiere(heros.global_position))
 
 
 func _dans_la_lumiere(point: Vector2) -> bool:
+	return _feu_qui_eclaire(point) != null
+
+
+func _feu_qui_eclaire(point: Vector2) -> Node2D:
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feu.protege(point):
-			return true
-	return false
+			return feu
+	return null
 
 
-## Avance vers _cible ; renvoie vrai une fois arrivée (ou bloquée : eau, arbre, lumière d'un feu).
-## Devant un obstacle, elle essaie de le longer (seulement à l'horizontale, ou seulement à la verticale).
+## Commence (ou continue) une poursuite vers `point`. Le temps de poursuite ne repart pas à zéro tant
+## qu'elle n'a pas fini (renoncé, perdu la trace, ou attaqué).
+func _poursuivre(point: Vector2) -> void:
+	if _renonce_reste > 0.0:
+		return
+	if _poursuite_reste <= 0.0:
+		_poursuite_reste = Reglages.difficulte("poursuite_s")
+	_cible = point
+	_aller(Etat.APPROCHE)
+
+
+## Le temps de poursuite est écoulé : elle renonce (elle cherche sur place, puis repart rôder) et ignore
+## le héros pendant renonce_s, même s'il fait encore du bruit.
+func _renoncer() -> void:
+	_poursuite_reste = 0.0
+	_renonce_reste = _r("renonce_s")
+	_repoussee = false
+	_aller(Etat.CHERCHE)
+
+
+## Avance vers _cible en suivant un chemin qui contourne les obstacles (calculé par la zone, recalculé
+## quand la cible bouge de plus d'une case). Renvoie vrai une fois arrivée, ou s'il n'y a aucun chemin.
 func _marcher(vitesse: float, delta: float) -> bool:
-	var reste := _cible - global_position
-	if reste.length() < 2.0:
+	if global_position.distance_to(_cible) < 2.0:
 		return true
-	_direction = reste.normalized()
-	var pas := _direction * minf(vitesse * delta, reste.length())
-	var trouve := false
-	for essai in [pas, Vector2(signf(pas.x) * pas.length(), 0), Vector2(0, signf(pas.y) * pas.length())]:
-		var suivant: Vector2 = global_position + essai
-		if essai != Vector2.ZERO and zone.est_praticable(suivant) and not _dans_la_lumiere(suivant):
-			global_position = suivant
-			_direction = essai.normalized()
-			trouve = true
-			break
-	if not trouve:
-		return true   # bloquée de tous les côtés : elle s'arrête là
+	if _chemin.is_empty() or _chemin_vers.distance_to(_cible) > CASE:
+		_chemin = zone.chemin_mitis(global_position, _cible)
+		_chemin_vers = _cible
+		if _chemin.is_empty():
+			return true   # aucun chemin
+		_chemin.remove_at(0)   # sa propre case
+		_chemin.append(_cible)   # le dernier pas : jusqu'au point exact
+	var prochain := _chemin[0]
+	var reste := prochain - global_position
+	if reste.length() > 0.01:
+		_direction = reste.normalized()
+		global_position += _direction * minf(vitesse * delta, reste.length())
+	if global_position.distance_to(prochain) < 0.5:
+		_chemin.remove_at(0)
+		if _chemin.is_empty():
+			return true
 	_jouer("rode")
 	return false
 
@@ -224,7 +290,7 @@ func _bondir(heros: Heros, delta: float) -> void:
 	_jouer("bond")
 	var vitesse := _r("bond_cases") * CASE / _r("bond_s")
 	var suivant := global_position + _direction * vitesse * delta
-	if zone.est_praticable(suivant) and not _dans_la_lumiere(suivant):
+	if zone.praticable_mitis(suivant):
 		global_position = suivant
 	if heros and EtatJoueur.en_vie and not _a_touche \
 			and global_position.distance_to(heros.global_position) < PORTEE_TOUCHE:
@@ -267,8 +333,6 @@ func _aller(nouvel_etat: Etat) -> void:
 			_minuteur = 0.0
 		Etat.RODE:
 			_choisir_promenade()
-		Etat.APPROCHE:
-			_minuteur = DUREE_APPROCHE_MAX
 		Etat.CHERCHE:
 			_minuteur = _r("recherche_s")
 		Etat.SIGNAL:
@@ -280,8 +344,12 @@ func _aller(nouvel_etat: Etat) -> void:
 			_minuteur = DUREE_TOUCHEE
 		Etat.FUITE:
 			_minuteur = DUREE_FUITE
+		Etat.RECULE:
+			_minuteur = randf_range(_r("recul_min_s"), _r("recul_max_s"))
 		Etat.ABSENTE:
 			visible = false
+			_poursuite_reste = 0.0   # l'attaque a mis fin à la poursuite
+			_repoussee = false
 			_oiseau.etat = OiseauMitis.Etat.PERCHE   # il revient avec elle
 			if _retour_frappee:
 				_minuteur = randf_range(_r("retour_frappee_min_s"), _r("retour_frappee_max_s"))

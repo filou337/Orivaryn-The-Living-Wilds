@@ -52,9 +52,8 @@ et on peut **frapper un arbre** pour en faire tomber une **branche**, au risque 
   Une roulade, un dash, une frappe ou une projection annulent la récolte en cours.
 - `arbre.gd` : `recevoir_frappe` (coups, branches, repousse) ; `branche_tombee.gd` : la branche qui tombe et se ramasse.
 - `mitis.gd` : `entendre_coup` (l'appel, avec son délai).
-- Ajouté en route (pour que l'appel marche vraiment) : Mitis **longe les obstacles** (arbres, rochers) au lieu de
-  s'arrêter net, et **renonce après 15 s** si elle n'arrive pas à atteindre l'endroit d'un bruit
-  (de l'autre côté de la rivière, par exemple : elle ne traverse pas l'eau). Elle cherche alors sur place.
+- Mitis contourne les obstacles, traverse l'eau, et sa poursuite est limitée selon la difficulté :
+  voir docs/fiches/mitis.md, « Mitis libre ».
 
 ## Questions ouvertes
 Aucune.
