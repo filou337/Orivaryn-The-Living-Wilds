@@ -10,13 +10,14 @@
 #   u  buisson à baies    F  foyer (feu de camp, éteint au départ)
 #   L  lapin        O  endroit où des oiseaux peuvent se poser
 #   D  harde de cerfs (un cerf et 1 ou 2 biches, fiche docs/fiches/cerf.md)
+#   W  tanière d'une meute de loups (2 ou 3, fiche docs/fiches/loup.md)
 #   M  cachette de Mitis (la créature cachée)
 #   A  arbre-refuge (on y grimpe pour échapper à Mitis)
 #   @  départ du héros
 # Les lignes qui commencent par # sont ignorées. Toutes les lignes de carte doivent avoir la même longueur.
 TTtTtTtTtTtTtTtTtTtTtTtTtTtTt~~~TpPpPpPP
 T...........t..........R.....~~~.......P
-T..O....T.........B.........r~~~...P...P
+T..O....T.........B.....W...r~~~...P...P
 T.....R.hhh....L....u....p..S~~~r......P
 T..t.....hh..........X.....T..n~~..P.M.P
 T...c.....t.....O....=.......r~~~r...R.P
