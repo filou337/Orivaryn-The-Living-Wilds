@@ -1,7 +1,7 @@
 class_name FenetreParametres
 extends Node2D
 ## L'engrenage (en haut à droite, à gauche du sac) et la fenêtre Paramètres qu'il ouvre.
-## Ouvrir / fermer : toucher l'engrenage, Échap ou P. Pendant que la fenêtre est ouverte, le jeu est en PAUSE
+## Ouvrir / fermer : toucher l'engrenage, Échap ou P. Entrée ouvre aussi ; une fois ouvert, Entrée valide la ligne choisie. Pendant que la fenêtre est ouverte, le jeu est en PAUSE
 ## (get_tree().paused) ; ce nœud continue de tourner (process_mode = ALWAYS).
 ## Toucher une ligne fait défiler sa valeur. Clavier : haut / bas pour choisir, gauche / droite ou Action pour changer.
 ## Fiche : docs/fiches/parametres.md
@@ -57,6 +57,13 @@ func _lignes() -> Array:
 
 
 func _input(evenement: InputEvent) -> void:
+	if evenement.is_action_pressed("entree"):
+		get_viewport().set_input_as_handled()
+		if ouvert:
+			_activer(_choisie, 1)   # comme E / Espace : change la valeur, ou appuie sur le bouton
+		else:
+			_basculer()
+		return
 	if evenement.is_action_pressed("parametres"):
 		_basculer()
 		get_viewport().set_input_as_handled()

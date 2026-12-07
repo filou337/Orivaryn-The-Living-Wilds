@@ -17,6 +17,7 @@ func _ready() -> void:
 	_ajouter("action", [KEY_E, KEY_SPACE])        # ramasser (et plus tard : boire, parler…)
 	_ajouter("inventaire", [KEY_I, KEY_TAB])      # ouvrir / fermer le sac
 	_ajouter("parametres", [KEY_ESCAPE, KEY_P])   # ouvrir / fermer les paramètres (met le jeu en pause)
+	_ajouter("entree", [KEY_ENTER, KEY_KP_ENTER])  # ouvre les paramètres ; dedans, valide la ligne choisie
 	_ajouter("plein_ecran", [KEY_F11])
 	_ajouter("accelerer_temps", [KEY_T])  # outil de test
 	_ajouter("effacer_sauvegarde", [KEY_F9])  # outil de test : nouvelle partie
