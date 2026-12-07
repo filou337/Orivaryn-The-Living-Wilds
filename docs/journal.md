@@ -125,3 +125,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-07 : loup redessiné plus détaillé (tête pixel par pixel, pelage en 4 gris, crocs au grognement, queue touffue).
 - 2026-12-07 : ours brun : défend son coin (lettre U), mange les baies (buisson vidé), pêche, dort la nuit ; se dresse, grogne, fausse charge, fixe, charge si on insiste ; feu, torche, refuge ; grogne vers Mitis puis part ; empreintes et griffures.
 - 2026-12-07 : moutons ensauvagés et ancien enclos de murets : méfiants, apprivoisés avec des baies, tondus au couteau (laine, 2 laines = 1 corde), bêlent quand un prédateur approche ; la nuit les loups peuvent en tuer un sans feu près de l'enclos ; agneaux ; sauvegardés.
+- 2026-12-07 : ours plus agressif selon la difficulté : entrer dans son coin le fait charger (sans fausse charge), il recharge tant qu'on y reste (2 ou 3 charges) ; troupeau : plus d'erreur en reprenant une partie sauvegardée.
