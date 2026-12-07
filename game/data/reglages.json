@@ -77,6 +77,14 @@
 		"battement_lent_s": 0.9,
 		"battement_rapide_s": 0.35
 	},
+	"indices": {
+		"_aide": "Indices de Mitis (fiche docs/fiches/indices_mitis.md). oiseaux_cases : les oiseaux s'envolent / ne se posent pas si près d'elle. buissons_cases : la nuit, buissons et herbes hautes tremblent si près d'elle. yeux_cases : ses yeux clignent si le héros est si près (tapie ou cherche). trace_tous_les_cases : une empreinte tous les … sur les chemins. traces_max : nombre d'empreintes à la fois.",
+		"oiseaux_cases": 6,
+		"buissons_cases": 1,
+		"yeux_cases": 8,
+		"trace_tous_les_cases": 2,
+		"traces_max": 40
+	},
 	"refuge": {
 		"_aide": "Arbre-refuge (fiche docs/fiches/arbre_refuge.md). montee_s / descente_s : temps pour grimper / redescendre. zoom : la vue s'élargit de combien, perché (1,25 = 1,25 fois plus de carte).",
 		"montee_s": 0.6,

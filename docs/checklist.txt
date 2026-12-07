@@ -272,8 +272,8 @@ RÉSUMÉ
 
   [x] Concept : Mitis, bête mystérieuse qui chasse au bruit ......... 2026-12-07 · 73a61dd
         [x] fiche (mitis.md)  [x] dessin (mitis_apparence.md)  — jeu  — test
-  [ ] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent · 2026-12-07 · COMMIT
+        [x] fiche (indices_mitis.md)  [x] dessin  [x] jeu  [x] test
   [x] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) ........ 2026-12-07 · 68513c6
         [x] fiche (mitis_apparence.md)  [x] dessin  [x] jeu  [x] test
   [x] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile) ... 2026-12-07 · a9b6926
@@ -531,8 +531,8 @@ RÉSUMÉ
 
   [ ] Cerfs (fuient quand le héros approche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Oiseaux qui se taisent quand une créature approche (indice d'instinct)
-        [x] fiche (oiseau.md)  — dessin  [ ] jeu  [ ] test
+  [x] Oiseaux qui se taisent quand une créature approche (indice d'instinct) · 2026-12-07 · COMMIT
+        [x] fiche (oiseau.md, indices_mitis.md)  — dessin  [x] jeu  [x] test
   [ ] Papillons, lucioles la nuit, poissons
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Personnages secondaires (recolorations du héros) : survivant, marchand

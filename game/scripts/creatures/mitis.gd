@@ -58,6 +58,13 @@ var _feu_portee := 0.0            # la portée de sa lumière à ce moment-là
 var _angle_tour := 0.0            # au pied d'un arbre-refuge : où elle en est de son tour
 var _gratte := false              # au pied d'un arbre-refuge : elle gratte le tronc (sinon elle tourne)
 var _tour_minuteur := 0.0
+# Indices (fiche docs/fiches/indices_mitis.md)
+var _derniere_pos := Vector2.INF  # pour mesurer la distance parcourue (empreintes)
+var _distance_trace := 0.0
+var _cote_trace := 1.0            # patte gauche / patte droite : les empreintes alternent de côté
+var _prochain_frisson := 0.0
+var _prochain_clin := 3.0
+var _clin_reste := 0.0            # > 0 : yeux fermés (clignement)
 var _regard := "cote"
 var _corps: AnimatedSprite2D
 var _yeux: AnimatedSprite2D       # les yeux, à part : ils brillent la nuit (voir _process)
@@ -113,6 +120,7 @@ func _process(delta: float) -> void:
 			_feu_portee = feu.portee()
 			_repoussee = true
 			_aller(Etat.RECULE)
+	_laisser_indices(heros, delta)
 	# Le héros est perché tout près : elle tourne au pied de l'arbre, tant que dure sa poursuite.
 	if heros and heros.est_perche() and _poursuite_reste > 0.0 and etat in [Etat.APPROCHE, Etat.CHERCHE] \
 			and global_position.distance_to(heros.global_position) < 4 * CASE:
@@ -237,6 +245,37 @@ func _feu_qui_eclaire(point: Vector2) -> Node2D:
 		if feu.protege(point):
 			return feu
 	return null
+
+
+## Les indices de sa présence : empreintes sur les chemins, buissons qui tremblent la nuit, yeux qui clignent.
+func _laisser_indices(heros: Heros, delta: float) -> void:
+	# Empreintes : une tous les trace_tous_les_cases, sur la terre des chemins seulement.
+	var pas := 0.0 if _derniere_pos == Vector2.INF else global_position.distance_to(_derniere_pos)
+	_derniere_pos = global_position
+	if visible and pas > 0.0 and pas < CASE:   # (un grand saut = elle réapparaît ailleurs : pas une marche)
+		_distance_trace += pas
+		if _distance_trace >= Reglages.val("indices", "trace_tous_les_cases") * CASE:
+			_distance_trace = 0.0
+			if zone.lettre(global_position) == ":":
+				var cote := Vector2(-_direction.y, _direction.x) * 2.0 * _cote_trace
+				_cote_trace = -_cote_trace
+				get_tree().call_group("traces", "ajouter", global_position + cote, _direction)
+	# Buissons et herbes hautes tout près, la nuit.
+	_prochain_frisson -= delta
+	if _prochain_frisson <= 0.0 and visible and _est_nuit():
+		_prochain_frisson = 0.2
+		for plante in get_tree().get_nodes_in_group("frissonnants"):
+			if plante.global_position.distance_to(global_position) < Reglages.val("indices", "buissons_cases") * CASE + 8.0:
+				plante.frissonner()
+	# Yeux qui clignent : tapie ou cherche, le héros à yeux_cases ou moins.
+	_clin_reste = maxf(_clin_reste - delta, 0.0)
+	var proche := heros != null and global_position.distance_to(heros.global_position) <= Reglages.val("indices", "yeux_cases") * CASE
+	if proche and etat in [Etat.CACHEE, Etat.CHERCHE]:
+		_prochain_clin -= delta
+		if _prochain_clin <= 0.0:
+			_clin_reste = 0.2
+			_prochain_clin = randf_range(2.0, 5.0)
+	_yeux.visible = _clin_reste <= 0.0
 
 
 ## Au pied de l'arbre-refuge : 3 s à tourner autour (une ellipse autour du tronc), puis 1 s à gratter le tronc
