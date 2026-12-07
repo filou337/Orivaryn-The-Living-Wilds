@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 63 / 74 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 1 / 67 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io ......... 2 / 67 faits, 9 en partie
   PARTIE 3 — V1 PC ................ 0 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -208,7 +208,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                1 / 67 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io                                                2 / 67 faits, 9 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -255,8 +255,8 @@ RÉSUMÉ
         [x] fiche (mort_reapparition.md)  — dessin  [ ] jeu  [ ] test
   [ ] Menu principal (Continuer / Nouvelle partie / Paramètres / Quitter)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] PC : ouvrir les Paramètres avec Entrée (en plus d'Échap et P) — idée du 2026-12-07, au cas où
-        [ ] fiche (parametres.md à compléter)  — dessin  [ ] jeu  [ ] test
+  [x] PC : ouvrir les Paramètres avec Entrée ; dedans, Entrée valide la ligne choisie ... 2026-12-07 · 62d11c5
+        [x] fiche (parametres.md)  — dessin  [x] jeu  [x] test
 
   LA CRÉATURE CACHÉE (signature du jeu, craint la lumière)
 
