@@ -23,6 +23,14 @@
 		"malade_jours": 0.5,
 		"facteur_malade": 2
 	},
+	"dash": {
+		"_aide": "Dash du héros. distance en pixels, durées en secondes, cout en points de jauge (sur 100). Fiche : docs/fiches/dash.md",
+		"distance": 48,
+		"duree": 0.2,
+		"recharge": 1.0,
+		"cout_faim": 1,
+		"cout_soif": 1
+	},
 	"feu": {
 		"_aide": "Feu de camp. Durées en jours de jeu, portées en cases. Fiche : docs/fiches/feu_de_camp.md",
 		"cout_allumage": 3,
