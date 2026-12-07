@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 18 / 71 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io ......... 21 / 71 faits, 10 en partie
   PARTIE 3 — V1 PC ................ 2 / 54 faits, 2 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                18 / 71 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io                                                21 / 71 faits, 10 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -235,7 +235,7 @@ RÉSUMÉ
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
   [ ] Couper (hache), casser (pioche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Tenir la torche (marche + repos avec torche) ................... 2026-12-07 · COMMIT
+  [x] Tenir la torche (marche + repos avec torche) ................... 2026-12-07 · d411839
         [x] fiche (torche.md)  [x] dessin  [x] jeu  [x] test
   [x] Grimper à l'arbre-refuge, rester perché, redescendre ......... 2026-12-07 · 80cf7ce
         [x] fiche (arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
@@ -253,7 +253,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Lumière : torche, feu, obscurité des grottes
         [x] fiche (feu_de_camp.md, torche.md)  [~] dessin  [~] jeu  [~] test
-        Fait : halo du feu et de la torche la nuit (torche : COMMIT). Reste : obscurité des grottes.
+        Fait : halo du feu et de la torche la nuit (torche : d411839). Reste : obscurité des grottes.
   [ ] Passage surface ↔ grotte (changement de scène, l'état du joueur suit)
         [ ] fiche  — dessin  [ ] jeu  [ ] test
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
@@ -304,7 +304,7 @@ RÉSUMÉ
 
   [ ] Instinct : bord d'écran qui s'assombrit, pulsation
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Halo de la torche et du feu, nuit teintée · 2026-12-07 · COMMIT
+  [x] Halo de la torche et du feu, nuit teintée · 2026-12-07 · d411839
         [x] fiche (feu_de_camp.md, cycle_jour_nuit.md, torche.md)  [x] dessin  [x] jeu  [x] test
   [~] Particules : feu, éclaboussures, poussière de roulade, feuilles
         [x] fiche (feu_de_camp.md, eau.md)  [~] dessin  [~] jeu  [~] test
@@ -387,7 +387,7 @@ RÉSUMÉ
 
   [ ] Gourde (transporter de l'eau)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Torche (lumière, éloigne les créatures, s'use) · 2026-12-07 · COMMIT
+  [x] Torche (lumière, éloigne les créatures, s'use) · 2026-12-07 · d411839
         [x] fiche (torche.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu ; fabrication à la main : à venir)
   [ ] Hache (couper le bois)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
