@@ -126,6 +126,9 @@ func manger(id: String) -> bool:
 	var nourrit: Dictionary = Reglages.objet(id).nourrit
 	modifier_jauges(0.0, float(nourrit.get("faim", 0)), float(nourrit.get("soif", 0)))
 	message.emit("+%d faim" % int(nourrit.get("faim", 0)), PAPIER)
+	# Crue (viande) : même risque d'être malade que l'eau non bouillie.
+	if Reglages.objet(id).get("crue", false) and randf() < Reglages.difficulte("risque_eau"):
+		tomber_malade()
 	return true
 
 

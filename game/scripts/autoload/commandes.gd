@@ -17,6 +17,7 @@ const DEFAUT := {
 	"droite": [KEY_D, KEY_RIGHT],
 	"courir": [KEY_SHIFT, 0],
 	"dash": [KEY_C, 0],                  # élan rapide (fiche docs/fiches/dash.md)
+	"frapper": [KEY_F, 0],               # coup de bâton (fiche docs/fiches/frappe.md)
 	"action": [KEY_E, KEY_SPACE],        # ramasser, boire, allumer le feu…
 	"inventaire": [KEY_I, KEY_TAB],      # ouvrir / fermer le sac
 	"parametres": [KEY_ESCAPE, KEY_P],   # ouvrir / fermer les paramètres (met le jeu en pause)

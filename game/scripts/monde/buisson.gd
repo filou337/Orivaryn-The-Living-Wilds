@@ -6,6 +6,8 @@ extends StaticBody2D
 ## L'origine est au pied du buisson.
 
 var _sprite: Sprite2D
+var _secousse := 0.0   # > 0 : frappé, il tremble (secondes restantes)
+var rayon_frappe := 6.0
 
 
 func _ready() -> void:
@@ -21,6 +23,19 @@ func _ready() -> void:
 	forme.position = Vector2(0, -2.5)
 	add_child(forme)
 	add_child(Recoltable.new("buisson_baies", 16))
+	add_to_group("frappables")
+
+
+func _process(delta: float) -> void:
+	if _secousse > 0.0:
+		_secousse = maxf(_secousse - delta, 0.0)
+		_sprite.position.x = roundf(sin(_secousse * 60.0)) if _secousse > 0.0 else 0.0
+
+
+## Frappé : les feuilles bougent (effet visuel seulement).
+func recevoir_frappe() -> bool:
+	_secousse = 0.35
+	return true
 
 
 func quand_recolte() -> void:

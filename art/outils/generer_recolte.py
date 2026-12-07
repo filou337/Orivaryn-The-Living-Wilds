@@ -2,7 +2,7 @@
 
 Usage : python3 art/outils/generer_recolte.py
 Sorties :
-  art/export/objets/icones/<objet>.png     icônes d'inventaire 16 × 16 (pierre, bois, fibres, champignon)
+  art/export/objets/icones/<objet>.png     icônes d'inventaire 16 × 16 (pierre, bois, fibres, champignon, viande crue)
   art/export/decors/sol/brindilles.png     tas de brindilles au sol (12 × 8)
   art/export/interface/main.png            icône « interagir » (9 × 9) au-dessus des objets
   art/export/interface/sac.png             icône du sac (14 × 14) pour le bouton tactile
@@ -91,6 +91,19 @@ ICONES = {
         "...eppsse...",
         "..epppssse..",
         "..eeeeeeee..",
+    ],
+    "viande_crue": [   # fiche docs/fiches/frappe.md
+        ".....eeee.....",
+        "...eeaaakee...",
+        "..eaapaakkke..",
+        ".eaaaaakkkkee.",
+        ".eaaakkkkkkke.",
+        "eaaakkkkkkkre.",
+        "eakkkkkkkkrre.",
+        ".ekkkkkkrrree.",
+        "..eerrrreee.ee",
+        "....eeee..eplpe",
+        "...........epe.",
     ],
 }
 

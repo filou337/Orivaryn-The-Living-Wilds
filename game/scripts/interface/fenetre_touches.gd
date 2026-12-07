@@ -21,7 +21,7 @@ const LARGEUR_CASE := 44
 ## Les commandes, dans l'ordre affiché, et leur nom.
 const NOMS := {
 	"haut": "Haut", "bas": "Bas", "gauche": "Gauche", "droite": "Droite", "courir": "Courir", "dash": "Dash/roulade",
-	"action": "Action", "inventaire": "Sac", "parametres": "Paramètres",
+	"frapper": "Frapper", "action": "Action", "inventaire": "Sac", "parametres": "Paramètres",
 }
 const BOUTONS := ["Touches par défaut", "Retour"]
 

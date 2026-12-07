@@ -2,7 +2,7 @@ class_name ControlesTactiles
 extends Node2D
 ## Commandes tactiles : joystick flottant (moitié gauche de l'écran) et quatre boutons :
 ## « course » (en bas à droite, à maintenir), « dash » (au-dessus de course : élan rapide),
-## « main » (à gauche du bouton course : ramasser)
+## « main » (à gauche du bouton course : ramasser), « poing » (au-dessus de main : frapper)
 ## et « sac » (en haut à droite, à côté de l'horloge : ouvrir / fermer l'inventaire).
 ## Rien n'est affiché tant qu'on n'a pas touché l'écran.
 ## Sur PC, un clic de souris fait comme un doigt : pratique pour tester.
@@ -41,10 +41,12 @@ func _boutons() -> Array:
 		courir.x = taille.x - courir.x
 		action.x = taille.x - action.x
 	var dash := courir - Vector2(0, 30 * t)
+	var frapper := action - Vector2(0, 30 * t)
 	return [
 		{"action": "courir", "centre": courir, "rayon": 14.0 * t},
 		{"action": "dash", "centre": dash, "rayon": 10.0 * t},
 		{"action": "action", "centre": action, "rayon": 14.0 * t},
+		{"action": "frapper", "centre": frapper, "rayon": 12.0 * t},
 		{"action": "inventaire", "centre": Vector2(taille.x - 33 * i, 12 * i), "rayon": 9.0 * i},
 	]
 
@@ -130,6 +132,12 @@ func _draw() -> void:
 					var pointe := centre + Vector2(decalage + 2, 0)
 					draw_line(pointe + Vector2(-2, -3), pointe, Color(PAPIER, 0.9), 1.0)
 					draw_line(pointe + Vector2(-2, 3), pointe, Color(PAPIER, 0.9), 1.0)
+			"frapper":   # un poing : le dos de la main et trois doigts repliés
+				var c := centre.round()
+				draw_rect(Rect2(c + Vector2(-4, -3), Vector2(8, 6)), Color(PAPIER, 0.9), false, 1.0)
+				for x in [-1, 2]:
+					draw_line(c + Vector2(x, -3), c + Vector2(x, 0), Color(PAPIER, 0.9), 1.0)
+				draw_line(c + Vector2(-5, 3), c + Vector2(-5, 5), Color(PAPIER, 0.9), 1.0)
 			"inventaire":
 				var i := Parametres.echelle_interface()
 				draw_texture_rect(_icone_sac, Rect2((centre - Vector2(7, 7) * i).round(), Vector2(14, 14) * i), false)

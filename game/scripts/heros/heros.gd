@@ -19,6 +19,7 @@ const ANIMATIONS := {
 	"ramasse_bas": 0.5, "ramasse_haut": 0.5, "ramasse_cote": 0.5,
 	"course_bas": 0.08, "course_haut": 0.08, "course_cote": 0.08,   # fiche docs/fiches/course_heros.md
 	"roulade_bas": 0.07, "roulade_haut": 0.07, "roulade_cote": 0.07, # fiche docs/fiches/roulade.md
+	"frappe_bas": 0.083, "frappe_haut": 0.083, "frappe_cote": 0.083, # fiche docs/fiches/frappe.md
 }
 const PORTEE_RECOLTE := 18.0   # distance (pixels) jusqu'à laquelle on peut ramasser
 const DUREE_RAMASSE := 0.3     # le temps de se baisser
@@ -57,6 +58,10 @@ var _prochain_fantome := 0.0
 var _roulade_reste := 0.0              # temps restant de la roulade en cours
 var _releve_reste := 0.0               # temps restant pour se relever (il ne bouge pas)
 var _roulade_recharge := 0.0
+# Frappe (fiche docs/fiches/frappe.md, réglages : section "frappe" de reglages.json)
+var _frappe_reste := 0.0               # temps restant du coup en cours (il ne bouge pas)
+var _frappe_recharge := 0.0            # temps avant de pouvoir refrapper
+var _frappe_faite := false             # le coup a-t-il déjà touché ? (une seule fois par coup)
 # Instinct (fiche docs/fiches/instinct.md)
 var _projection_reste := 0.0           # > 0 : il est projeté (touché par Mitis)
 var _alerte := 0.0                     # > 0 : le « ! » est affiché au-dessus de la tête (secondes restantes)
@@ -139,6 +144,12 @@ func _physics_process(delta: float) -> void:
 		if _dash_reste <= 0.0:
 			_commencer_dash()
 		_dasher(delta)
+		return
+	_frappe_recharge = maxf(_frappe_recharge - delta, 0.0)
+	if _frappe_reste > 0.0 or _peut_frapper():
+		if _frappe_reste <= 0.0:
+			_commencer_frappe()
+		_frapper(delta)
 		return
 	if _ramasse > 0.0:
 		# Accroupi : on ne bouge pas le temps de ramasser.
@@ -277,6 +288,11 @@ func _dessiner_indications() -> void:
 		if _point_eau != global_position:
 			pos = _point_eau + (_point_eau - global_position).normalized() * 6.0 - Vector2(4, 12 + flotte)
 		_indications.draw_texture(_icone_main, pos.round())
+	if _frappe_faite and _frappe_reste > Reglages.val("frappe", "duree") / 3.0:
+		# La traînée du coup : un arc papier de 1 px devant lui, le temps de l'image 2.
+		var angle := _direction_regard().angle()
+		var rayon := Reglages.val("frappe", "portee_cases") * 16.0 * 0.8
+		_indications.draw_arc(global_position + Vector2(0, -7), rayon, angle - 1.0, angle + 1.0, 9, PAPIER, 1.0)
 	if _alerte > 0.0:   # le « ! » de l'instinct, au-dessus de la tête
 		Texte.dessiner(_indications, "!", (global_position + Vector2(-1, -30 - flotte)).round(), ABRICOT)
 	for message in _messages:
@@ -398,6 +414,53 @@ func _rouler(delta: float) -> void:
 	_releve_reste = maxf(_releve_reste - delta, 0.0)
 
 
+## Frappe : touche Frapper, recharge finie, pas en train de ramasser (la roulade et le dash passent avant).
+func _peut_frapper() -> bool:
+	return Input.is_action_just_pressed("frapper") and _frappe_recharge <= 0.0 and _ramasse <= 0.0
+
+
+func _commencer_frappe() -> void:
+	var entree := Commandes.direction()
+	if entree != Vector2.ZERO:
+		_animer(entree, false, false)   # il se tourne vers où on pousse
+	velocity = Vector2.ZERO
+	_frappe_reste = Reglages.val("frappe", "duree")
+	_frappe_recharge = _frappe_reste + Reglages.val("frappe", "recharge")
+	_frappe_faite = false
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.play("frappe_" + regard)
+
+
+## Pendant le coup : il ne bouge pas. Le coup touche une fois, quand le bâton s'abat (image 2 sur 3).
+func _frapper(delta: float) -> void:
+	velocity = Vector2.ZERO
+	bruit = Bruit.MARCHE
+	_frappe_reste -= delta
+	if not _frappe_faite and _frappe_reste <= Reglages.val("frappe", "duree") * 2.0 / 3.0:
+		_frappe_faite = true
+		_toucher()
+	if _frappe_reste <= 0.0:
+		_frappe_reste = 0.0
+		for sprite in [_sprite_jour, _sprite_nuit]:
+			sprite.play("repos_" + regard)
+
+
+## Ce que le coup atteint : tout ce qui est dans le groupe « frappables », devant lui (un arc de 140°),
+## à portée. Chacun décide de ce qui lui arrive (fonction recevoir_frappe). Ce qui est collé à lui
+## (l'oiseau qui pique sur sa tête) est touché quelle que soit la direction.
+func _toucher() -> void:
+	var portee := Reglages.val("frappe", "portee_cases") * 16.0
+	var devant := _direction_regard()
+	for cible in get_tree().get_nodes_in_group("frappables"):
+		var vers: Vector2 = cible.global_position - global_position
+		var rayon: float = cible.get("rayon_frappe") if cible.get("rayon_frappe") != null else 4.0
+		if vers.length() - rayon > portee:
+			continue
+		if vers.length() > 12.0 and absf(devant.angle_to(vers)) > deg_to_rad(70):
+			continue
+		cible.recevoir_frappe()
+
+
 ## Une petite bouffée de poussière au pied (pas dans l'eau).
 func _bouffee_simple() -> void:
 	if zone != null and zone.lettre(global_position) in ["~", "n", "o", "g"]:
@@ -512,7 +575,7 @@ func _surveiller_instinct(delta: float) -> void:
 	elif EtatJoueur.instinct < Reglages.val("instinct", "seuil_reset"):
 		_alerte_armee = true
 	if EtatJoueur.instinct >= Reglages.val("instinct", "seuil_alerte") and velocity.length() < 4.0 \
-			and _ramasse <= 0.0 and _dash_reste <= 0.0 and _roulade_reste <= 0.0 and _releve_reste <= 0.0:
+			and _ramasse <= 0.0 and _dash_reste <= 0.0 and _roulade_reste <= 0.0 and _releve_reste <= 0.0 and _frappe_reste <= 0.0:
 		var mitis := _mitis_proche()
 		if mitis:
 			_regarder_vers(mitis.global_position - global_position)
@@ -521,6 +584,8 @@ func _surveiller_instinct(delta: float) -> void:
 func _mitis_proche() -> Node2D:
 	var meilleure: Node2D = null
 	for mitis in get_tree().get_nodes_in_group("mitis"):
+		if not mitis.visible:   # partie (absente) : il ne la cherche pas du regard
+			continue
 		if meilleure == null or global_position.distance_to(mitis.global_position) < global_position.distance_to(meilleure.global_position):
 			meilleure = mitis
 	return meilleure

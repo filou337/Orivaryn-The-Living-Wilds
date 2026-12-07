@@ -45,9 +45,11 @@ var _regard := "cote"
 var _corps: AnimatedSprite2D
 var _yeux: AnimatedSprite2D       # les yeux, à part : ils brillent la nuit (voir _process)
 var _oiseau: OiseauMitis          # perché sur son dos (son rôle dépend de la difficulté)
+var rayon_frappe := 14.0           # son corps est large : le coup l\'atteint un peu plus loin
 
 
 func _ready() -> void:
+	add_to_group("frappables")
 	add_to_group("mitis")
 	cachette = position
 	_corps = _creer_sprite("mitis_%s_%s")
@@ -208,6 +210,11 @@ func _bondir(heros: Heros, delta: float) -> void:
 
 ## Appelée par la frappe du héros (à venir) : pendant le signal, elle est touchée et s'enfuit longtemps.
 ## Renvoie vrai si la frappe a compté.
+## Le héros la frappe (groupe « frappables ») : seulement pendant son signal (voir frapper).
+func recevoir_frappe() -> bool:
+	return frapper()
+
+
 func frapper() -> bool:
 	if etat != Etat.SIGNAL:
 		return false

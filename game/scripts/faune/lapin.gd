@@ -2,6 +2,7 @@ class_name Lapin
 extends Node2D
 ## Lapin craintif : broute, fait de petits bonds ; détale quand le héros approche, disparaît,
 ## puis revient 20 à 40 s plus tard. Absent la nuit (il rentre au terrier).
+## Frappé (fiche docs/fiches/frappe.md) : il meurt, donne 1 viande crue, et un autre revient au terrier plus tard.
 ## Fiche : docs/fiches/lapin.md — réglages : section "lapin" de reglages.json.
 ## Images : assets/sprites/faune/lapin/<pelage>/lapin_<animation>.png (de profil, tourné vers la droite).
 
@@ -29,6 +30,7 @@ var _sprite: AnimatedSprite2D
 
 func _ready() -> void:
 	_maison = position
+	add_to_group("frappables")
 	_minuteur = randf_range(1.0, 3.0)
 	_sprite = _creer_sprite(PELAGES.pick_random())  # chaque lapin a son pelage, tiré au hasard
 	add_child(_sprite)
@@ -87,6 +89,22 @@ func _process(delta: float) -> void:
 	_sprite.flip_h = _vers_gauche
 	_sprite.position.y = -_hauteur_saut
 	_sprite.speed_scale = VITESSE_ANIM_FUITE if etat == Etat.FUITE else 1.0
+
+
+## Le héros le frappe : il meurt et donne 1 viande crue ; il « revient » (un autre lapin) comme après une fuite.
+func recevoir_frappe() -> bool:
+	if not visible or etat == Etat.CACHE:
+		return false
+	if EtatJoueur.ajouter_objet("viande_crue"):
+		EtatJoueur.message.emit("+1 viande crue", Color("F9F6EF"))
+	else:
+		EtatJoueur.message.emit("Sac plein", Color("F0BE86"))
+	if _bond:
+		_bond.kill()
+	etat = Etat.CACHE
+	visible = false
+	_minuteur = randf_range(Reglages.val("lapin", "retour_min_s"), Reglages.val("lapin", "retour_max_s"))
+	return true
 
 
 func _fuir_loin_de(point: Vector2) -> void:

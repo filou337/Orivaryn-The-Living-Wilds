@@ -5,7 +5,7 @@ extends Node2D
 ##   oiseau_voit  (facile, difficile) : il voit le héros à 5 cases (sauf caché dans les herbes hautes ou dans la
 ##                lumière d'un feu) ; il crie (il bat des ailes sur place) et Mitis sait où est le héros.
 ##   oiseau_pique (moyen, difficile) : quand Mitis s'approche du héros, il s'envole et pique sur lui (− 10 vie),
-##                au plus une fois toutes les 20 s ; une roulade l'évite (et plus tard une frappe).
+##                au plus une fois toutes les 20 s ; une roulade l'évite ; frappé, il repart sur Mitis.
 ## C'est un enfant de Mitis : il disparaît et s'efface avec elle. Il fuit la lumière comme elle.
 
 enum Etat { PERCHE, CRIE, PIQUE, RETOUR }
@@ -21,12 +21,12 @@ var voit_heros := false        # lu par Mitis (rôle « yeux »)
 
 var _minuteur := 0.0
 var _recharge := 0.0           # temps avant de pouvoir piquer à nouveau
-var _a_touche := false
 var _corps: AnimatedSprite2D
 var _yeux: AnimatedSprite2D
 
 
 func _ready() -> void:
+	add_to_group("frappables")
 	_corps = _creer_sprite("oiseau_%s")
 	_yeux = _creer_sprite("oiseau_yeux_%s")
 	add_child(_corps)
@@ -48,7 +48,6 @@ func _process(delta: float) -> void:
 				_minuteur = DUREE_CRI
 			elif vivant and _peut_piquer(heros):
 				etat = Etat.PIQUE
-				_a_touche = false
 				_minuteur = 2.0   # s'il n'arrive pas à l'atteindre, il abandonne
 		Etat.CRIE:
 			_se_percher()
@@ -83,6 +82,15 @@ func _process(delta: float) -> void:
 				z_index = 0
 	# Ses yeux brillent la nuit, comme ceux de Mitis.
 	_yeux.modulate = mitis.modulation_yeux()
+
+
+## Frappé pendant son piqué : pas de dégâts, il repart sur le dos de Mitis et ne repique pas tout de suite.
+func recevoir_frappe() -> bool:
+	if etat != Etat.PIQUE:
+		return false
+	etat = Etat.RETOUR
+	_recharge = Reglages.val("oiseau_mitis", "pique_recharge_s")
+	return true
 
 
 ## Il voit le héros : assez près, pas caché dans les herbes hautes, pas dans la lumière d'un feu.

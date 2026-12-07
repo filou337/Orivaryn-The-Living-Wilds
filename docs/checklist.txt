@@ -227,7 +227,7 @@ RÉSUMÉ
         [x] fiche (roulade.md)  [x] dessin  [x] jeu  [x] test
   [x] Dash : élan de 3 cases (C / bouton >>>), fantômes, traits de vitesse, poussière ... 2026-12-07 · db3b7b4
         [x] fiche (dash.md)  [x] dessin  [x] jeu  [x] test
-  [ ] Frappe (une attaque)
+  [x] Frappe (une attaque) ........................................ 2026-12-07 · COMMIT
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Couper (hache), casser (pioche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -255,7 +255,7 @@ RÉSUMÉ
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
         [x] fiche (instinct.md)  — dessin  [x] jeu  [x] test (avec la Mitis fantôme, F8)
         Reste : les sons (battement de cœur, ambiance qui baisse) quand on aura des sources libres.
-  [~] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade faite le 2026-12-07 (0b380c0)
+  [~] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0) et frappe (COMMIT) faites le 2026-12-07
         [~] fiche  — dessin  [~] jeu  [~] test
   [ ] Sauvegarde automatique quand le téléphone interrompt le jeu
         [x] fiche (mort_reapparition.md)  — dessin  [ ] jeu  [ ] test
@@ -277,7 +277,7 @@ RÉSUMÉ
   [x] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière .. 2026-12-07 · 68513c6
         [x] fiche (mitis.md, mitis_chiffres.md)  — dessin  [x] jeu  [x] test (F8 fait venir Mitis)
   [~] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge
-        [x] fiche (mitis.md)  [x] dessin  [~] jeu (roulade faite ; frappe et arbre à venir)  [~] test
+        [x] fiche (mitis.md)  [x] dessin  [~] jeu (roulade et frappe faites ; arbre à venir)  [~] test
   [~] Fuit la lumière (torche, feu, lanterne) ; n'entre pas dans le cercle d'un feu allumé
         [x] fiche (mitis_chiffres.md)  — dessin  [~] jeu (feu fait ; torche à venir)  [~] test
   [ ] Sons : bruissements, souffle, cri d'attaque
