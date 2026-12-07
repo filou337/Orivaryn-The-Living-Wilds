@@ -1,5 +1,6 @@
 extends Node
-## Les paramètres du joueur (commandes tactiles, affichage, vibrations), gardés dans user://parametres.json,
+## Les paramètres du joueur (commandes tactiles, affichage, vibrations, touches du clavier), gardés dans
+## user://parametres.json,
 ## même après une nouvelle partie. La difficulté, elle, appartient à la partie : elle vit dans EtatJoueur.
 ## La fenêtre qui les modifie : scripts/interface/fenetre_parametres.gd. Fiche : docs/fiches/parametres.md
 
@@ -30,6 +31,8 @@ func _ready() -> void:
 			for cle in lu:
 				if CHOIX.has(cle) and lu[cle] in CHOIX[cle]:
 					valeurs[cle] = lu[cle]
+			if lu.get("touches") is Dictionary:
+				Commandes.definir(lu.touches)
 	_appliquer_plein_ecran()
 
 
@@ -53,9 +56,16 @@ func modifier(cle: String, valeur: Variant) -> void:
 	valeurs[cle] = valeur
 	if cle == "plein_ecran":
 		_appliquer_plein_ecran()
+	ecrire()
+
+
+## Écrit les paramètres (et les touches actuelles, qui vivent dans Commandes) dans parametres.json.
+func ecrire() -> void:
+	var tout := valeurs.duplicate()
+	tout["touches"] = Commandes.touches
 	var fichier := FileAccess.open(CHEMIN, FileAccess.WRITE)
 	if fichier:
-		fichier.store_string(JSON.stringify(valeurs, "\t"))
+		fichier.store_string(JSON.stringify(tout, "\t"))
 	change.emit()
 
 
