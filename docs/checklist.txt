@@ -481,7 +481,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Canne à pêche, piège ou arc simple
         [x] fiche (arc.md, pieges.md)  [x] dessin  [~] jeu  [~] test
-        Fait : arc · 4c7fd8a ; pièges (collet, assommoir, fosse, mâchoires) · COMMIT. Reste : la canne à pêche.
+        Fait : arc · 4c7fd8a ; pièges (collet, assommoir, fosse, mâchoires) · 7e09e5d. Reste : la canne à pêche.
   [ ] Eau bouillie (marmite ou gourde chauffée au feu)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Lanterne (lumière durable)
