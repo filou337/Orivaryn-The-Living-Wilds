@@ -21,6 +21,9 @@
 		{"id": "arc", "etabli": true, "ingredients": {"branche": 1, "corde": 2, "colle": 1}, "donne": "arc", "quantite": 1, "duree_s": 4},
 		{"id": "arc_renforce", "etabli": true, "ingredients": {"arc": 1, "bois_cerf": 1, "corde": 2, "colle": 1}, "donne": "arc_renforce", "quantite": 1, "duree_s": 6},
 		{"id": "arc_chasseur", "etabli": true, "ingredients": {"arc_renforce": 1, "bois_cerf": 2, "graisse": 1, "peau_cerf": 1}, "donne": "arc_chasseur", "quantite": 1, "duree_s": 8},
-		{"id": "fleches", "etabli": true, "ingredients": {"branche": 1, "silex": 1, "fibres": 1}, "donne": "fleche", "quantite": 5, "duree_s": 3}
+		{"id": "fleches", "etabli": true, "ingredients": {"branche": 1, "silex": 1, "fibres": 1}, "donne": "fleche", "quantite": 5, "duree_s": 3},
+		{"id": "collet", "a_la_main": true, "ingredients": {"corde": 1, "branche": 1}, "donne": "collet", "quantite": 1, "duree_s": 2},
+		{"id": "assommoir", "a_la_main": true, "ingredients": {"pierre": 1, "branche": 2, "corde": 1}, "donne": "assommoir", "quantite": 1, "duree_s": 3},
+		{"id": "machoires", "etabli": true, "ingredients": {"bois_cerf": 2, "corde": 2, "colle": 1, "silex": 1}, "donne": "machoires", "quantite": 1, "duree_s": 6}
 	]
 }

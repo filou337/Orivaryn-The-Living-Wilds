@@ -99,6 +99,25 @@
 		"croissance_jours": 5,
 		"troupeau_max": 5
 	},
+	"pieges": {
+		"_aide": "Pièges (fiche docs/fiches/pieges.md). lapin_cases : un collet ou un assommoir si près d'un coin à lapins peut en prendre un ; lapin_chance : chaque nuit. vol_cases : la nuit, un loup ou l'ours si près mange le lapin pris. appat_cases : la nuit, loups et ours si près viennent à l'appât. clac_cases : on entend un piège qui prend. prise_px : une bête si près du piège est prise. fosse_degats / fosse_retenue_s : la fosse. machoires_retenue_s / machoires_degats_s : par seconde ; machoires_ours_s : l'ours les casse ; machoires_usure : prises avant qu'elles cassent. fosse_batons : bâtons taillés pour les pieux. fosse_creuser_s : tenir Action, la pelle en main. chute_degats : le héros qui court dans la fosse. reprendre_s : tenir Action pour reprendre un piège.",
+		"lapin_cases": 6,
+		"lapin_chance": 0.5,
+		"vol_cases": 4,
+		"appat_cases": 10,
+		"clac_cases": 12,
+		"prise_px": 7,
+		"fosse_degats": 6,
+		"fosse_retenue_s": 5,
+		"machoires_retenue_s": 10,
+		"machoires_degats_s": 3,
+		"machoires_ours_s": 3,
+		"machoires_usure": 5,
+		"fosse_batons": 4,
+		"fosse_creuser_s": 4,
+		"chute_degats": 2,
+		"reprendre_s": 1
+	},
 	"arc": {
 		"_aide": "Arc et flèches (fiche docs/fiches/arc.md ; chaque arc dans objets.json, « tir »). vitesse_cases_s : vitesse de la flèche. aide_degres : une bête visible si près de l'axe attire la flèche. nuit_vue_cases : la nuit, hors de la lumière, on ne vise que si près. trop_tot_degats / trop_tot_portee : relâché avant d'être bandé à fond. casse : part des flèches qui se cassent sur une bête. fleche_jours : une flèche plantée disparaît. tir_s : le héros reste immobile après le tir. regard_cases : une flèche qui rate fait tourner la tête des bêtes si près.",
 		"vitesse_cases_s": 14,

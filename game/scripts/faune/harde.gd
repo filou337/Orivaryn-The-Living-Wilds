@@ -24,6 +24,7 @@ var _pas_restants := {}      # membre → [direction, temps restant] : quelques 
 var _modeles: Array[String] = []   # la harde complète (« cerf », « biche »…) : elle se reforme 5 jours après un mort
 var _mort_a := -1.0          # Temps.total du dernier tué (-1 : aucun)
 var _a_garder: Array = []    # partie reprise : les modèles encore vivants (null : rien à faire)
+var _pris: Array[Cerf] = []  # retenus par un piège (fiche docs/fiches/pieges.md) : hors de la harde
 
 
 func _ready() -> void:
@@ -147,6 +148,13 @@ func _portee_fuite(heros: Heros) -> float:
 ## Le héros frappe un cerf : double dégâts si la harde ne l'a pas repéré (calme). Mort, son corps reste ; sinon,
 ## blessé, il détale avec les autres (et guérit).
 func cerf_frappe(cerf: Cerf) -> bool:
+	if cerf in _pris:
+		# Retenu par un piège : il prend les coups, sans surprise.
+		cerf.vie -= EtatJoueur.degats_frappe()
+		if cerf.vie <= 0.0:
+			_pris.erase(cerf)
+			_poser_le_corps(cerf)
+		return true
 	if etat == Etat.PARTIE:
 		return false
 	var surprise := etat == Etat.CALME
@@ -154,13 +162,7 @@ func cerf_frappe(cerf: Cerf) -> bool:
 	var heros := get_tree().get_first_node_in_group("heros") as Node2D
 	var depuis := heros.global_position if heros else cerf.global_position + Vector2.LEFT
 	if cerf.vie <= 0.0:
-		Corps.poser(cerf.get_parent(), cerf.global_position, cerf.modele,
-			"res://assets/sprites/faune/cerf/%s/%s_mort.png" % [cerf.modele, cerf.modele], Corps.butin_de(cerf.modele),
-			cerf.vers_gauche())
-		membres.erase(cerf)
-		_pas_restants.erase(cerf)
-		cerf.queue_free()
-		_mort_a = Temps.total
+		_poser_le_corps(cerf)
 		if membres.is_empty():
 			etat = Etat.PARTIE
 			_minuteur = 5.0
@@ -168,6 +170,41 @@ func cerf_frappe(cerf: Cerf) -> bool:
 	if etat != Etat.FUITE:
 		_fuir(depuis)
 	return true
+
+
+func _poser_le_corps(cerf: Cerf) -> void:
+	Corps.poser(cerf.get_parent(), cerf.global_position, cerf.modele,
+		"res://assets/sprites/faune/cerf/%s/%s_mort.png" % [cerf.modele, cerf.modele], Corps.butin_de(cerf.modele),
+		cerf.vers_gauche())
+	membres.erase(cerf)
+	_pas_restants.erase(cerf)
+	cerf.queue_free()
+	_mort_a = Temps.total
+
+
+## Un cerf pris dans un piège : il quitte la harde le temps de la retenue ; les autres détalent.
+func cerf_pris(cerf: Cerf) -> void:
+	membres.erase(cerf)
+	_pas_restants.erase(cerf)
+	_pris.append(cerf)
+	if membres.is_empty():
+		etat = Etat.PARTIE
+		_minuteur = 5.0
+	elif not etat in [Etat.FUITE, Etat.PARTIE]:
+		_fuir(cerf.global_position)
+
+
+## Libéré : il s'enfuit (il disparaît) et revient avec la harde.
+func cerf_libere(cerf: Cerf) -> void:
+	if not cerf in _pris:
+		return
+	_pris.erase(cerf)
+	cerf.montrer(false)
+	cerf.vie = Reglages.val("chasse", "vie_cerf")
+	membres.append(cerf)
+	if etat != Etat.FUITE:
+		etat = Etat.PARTIE
+		_minuteur = maxf(_minuteur, 5.0)
 
 
 ## 5 jours après le dernier tué, la harde est de nouveau au complet ; les nouveaux arrivent avec elle, quand
@@ -201,7 +238,7 @@ func _garder_les_vivants() -> void:
 
 ## Pour la sauvegarde : la harde complète, les vivants, le dernier tué.
 func etat_sauve() -> Dictionary:
-	return {"modeles": _modeles, "vivants": membres.map(func(m): return m.modele), "mort_a": _mort_a}
+	return {"modeles": _modeles, "vivants": (membres + _pris).map(func(m): return m.modele), "mort_a": _mort_a}
 
 
 func restaurer(donnees: Dictionary) -> void:

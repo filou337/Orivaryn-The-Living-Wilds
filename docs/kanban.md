@@ -25,7 +25,7 @@ Une seule tâche par session, choisie la veille.
 
 - [x] Armes et chasse, 1re partie : lance, dégâts des armes, bêtes tuables, dépeçage (2026-12-07)
 - [x] Armes et chasse, 2e partie : arc et flèches (2026-12-07)
-- [ ] Pièges de plus en plus évolués (les plus simples ne font rien aux loups et à l'ours, ou ils les évitent)
+- [x] Pièges : collet, assommoir, fosse à pieux, mâchoires, appât (2026-12-07)
 - [ ] Cabane construite par étapes (V1) ; l'intérieur en vue de côté attend la 1.1
 
 ## En cours

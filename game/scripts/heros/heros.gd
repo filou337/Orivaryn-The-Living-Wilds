@@ -310,12 +310,17 @@ func _physics_process(delta: float) -> void:
 			_commencer_maintien(_cible, 1.0, _cible.demonter)
 		elif _cible is Etabli:
 			_commencer_maintien(_cible, 1.0, _cible.demonter)
+		elif _cible is Piege:
+			# Appui court : ramasser, réarmer, appât… (interagir) ; tenir : le reprendre (fiche docs/fiches/pieges.md).
+			_commencer_maintien(_cible, Reglages.val("pieges", "reprendre_s"), _cible.maintien_fini)
 		elif _cible:
 			_ramasse = DUREE_RAMASSE   # on se baisse (allumer le feu, reprendre le baluchon…)
 			_cible.call("interagir")
 		elif _point_eau != Vector2.INF:
 			_ramasse = DUREE_RAMASSE   # on se baisse pour boire
 			EtatJoueur.boire()
+		elif EtatJoueur.tient("pelle"):
+			_commencer_fosse()
 
 	# La caméra s'avance dans la direction du mouvement.
 	var avance := Reglages.val("heros", "avance_camera")
@@ -446,8 +451,33 @@ func case_de_pose() -> Vector2i:
 	return zone.case_de(global_position + Vector2(0, -6) + devant * 16.0)
 
 
+## La pelle en main, Action sur rien : on creuse une fosse à pieux sur la case devant (tenir Action 4 s ; il faut
+## 4 bâtons taillés dans le sac). Fiche docs/fiches/pieges.md.
+func _commencer_fosse() -> void:
+	var batons := int(Reglages.val("pieges", "fosse_batons"))
+	if EtatJoueur.quantite("baton_taille") < batons:
+		_afficher_message("Une fosse : il faut %d bâtons taillés" % batons, ABRICOT)
+		return
+	var case := case_de_pose()
+	if not Piege.peut_poser(zone, case):
+		_afficher_message("Pas ici", ABRICOT)
+		return
+	var fosse := zone.poser_piege("fosse", case)
+	fosse.chantier = true
+	_commencer_maintien(fosse, Reglages.val("pieges", "fosse_creuser_s"), fosse.maintien_fini)
+
+
 func _poser() -> void:
 	var case := case_de_pose()
+	if Piege.est_piege(_pose_id):
+		if not Piege.peut_poser(zone, case) or not EtatJoueur.retirer_objet(_pose_id, 1):
+			_afficher_message("Pas ici", ABRICOT)
+			return
+		zone.poser_piege(_pose_id, case)
+		_afficher_message("%s posé" % Reglages.objet(_pose_id).get("nom", _pose_id).capitalize(), SABLE)
+		_pose_id = ""
+		_ramasse = DUREE_RAMASSE
+		return
 	if not zone.case_libre(case):
 		_afficher_message("Pas ici", ABRICOT)
 		return
@@ -617,6 +647,10 @@ func _dessiner_indications() -> void:
 		var libre := zone.case_libre(case)
 		var image: Texture2D = IMAGE_ETABLI if _pose_id == "etabli" else IMAGE_FOYER
 		var decalage := Vector2(-14, -18) if _pose_id == "etabli" else Vector2(-10, -13)
+		if Piege.est_piege(_pose_id):
+			libre = Piege.peut_poser(zone, case)
+			image = load("res://assets/sprites/decors/pieges/%s.png" % ("machoires_ouvertes" if _pose_id == "machoires" else _pose_id + "_arme"))
+			decalage = Vector2(-8, 1 - image.get_height())
 		var teinte := Color(1, 1, 1, 0.55) if libre else Color(1.0, 0.55, 0.3, 0.55)
 		_indications.draw_texture(image, zone.pied_de(case) + decalage, teinte)
 	for copeau in _copeaux:

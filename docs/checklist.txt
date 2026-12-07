@@ -17,7 +17,7 @@ LÉGENDE
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
   PARTIE 2 — DÉMO itch.io ......... 27 / 71 faits, 11 en partie
-  PARTIE 3 — V1 PC ................ 9 / 57 faits, 3 en partie
+  PARTIE 3 — V1 PC ................ 9 / 57 faits, 4 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -425,7 +425,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         9 / 57 faits, 3 en partie
+  PARTIE 3 — V1 PC                                                         9 / 57 faits, 4 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -479,8 +479,9 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Repas cuits au feu : baies cuites, champignons grillés, viande, poisson
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Canne à pêche, piège ou arc simple
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [~] Canne à pêche, piège ou arc simple
+        [x] fiche (arc.md, pieges.md)  [x] dessin  [~] jeu  [~] test
+        Fait : arc · 4c7fd8a ; pièges (collet, assommoir, fosse, mâchoires) · COMMIT. Reste : la canne à pêche.
   [ ] Eau bouillie (marmite ou gourde chauffée au feu)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Lanterne (lumière durable)

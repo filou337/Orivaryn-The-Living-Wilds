@@ -50,6 +50,7 @@ var _ignore := 0.0                   # > 0 : il ignore le héros (après un coup
 var _mitis_vue := Vector2.ZERO
 var _depuis_empreinte := 0.0
 var vie := 0.0                       # fiche docs/fiches/chasse.md (30)
+var retenu := false                  # pris dans un piège (fiche docs/fiches/pieges.md) : il ne bouge plus
 var _retour_a := -1.0                # PARTI après une fuite (blessé) ou sa mort : Temps.total de son retour
 
 
@@ -106,6 +107,10 @@ func _process(delta: float) -> void:
 			_minuteur = _r("attente_feu_s")
 	match etat:
 		Etat.VIT:
+			var appat := Piege.appat_proche(self)
+			if appat:
+				_aller(appat.global_position, _r("vitesse_marche"), delta)   # la viande d'un piège, la nuit
+				return
 			if Temps.phase == "nuit":
 				if _aller(_coin, _r("vitesse_marche"), delta):
 					etat = Etat.DORT
@@ -116,7 +121,9 @@ func _process(delta: float) -> void:
 				_minuteur = 2.0
 		Etat.DORT:
 			_jouer("dort")
-			if Temps.phase != "nuit":
+			if Piege.appat_proche(self):
+				etat = Etat.VIT   # il sent l'appât
+			elif Temps.phase != "nuit":
 				etat = Etat.VIT
 				_choisir_activite()
 			elif d < _r("reveil_cases") * CASE and heros.bruit == Heros.Bruit.COURSE:
@@ -310,6 +317,9 @@ func _bord_de_l_eau() -> Vector2:
 ## Va vers ce point ; true quand il y est. Il ne passe que là où c'est praticable (il essaie de côté).
 ## Sur les chemins, il laisse ses empreintes.
 func _aller(point: Vector2, vitesse: float, delta: float, animation := "marche") -> bool:
+	if retenu:
+		_jouer("grogne")
+		return false
 	var ecart := point - global_position
 	if ecart.length() < 3.0:
 		return true
@@ -378,7 +388,7 @@ func recevoir_frappe() -> bool:
 		return false
 	# La chasse (fiche docs/fiches/chasse.md) : double dégâts s'il ne s'occupait pas du héros (il mange, pêche,
 	# se repose, dort). Mort : son corps reste. Très blessé (1/3) : il s'enfuit et revient guéri 2 jours après.
-	var surprise := etat in [Etat.VIT, Etat.DORT]
+	var surprise := etat in [Etat.VIT, Etat.DORT] and not retenu
 	vie -= EtatJoueur.degats_frappe() * (Reglages.val("chasse", "surprise") if surprise else 1.0)
 	if vie <= 0.0:
 		_mourir()
@@ -387,9 +397,19 @@ func recevoir_frappe() -> bool:
 		_partir_loin(heros.global_position if heros else global_position + Vector2.LEFT,
 			Reglages.val("chasse", "ours_guerison_jours"))
 		EtatJoueur.message.emit("L'ours s'enfuit, blessé", Color("E3CD8B"))
-	elif etat != Etat.CHARGE:
+	elif etat != Etat.CHARGE and not retenu:
 		_charger()
 	return true
+
+
+## Pris dans un piège (fiche docs/fiches/pieges.md) ; libéré, il charge.
+func etre_pris() -> void:
+	_jouer("grogne")
+
+
+func etre_libere() -> void:
+	if visible and not etat in [Etat.PARTI, Etat.MITIS]:
+		_charger()
 
 
 func _vie_max() -> float:
