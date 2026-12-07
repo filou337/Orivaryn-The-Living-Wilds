@@ -11,6 +11,8 @@ extends StaticBody2D
 ## L'origine est au pied du rocher (bas de l'image).
 
 const OPACITE_DERRIERE := 0.45
+## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
+const matiere := "rocher"
 
 ## Réglages de chaque sorte : image(s), collision (Vector2.ZERO = aucune), cachette ou non.
 const SORTES := {

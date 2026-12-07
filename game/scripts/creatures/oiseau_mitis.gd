@@ -66,8 +66,7 @@ func _process(delta: float) -> void:
 			_corps.flip_h = cible.x < global_position.x
 			_yeux.flip_h = _corps.flip_h
 			if global_position.distance_to(cible) < 4.0:
-				if not EtatJoueur.invulnerable:
-					EtatJoueur.modifier_jauges(-Reglages.val("oiseau_mitis", "pique_degats"))
+				if heros.recevoir_coup(Reglages.val("oiseau_mitis", "pique_degats"), Vector2.ZERO, 0.0):
 					Parametres.vibrer(80)
 				_recharge = Reglages.val("oiseau_mitis", "pique_recharge_s")
 				etat = Etat.RETOUR

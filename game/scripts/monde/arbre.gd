@@ -19,6 +19,10 @@ extends StaticBody2D
 const DUREE_IMAGE_VENT := 0.45   # secondes par image d'ondulation
 const OPACITE_DERRIERE := 0.45   # opacité du feuillage quand le héros est derrière
 const COUPS_PAR_BRANCHE := 3
+## Sa matière pour le poids des coups (fiche docs/fiches/impact.md) : le bois, ou la souche sous la pelle.
+var matiere: String:
+	get:
+		return "souche" if etat in ["souche", "pousse"] else "arbre"
 const BRANCHES_MAX := 2
 ## Réglages de chaque espèce :
 ## - collision : taille de la base du tronc, par taille d'arbre
@@ -200,7 +204,7 @@ func recevoir_frappe() -> bool:
 	if coupable and EtatJoueur.tient("hache"):
 		return _coup_de_hache()
 	_secousse = 0.3
-	for i in 3:
+	for i in randi_range(4, 6):
 		_ajouter_feuille()
 	# Le bruit vient d'où se tient le héros (un endroit où l'on peut marcher, contrairement au tronc).
 	var heros := get_tree().get_first_node_in_group("heros") as Node2D

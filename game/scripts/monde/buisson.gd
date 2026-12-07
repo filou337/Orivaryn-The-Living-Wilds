@@ -5,6 +5,8 @@ extends StaticBody2D
 ##
 ## L'origine est au pied du buisson.
 
+## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
+const matiere := "buisson"
 var _sprite: Sprite2D
 var _feuilles: FeuillesVolantes   # les feuilles qui s'envolent quand il tremble
 var _secousse := 0.0   # > 0 : frappé, il tremble (secondes restantes)
@@ -39,6 +41,7 @@ func _process(delta: float) -> void:
 ## Frappé : les feuilles bougent (effet visuel seulement).
 func recevoir_frappe() -> bool:
 	_secousse = 0.35
+	_feuilles.lancer(3, 14.0)
 	return true
 
 

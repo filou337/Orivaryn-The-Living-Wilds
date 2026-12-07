@@ -24,6 +24,8 @@ extends Node2D
 enum Etat { CACHEE, RODE, APPROCHE, CHERCHE, SIGNAL, BOND, TOUCHEE, FUITE, ABSENTE, RECULE }
 
 const ENCRE := Color("2A2620")
+## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
+const matiere := "mitis"
 const CASE := 16.0
 ## Animations : nom → durée d'une image (s). "fuit" n'a pas d'images à elle : c'est "rode", joué 3 fois plus vite.
 const ANIMATIONS := {"tapie": 0.5, "rode": 0.18, "signal": 0.12, "bond": 0.12, "touchee": 0.3}
@@ -399,9 +401,7 @@ func _bondir(heros: Heros, delta: float) -> void:
 	if heros and EtatJoueur.en_vie and not _a_touche and not heros.est_perche() \
 			and global_position.distance_to(heros.global_position) < PORTEE_TOUCHE:
 		_a_touche = true
-		if not EtatJoueur.invulnerable:
-			EtatJoueur.modifier_jauges(-Reglages.difficulte("degats_mitis"))
-			heros.projeter(_direction, _r("projection_cases") * CASE)
+		if heros.recevoir_coup(Reglages.difficulte("degats_mitis"), _direction, _r("projection_cases") * CASE):
 			Parametres.vibrer(200)
 	if _minuteur <= 0.0:
 		_fuir(heros, false)

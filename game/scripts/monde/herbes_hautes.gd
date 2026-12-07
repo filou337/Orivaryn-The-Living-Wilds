@@ -7,6 +7,8 @@ extends Node2D
 ## L'origine est en bas de la case : le héros, dont les pieds sont plus haut dans la case,
 ## est donc dessiné DERRIÈRE les herbes (tri par Y), ce qui cache ses jambes.
 
+## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
+const matiere := "herbes"
 const DUREE_IMAGE_CALME := 0.6   # secondes par image quand rien ne bouge
 const DUREE_IMAGE_FROLEE := 0.12 # secondes par image quand le héros marche dedans
 
@@ -60,6 +62,7 @@ func recevoir_frappe() -> bool:
 	if not visible:
 		return false
 	_secousse = 0.35
+	_feuilles.lancer(2, 10.0)
 	return true
 
 

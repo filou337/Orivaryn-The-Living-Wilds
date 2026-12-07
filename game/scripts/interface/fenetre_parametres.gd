@@ -26,6 +26,8 @@ const LIGNES := [
 	{"cle": "taille_interface", "nom": "Taille interface"},
 	{"cle": "horloge", "nom": "Horloge"},
 	{"cle": "vibrations", "nom": "Vibrations"},
+	{"cle": "volume_effets", "nom": "Volume des effets"},
+	{"cle": "tremblement", "nom": "Tremblement écran"},
 	{"cle": "touches", "nom": "Touches", "bouton": true, "pc": true},
 	{"cle": "menu_principal", "nom": "Menu principal", "bouton": true, "jeu": true},
 	{"cle": "reprendre", "nom": "Reprendre", "bouton": true},
@@ -35,6 +37,7 @@ const TEXTES := {
 	true: "Oui", false: "Non", "normale": "Normale", "grande": "Grande", "petite": "Petite",
 	"moyen": "Moyen", "beaucoup": "Beaucoup", "peu": "Peu", "auto": "Auto", "toujours": "Toujours",
 	"jamais": "Jamais", "facile": "Facile", "difficile": "Difficile",
+	"100": "100", "75": "75", "50": "50", "25": "25", "0": "Coupé",   # en %, mais la police maison n'a pas « % »
 }
 const DIFFICULTES := ["facile", "moyen", "difficile"]
 

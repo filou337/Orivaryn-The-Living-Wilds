@@ -6,6 +6,8 @@ extends Node2D
 ## Il ne bloque pas le passage. L'origine est sous ses pattes.
 
 const ENCRE := Color("2A2620")
+## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
+const matiere := "loup"
 const ABRICOT := Color("F0BE86")
 const ANIMATIONS := {"marche": 0.14, "course": 0.08, "assis": 1.0, "hurle": 0.6, "gronde": 0.12, "dort": 1.0}
 ## Où est l'œil dans la case (x, y), pour chaque animation (sorti par art/outils/generer_loup.py).
