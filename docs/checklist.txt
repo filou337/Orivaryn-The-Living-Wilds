@@ -390,7 +390,7 @@ RÉSUMÉ
 
   OBJETS FABRIQUÉS  (icône 16 × 16, sprite tenu en main si besoin, recette dans game/data/recettes.json)
 
-  [x] Gourde (transporter de l'eau) · 2026-12-07 · COMMIT
+  [x] Gourde (transporter de l'eau) · 2026-12-07 · 94285b8
         [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test   (3 gorgées, remplie à la rivière, bouillie au feu)
   [x] Torche (lumière, éloigne les créatures, s'use) · 2026-12-07 · d411839
         [x] fiche (torche.md, fabrication.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu, ou fabriquée à la main)
@@ -479,15 +479,15 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [x] Corde (fibres) · 2026-12-07 · 0cd4e73
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
-  [x] Bandage (soigne la vie) · 2026-12-07 · COMMIT
+  [x] Bandage (soigne la vie) · 2026-12-07 · 94285b8
         [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test
   [~] Repas cuits au feu : baies cuites, champignons grillés, viande, poisson
         [x] fiche (cuisine_soins.md)  [x] dessin  [~] jeu  [~] test
-        Fait : viande, champignons, baies, ver (au feu de camp et à la cheminée) · COMMIT. Reste : le poisson.
+        Fait : viande, champignons, baies, ver (au feu de camp et à la cheminée) · 94285b8. Reste : le poisson.
   [~] Canne à pêche, piège ou arc simple
         [x] fiche (arc.md, pieges.md)  [x] dessin  [~] jeu  [~] test
         Fait : arc · 4c7fd8a ; pièges (collet, assommoir, fosse, mâchoires) · 7e09e5d. Reste : la canne à pêche.
-  [x] Eau bouillie (marmite ou gourde chauffée au feu) · 2026-12-07 · COMMIT
+  [x] Eau bouillie (marmite ou gourde chauffée au feu) · 2026-12-07 · 94285b8
         [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test
   [ ] Lanterne (lumière durable)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
