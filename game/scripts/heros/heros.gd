@@ -18,6 +18,7 @@ const ANIMATIONS := {
 	"marche_bas": 0.14, "marche_haut": 0.14, "marche_cote": 0.1,
 	"ramasse_bas": 0.5, "ramasse_haut": 0.5, "ramasse_cote": 0.5,
 	"course_bas": 0.08, "course_haut": 0.08, "course_cote": 0.08,   # fiche docs/fiches/course_heros.md
+	"roulade_bas": 0.07, "roulade_haut": 0.07, "roulade_cote": 0.07, # fiche docs/fiches/roulade.md
 }
 const PORTEE_RECOLTE := 18.0   # distance (pixels) jusqu'à laquelle on peut ramasser
 const DUREE_RAMASSE := 0.3     # le temps de se baisser
@@ -52,6 +53,10 @@ var _dash_recharge := 0.0              # temps avant de pouvoir refaire un dash
 var _fantomes: Array[Dictionary] = []  # images fantômes : { "pos", "texture", "flip", "age" }
 var _traits: Array[Dictionary] = []    # traits de vitesse : { "pos", "age", "longueur" }
 var _prochain_fantome := 0.0
+# Roulade (même touche que le dash, mais à l'arrêt ; réglages : section "roulade" de reglages.json)
+var _roulade_reste := 0.0              # temps restant de la roulade en cours
+var _releve_reste := 0.0               # temps restant pour se relever (il ne bouge pas)
+var _roulade_recharge := 0.0
 var _gouttes: Array[Dictionary] = []   # éclaboussures : { pos, vitesse, age }
 var _prochaine_eclaboussure := 0.0
 var _cible: Node2D                     # ce qu'on ramasserait / utiliserait en appuyant sur Action
@@ -114,6 +119,12 @@ func _physics_process(delta: float) -> void:
 		EtatJoueur.en_course = false
 		return
 	_dash_recharge = maxf(_dash_recharge - delta, 0.0)
+	_roulade_recharge = maxf(_roulade_recharge - delta, 0.0)
+	if _roulade_reste > 0.0 or _releve_reste > 0.0 or _peut_rouler():
+		if _roulade_reste <= 0.0 and _releve_reste <= 0.0:
+			_commencer_roulade()
+		_rouler(delta)
+		return
 	if _dash_reste > 0.0 or _peut_dasher():
 		if _dash_reste <= 0.0:
 			_commencer_dash()
@@ -314,16 +325,65 @@ func _animer(entree: Vector2, bouge: bool, court: bool) -> void:
 	_derniere_image = image if nom.begins_with("course_") else -1
 
 
-## Dash : appui sur la touche, recharge finie, et ni affaibli, ni dans le gué, ni en train de ramasser.
+## Dash : appui sur la touche en se déplaçant, recharge finie, et ni affaibli, ni dans le gué, ni en train de ramasser.
 func _peut_dasher() -> bool:
-	return Input.is_action_just_pressed("dash") and _dash_recharge <= 0.0 and _ramasse <= 0.0 \
+	return Input.is_action_just_pressed("dash") and Commandes.direction() != Vector2.ZERO \
+		and _dash_recharge <= 0.0 and _ramasse <= 0.0 and not dans_gue and not EtatJoueur.est_affaibli()
+
+
+## Roulade : la même touche, mais à l'arrêt ; mêmes interdits que le dash.
+func _peut_rouler() -> bool:
+	return Input.is_action_just_pressed("dash") and Commandes.direction() == Vector2.ZERO \
+		and _roulade_recharge <= 0.0 and _ramasse <= 0.0 and _dash_reste <= 0.0 \
 		and not dans_gue and not EtatJoueur.est_affaibli()
+
+
+## La direction du regard, en vecteur.
+func _direction_regard() -> Vector2:
+	return {"bas": Vector2.DOWN, "haut": Vector2.UP, "cote": Vector2.LEFT if _sprite_jour.flip_h else Vector2.RIGHT}[regard]
+
+
+func _commencer_roulade() -> void:
+	_dash_direction = _direction_regard()
+	_roulade_reste = Reglages.val("roulade", "duree")
+	_releve_reste = Reglages.val("roulade", "releve")
+	_roulade_recharge = Reglages.val("roulade", "recharge") + _roulade_reste + _releve_reste
+	EtatJoueur.modifier_jauges(0.0, -Reglages.val("roulade", "cout_faim"), -Reglages.val("roulade", "cout_soif"))
+	EtatJoueur.invulnerable = true
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		sprite.play("roulade_" + regard)
+	_bouffee_simple()
+
+
+## Pendant la roulade : il avance à vitesse constante (distance / durée), invulnérable.
+## Puis le relevé : la dernière image (il se relève), sans bouger.
+func _rouler(delta: float) -> void:
+	if _roulade_reste > 0.0:
+		velocity = _dash_direction * Reglages.val("roulade", "distance") / Reglages.val("roulade", "duree")
+		move_and_slide()
+		bruit = Bruit.MARCHE
+		_roulade_reste -= delta
+		if _roulade_reste <= 0.0:
+			EtatJoueur.invulnerable = false
+			_bouffee_simple()
+			for sprite in [_sprite_jour, _sprite_nuit]:
+				sprite.pause()
+				sprite.frame = 5   # il se relève
+		return
+	velocity = Vector2.ZERO
+	bruit = Bruit.IMMOBILE
+	_releve_reste = maxf(_releve_reste - delta, 0.0)
+
+
+## Une petite bouffée de poussière au pied (pas dans l'eau).
+func _bouffee_simple() -> void:
+	if zone != null and zone.lettre(global_position) in ["~", "n", "o", "g"]:
+		return
+	_bouffees.append({"pos": global_position, "age": 0.0, "sens": 0.0})
 
 
 func _commencer_dash() -> void:
 	var entree := Commandes.direction()
-	if entree == Vector2.ZERO:   # immobile : là où il regarde
-		entree = {"bas": Vector2.DOWN, "haut": Vector2.UP, "cote": Vector2.LEFT if _sprite_jour.flip_h else Vector2.RIGHT}[regard]
 	_dash_direction = entree.normalized()
 	_dash_reste = Reglages.val("dash", "duree")
 	_dash_recharge = Reglages.val("dash", "recharge") + _dash_reste

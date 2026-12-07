@@ -27,6 +27,8 @@ var soif := JAUGE_MAX   # 100 = desaltere, 0 = assoiffe
 var malade := 0.0
 ## Le heros court-il en ce moment ? (donne par le heros : la course fait baisser faim et soif plus vite)
 var en_course := false
+## Vrai pendant une roulade : la créature (pas encore faite) ne pourra pas le toucher. Fiche docs/fiches/roulade.md
+var invulnerable := false
 ## "facile", "moyen" ou "difficile" (difficulte.json). Modifiable a tout moment dans les parametres.
 var difficulte := "moyen"
 ## Faux pendant la mort (les jauges ne bougent plus jusqu'a la reapparition).

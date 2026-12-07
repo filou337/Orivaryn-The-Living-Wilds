@@ -38,7 +38,7 @@ tactiles, affichage, vibrations et nouvelle partie.
 
 ## Changer les touches (PC seulement) — ajouté le 2026-12-07
 - Ligne **« Touches »** dans les Paramètres (PC seulement) : elle ouvre une seconde fenêtre (le jeu reste en pause).
-- Une ligne par commande : **haut, bas, gauche, droite, courir, dash (C), action, sac, paramètres**, avec **deux touches**
+- Une ligne par commande : **haut, bas, gauche, droite, courir, dash / roulade (C), action, sac, paramètres**, avec **deux touches**
   chacune (principale et seconde). Les outils de test (T, F9), F11 et Entrée ne changent pas.
 - Toucher une case (ou la choisir au clavier puis Action / Entrée) : elle affiche « Appuie sur une touche... » ;
   la touche suivante la remplace. **Échap annule.** **Retour arrière** vide la case (sauf si c'est la dernière
