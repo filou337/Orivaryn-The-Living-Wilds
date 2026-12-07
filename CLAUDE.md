@@ -11,7 +11,7 @@ Cadrage complet : `docs/etude/Orivaryn_etude_faisabilite_v0.4.pdf`, `docs/vision
 - **Expliquer** chaque morceau de code ajouté, simplement : le porteur doit pouvoir le comprendre et le modifier.
 - Code **simple** avant tout : pas d'abstraction prématurée, pas de plugin sans raison.
 - Une tâche par session (voir `docs/kanban.md`). Toute idée hors périmètre va dans `docs/plus-tard.md`.
-- Après une session utile, ajouter une ligne dans `docs/journal.md`.
+- Après une session utile, ajouter une ligne dans `docs/journal.md` et cocher `docs/checklist.txt` (date, commit, compteurs).
 - **Rien n'est créé sans fiche validée.** Avant de dessiner ou de coder un personnage, une créature, un animal,
   un décor, un objet ou un système, rédiger sa fiche dans `docs/fiches/` (modèle : `_modele.md`) et la faire
   valider par le porteur. Poser beaucoup de questions : apparence, caractéristiques, comportement, interactions.
@@ -51,7 +51,7 @@ Cadrage complet : `docs/etude/Orivaryn_etude_faisabilite_v0.4.pdf`, `docs/vision
 ## Arborescence
 
 ```
-docs/           vision, périmètre, checklist, art-bible, journal, kanban, plus-tard, étude
+docs/           vision, périmètre, checklist.txt, art-bible, journal, kanban, plus-tard, étude
 art/source/     fichiers .aseprite
 art/export/     PNG exportés (planches)
 art/palette/    palettes .gpl (orivaryn.gpl = palette maîtresse)

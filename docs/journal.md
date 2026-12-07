@@ -93,3 +93,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-06 : jambes du héros redessinées (16 × 18, pantalon kraft, chaussures encre, genoux qui plient) ; builds refaits.
 - 2026-12-06 : menu Paramètres (engrenage, Échap/P, pause) : difficulté, gaucher, boutons tactiles, plein écran, taille d'interface, horloge, vibrations, nouvelle partie.
 - 2026-12-06 : police : symboles < > ( ) ajoutés ; menu Paramètres avec flèches < valeur >.
+- 2026-12-07 : checklist détaillée docs/checklist.txt (par partie, zone et catégorie ; fiche / dessin / jeu / test ; dates, commits, compteurs, tes tâches, questions) ; remplace checklist.md.
