@@ -19,7 +19,8 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 - Cycle jour/nuit ; les cheveux du héros changent de couleur (encre le jour, brun kraft la nuit).
 - Vie, faim, soif + instinct.
 - Créature cachée qui craint la lumière (signature du jeu) : version simple dans la démo (rôder, attaque
-  surprise, fuir la lumière), puis plus fine par étapes. Sanglier ; grizzly après la V1.
+  surprise, fuir la lumière), puis plus fine par étapes. Elle s'appelle **Mitis** (fiche mitis.md).
+  Sanglier ; grizzly après la V1 (animaux dangereux à part, pas la créature).
 - 3 zones : la Lisière (+ grotte la Gueule), le Bois-Noir (+ Sanctuaire des Veilleurs),
   le Marais des Brumes (+ grotte les Racines, la fin). Chasse et pêche.
 - Faune paisible (lapins, cerfs, oiseaux…), personnages secondaires (survivant, marchand).
