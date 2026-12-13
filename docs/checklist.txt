@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 35 / 71 faits, 12 en partie
+  PARTIE 2 — DÉMO itch.io ......... 37 / 71 faits, 10 en partie
   PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                35 / 71 faits, 12 en partie
+  PARTIE 2 — DÉMO itch.io                                                37 / 71 faits, 10 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -385,9 +385,9 @@ RÉSUMÉ
         Fait : fibres des roseaux et herbes hautes. Reste : l'osier du saule.
   [x] Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre) · 2026-12-07 · 0cd4e73
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
-  [~] Champignons comestibles ET toxiques (à apprendre à reconnaître)
-        [~] fiche (recolte.md)  [~] dessin  [~] jeu  [ ] test
-        Fait : une sorte, comestible. Reste : la sorte toxique.
+  [x] Champignons comestibles ET toxiques (à apprendre à reconnaître) ..... 2026-12-14 · 8e8c44d
+        [x] fiche (recolte.md, gueule.md)  [x] dessin  [x] jeu  [x] test (test_gueule_contenu)
+        Champignon de la bûche (surface) ; dans la Gueule : pied-pâle (comestible) et luisant (toxique, même grillé).
   [ ] Pommes de pin (tombent au pied des pins ; petit combustible)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
@@ -410,15 +410,16 @@ RÉSUMÉ
   [~] La Gueule : la grotte elle-même (plan, entrée, sortie)
         [x] fiche (gueule.md)  — dessin  [~] jeu  [~] test
         Fait : le plan (game/data/zone_gueule.txt, ≈ 60 × 37 cases), entrée et sortie (2026-12-13 · ba12005).
-        Fait : décor et obscurité (2026-12-13 · 73c0745). Reste : étapes 3 et 4 de gueule.md (ce qu'on y trouve, Mitis).
+        Fait : décor et obscurité (2026-12-13 · 73c0745), ce qu'on y trouve (2026-12-14 · 8e8c44d).
+        Reste : étape 4 de gueule.md (Mitis).
   [x] Décor de grotte : sol, murs, bords, entrée vue de l'intérieur ........ 2026-12-13 · 73c0745
         [x] fiche (gueule.md)  [x] dessin (sol_grotte.gd, generer_grotte.py)  [x] jeu  [x] test (test_gueule_decor)
   [x] Obscurité : le décor n'est visible qu'à la lumière ................... 2026-12-13 · 73c0745
         [x] fiche (gueule.md)  — dessin  [x] jeu  [x] test (test_gueule_decor)
         Halo du héros, lucioles farouches, bassins qui luisent, jour par l'ouverture.
-  [~] Stalagmites, flaques, eau souterraine
-        [x] fiche (gueule.md)  [x] dessin  [~] jeu  [~] test
-        Fait : stalagmites, flaques, bassins (73c0745). Reste (étape 3) : boire aux bassins.
+  [x] Stalagmites, flaques, eau souterraine ............................... 2026-12-14 · 8e8c44d
+        [x] fiche (gueule.md)  [x] dessin  [x] jeu  [x] test (test_gueule_decor, test_gueule_contenu)
+        Stalagmites, flaques, bassins (73c0745) ; l'eau des bassins est propre, bue ou en gourde (8e8c44d).
 
 --------------------------------------------------------------------------------
   TES TÂCHES — DÉMO
