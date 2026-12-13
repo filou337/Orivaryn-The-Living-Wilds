@@ -29,6 +29,13 @@ Une seule tâche par session, choisie la veille.
 - [x] Cabane construite par étapes : refuge, dormir, coffre, cheminée, réapparition (2026-12-07) ; l'intérieur en vue de côté attend la 1.1
 - [x] Cuisine et soins : plats cuits au feu, gourde et eau bouillie, bandage (2026-12-07)
 
+## Prochaines (la Gueule, décidées le 2026-12-13, fiches passage_grotte.md et gueule.md validées)
+
+- [x] Étape 1 : le passage surface ↔ grotte, l'entrée, le plan de la Gueule (2026-12-13)
+- [ ] Étape 2 : le décor (sol, parois en 3/4, stalagmites, ouverture vue de dedans) et l'obscurité (halo, lucioles farouches, bassins qui luisent)
+- [ ] Étape 3 : ce qu'on y trouve (bassins à boire, silex, pied-pâle, luisant)
+- [ ] Étape 4 : Mitis dort dans la Gueule le jour, le bruit la réveille, elle passe au crépuscule et à l'aube, elle suit le héros
+
 ## En cours
 
 - [ ] Build n°2 du prototype (survie complète) : à tester sur PC et téléphone, avec `docs/protocole_test.md`

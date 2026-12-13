@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 30 / 71 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io ......... 32 / 71 faits, 12 en partie
   PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                30 / 71 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io                                                32 / 71 faits, 12 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -258,8 +258,10 @@ RÉSUMÉ
   [~] Lumière : torche, feu, obscurité des grottes
         [x] fiche (feu_de_camp.md, torche.md)  [~] dessin  [~] jeu  [~] test
         Fait : halo du feu et de la torche la nuit (torche : d411839). Reste : obscurité des grottes.
-  [ ] Passage surface ↔ grotte (changement de scène, l'état du joueur suit)
-        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [x] Passage surface ↔ grotte (changement de scène, l'état du joueur suit) .. 2026-12-13 · ba12005
+        [x] fiche (passage_grotte.md)  — dessin  [x] jeu  [x] test (test_passage)
+        En marchant dans l'ouverture, fondu ; chaque zone garde son état ; sauvegarde v2 (les deux zones) ;
+        mort et reprise d'une zone à l'autre. Reste (étape 4 de gueule.md) : Mitis qui change de zone.
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
         [x] fiche (instinct.md)  — dessin  [x] jeu  [x] test (avec la Mitis fantôme, F8)
         Reste : les sons (battement de cœur, ambiance qui baisse) quand on aura des sources libres.
@@ -353,8 +355,8 @@ RÉSUMÉ
 
   [ ] Falaises et dénivelés vus en 3/4 (bords, angles, escaliers naturels)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Entrée de grotte
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Entrée de grotte ................................................ 2026-12-13 · ba12005
+        [x] fiche (passage_grotte.md)  [x] dessin (generer_entree_grotte.py)  [x] jeu  [x] test (test_passage)
   [ ] Ruines anciennes : dalles, murets écroulés, colonnes, débris
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
@@ -405,8 +407,10 @@ RÉSUMÉ
   ZONE : SOUS-SOL — Grotte 1 : la Gueule (sombre, peu profonde, torche indispensable)
 --------------------------------------------------------------------------------
 
-  [ ] La Gueule : la grotte elle-même (plan, entrée, sortie)
-        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [~] La Gueule : la grotte elle-même (plan, entrée, sortie)
+        [x] fiche (gueule.md)  — dessin  [~] jeu  [~] test
+        Fait : le plan (game/data/zone_gueule.txt, ≈ 60 × 37 cases), entrée et sortie (2026-12-13 · ba12005).
+        Reste : étapes 2 à 4 de gueule.md (décor et obscurité, ce qu'on y trouve, Mitis).
   [ ] Décor de grotte : sol, murs, bords, entrée vue de l'intérieur
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Obscurité : le décor n'est visible qu'à la lumière
