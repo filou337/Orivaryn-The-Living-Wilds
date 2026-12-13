@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 28 / 71 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io ......... 30 / 71 faits, 11 en partie
   PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -84,8 +84,8 @@ RÉSUMÉ
         [x] fiche (mort_reapparition.md)  [x] dessin  [x] jeu  [x] test
   [~] Sauvegarde et chargement ................................. 2026-12-06 · 06ff683
         [x] fiche (mort_reapparition.md)  — dessin  [x] jeu  [x] test
-        Fait : au feu, à la mort, reprise automatique au lancement. Reste : quand le téléphone
-        interrompt le jeu (appel, autre appli) — dans la PARTIE 2. Pas encore vérifiée sur téléphone.
+        Fait : au feu, à la mort, reprise automatique au lancement ; reprise sur place quand le téléphone
+        interrompt le jeu (2026-12-13 · 5de7faf). Reste : la vérifier sur téléphone.
   [x] Nouvelle partie (deux touches pour confirmer, F9 au PC) .. 2026-12-06 · 58183f8, 5125295
         [x] fiche (parametres.md)  — dessin  [x] jeu  [x] test
   [x] Menu Paramètres (pause, difficulté, gaucher, boutons, plein écran, interface, horloge, vibrations)   2026-12-06 · 5125295
@@ -203,7 +203,7 @@ RÉSUMÉ
   [ ] Vérifier le nom « Orivaryn / Hushwild » (INPI, EUIPO, Steam, itch.io)
   [ ] Suivre un tutoriel Godot de base avec Claude
   [ ] Installer l'APK (builds/android/orivaryn_debug.apk) sur ton téléphone, tester le tactile
-  [ ] Vérifier la sauvegarde sur téléphone (feu, fermer l'appli, rouvrir)
+  [ ] Vérifier la sauvegarde sur téléphone (feu, fermer l'appli, rouvrir ; un appel ou une autre appli pendant le jeu)
   [ ] Jouer une partie et noter ce qui ne va pas (vitesses, caméra, distances des animaux)
   [ ] Faire tester 2 ou 3 proches avec docs/protocole_test.md, me rapporter leurs notes
   [ ] Premier GIF (le feu qui s'allume à la tombée de la nuit)
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                28 / 71 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io                                                30 / 71 faits, 11 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -265,8 +265,9 @@ RÉSUMÉ
         Reste : les sons (battement de cœur, ambiance qui baisse) quand on aura des sources libres.
   [x] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0), frappe (ab0a791), arbre (80cf7ce) · 2026-12-07
         [x] fiche  — dessin  [x] jeu  [x] test
-  [ ] Sauvegarde automatique quand le téléphone interrompt le jeu
-        [x] fiche (mort_reapparition.md)  — dessin  [ ] jeu  [ ] test
+  [x] Sauvegarde automatique quand le téléphone interrompt le jeu ...... 2026-12-13 · 5de7faf
+        [x] fiche (mort_reapparition.md)  — dessin  [x] jeu  [x] test (test_reprise)
+        Reprise sur place (user://reprise.json, servie une fois), pause au retour ; aussi en fermant la fenêtre au PC.
   [x] Menu principal (Continuer / Nouvelle partie / Paramètres / Quitter) . 2026-12-07 · f83bfdd
         [x] fiche (menu_principal.md)  [x] dessin  [x] jeu  [x] test
   [x] PC : ouvrir les Paramètres avec Entrée ; dedans, Entrée valide la ligne choisie ... 2026-12-07 · 62d11c5
@@ -394,8 +395,8 @@ RÉSUMÉ
         [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test   (3 gorgées, remplie à la rivière, bouillie au feu)
   [x] Torche (lumière, éloigne les créatures, s'use) · 2026-12-07 · d411839
         [x] fiche (torche.md, fabrication.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu, ou fabriquée à la main)
-  [ ] Hache (couper le bois)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [x] Hache (couper le bois) ....................................... 2026-12-07 · 9eeab27
+        [x] fiche (hache.md, etabli.md)  [x] dessin  [x] jeu  [x] test (test_hache)
   [x] Bâton / lance (la frappe) · 2026-12-07 · 7d8e3e0
         [x] fiche (fabrication.md, chasse.md)  [x] dessin  [x] jeu  [x] test
         Bâton taillé (frappe à 2 cases) · 0cd4e73 ; lance (3 cases, dégâts 4, à l'établi).
