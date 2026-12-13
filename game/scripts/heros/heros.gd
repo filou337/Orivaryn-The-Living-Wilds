@@ -178,8 +178,9 @@ func _ready() -> void:
 	_halo_grotte = PointLight2D.new()
 	_halo_grotte.texture = FeuDeCamp._texture_halo()
 	_halo_grotte.color = Color("DBC8B0")
-	_halo_grotte.texture_scale = 1.6 * 16.0 * 2.0 / 64.0   # la lumière s'annule à 1,6 case : bien visible sur 1 case
-	_halo_grotte.energy = 0.6
+	# (taille et force : section "grotte" de reglages.json ; à 1,6 case, il est bien visible sur 1 case)
+	_halo_grotte.texture_scale = Reglages.val("grotte", "halo_heros_cases") * 16.0 * 2.0 / 64.0
+	_halo_grotte.energy = Reglages.val("grotte", "halo_heros_force")
 	_halo_grotte.position = Vector2(0, -6)
 	add_child(_halo_grotte)
 	# Indications : top_level = position indépendante du héros ; z_index élevé = toujours par-dessus.

@@ -12,15 +12,13 @@ extends Node2D
 
 const VERT_LUMIERE := Color("A7B067")
 const SABLE := Color("E3CD8B")
-const PORTEE_CASES := 3.0      # rayon éclairé
-const PEUR_CASES := 3.0        # un geste vif plus près que ça les éteint
-const CALME_S := 5.0           # secondes de calme avant de se rallumer (secondes réelles, jeu non mis en pause)
+# Portée, distance de peur et temps de calme : section "grotte" de reglages.json.
 const FONDU_S := 0.6           # durée du fondu pour s'éteindre ou se rallumer
 const HAUTEUR := 12.0          # elles flottent à peu près à hauteur de tête
 
 ## L'éclat de la nuée, de 0 (éteinte) à 1 (allumée).
 var eclat := 1.0
-var _calme := CALME_S          # depuis combien de temps le héros est calme près d'elles
+var _calme := 999.0            # depuis combien de temps le héros est calme près d'elles (secondes réelles)
 var _points: Array[Dictionary] = []   # { "base" : Vector2, "phase" : float, "couleur" : Color }
 var _temps := 0.0
 var _lumiere: PointLight2D
@@ -42,7 +40,7 @@ func _ready() -> void:
 	_lumiere = PointLight2D.new()
 	_lumiere.texture = FeuDeCamp._texture_halo()
 	_lumiere.color = VERT_LUMIERE
-	_lumiere.texture_scale = PORTEE_CASES * Zone.CASE * 2.0 / 64.0
+	_lumiere.texture_scale = Reglages.val("grotte", "lucioles_portee_cases") * Zone.CASE * 2.0 / 64.0
 	_lumiere.position = Vector2(0, -HAUTEUR)
 	add_child(_lumiere)
 	var matiere := CanvasItemMaterial.new()
@@ -53,11 +51,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_temps += delta
 	var heros := get_tree().get_first_node_in_group("heros")
-	if heros and heros.geste_vif() and heros.global_position.distance_to(global_position) < PEUR_CASES * Zone.CASE:
+	if heros and heros.geste_vif() and heros.global_position.distance_to(global_position) \
+			< Reglages.val("grotte", "lucioles_peur_cases") * Zone.CASE:
 		_calme = 0.0
 	else:
 		_calme += delta
-	var cible := 1.0 if _calme >= CALME_S else 0.0
+	var cible := 1.0 if _calme >= Reglages.val("grotte", "lucioles_calme_s") else 0.0
 	eclat = move_toward(eclat, cible, delta / FONDU_S)
 	_lumiere.energy = 0.8 * eclat
 	_lumiere.enabled = eclat > 0.0

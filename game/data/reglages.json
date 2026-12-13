@@ -270,6 +270,14 @@
 		"fin_s": 30,
 		"allumer_s": 0.5
 	},
+	"grotte": {
+		"_aide": "La Gueule (fiche docs/fiches/gueule.md). halo_heros_cases / halo_heros_force : le petit halo autour du héros sous terre (la lumière s'annule à ce rayon ; force de 0 à 1). lucioles_portee_cases : rayon éclairé par une nuée. lucioles_peur_cases : un geste vif (courir, dasher, frapper) plus près que ça les éteint. lucioles_calme_s : secondes de calme (réelles) avant qu'elles se rallument.",
+		"halo_heros_cases": 1.6,
+		"halo_heros_force": 0.6,
+		"lucioles_portee_cases": 3,
+		"lucioles_peur_cases": 3,
+		"lucioles_calme_s": 5
+	},
 	"refuge": {
 		"_aide": "Arbre-refuge (fiche docs/fiches/arbre_refuge.md). montee_s / descente_s : temps pour grimper / redescendre. zoom : la vue s'élargit de combien, perché (1,25 = 1,25 fois plus de carte).",
 		"montee_s": 0.6,

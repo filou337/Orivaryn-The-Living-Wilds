@@ -30,3 +30,6 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
   **Chasse du cerf** à la lance (viande, peau).
 - **Moutons** (2026-12-07) : chasse (viande, peau) avec la lance ou le couteau ; fermer la brèche de l'enclos
   (planches) ; couverture et vêtements en laine ; vrai bêlement quand les sons existeront.
+- Passage plus rapide : le sol de la Lisière et celui de la Gueule sont dessinés pixel par pixel à chaque entrée
+  dans la zone (≈ 1 s chacun sur PC, mesuré le 2026-12-13 ; sans doute plusieurs secondes sur téléphone, écran noir
+  pendant le fondu). Garder les images une fois faites (cache), ou les pré-dessiner en PNG avec un script.
