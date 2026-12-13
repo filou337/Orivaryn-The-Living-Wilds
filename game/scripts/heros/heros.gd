@@ -361,7 +361,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_sprite_nuit.modulate.a = Temps.facteur_nuit
+	_sprite_nuit.modulate.a = Temps.obscurite()
 	_camera.offset = _avance + Impact.decalage()   # le tremblement de l'écran s'ajoute (fiche impact.md)
 	# Perché : la vue s'élargit doucement (en 0,5 s) ; au sol, elle revient.
 	var zoom_cible := 1.0 / Reglages.val("refuge", "zoom") if _refuge_etape == "perche" else 1.0
@@ -714,7 +714,7 @@ func _animer_torches() -> void:
 	var vacille := 0.1 if fin >= 1.0 else 0.35 * randf()
 	var halo := float(Reglages.objet(EtatJoueur.mains[main_allumee].id).get("halo_cases", 2.5))
 	_lumiere_torche.texture_scale = halo * 16.0 * 2.0 / 64.0 * lerpf(0.5, 1.0, fin)
-	_lumiere_torche.energy = Temps.facteur_nuit * (0.9 - vacille + 0.1 * sin(Time.get_ticks_msec() / 110.0))
+	_lumiere_torche.energy = Temps.obscurite() * (0.9 - vacille + 0.1 * sin(Time.get_ticks_msec() / 110.0))
 	_lumiere_torche.position = (point_vise() - global_position) if _refuge else leve + Vector2(0, -14)
 
 

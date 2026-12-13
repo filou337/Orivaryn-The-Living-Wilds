@@ -129,7 +129,7 @@ func _process(_d) -> bool:
 	if etape == 7:
 		if dt == 1:
 			z.sauvegarder()
-			var d = load("res://scripts/monde/sauvegarde.gd").lire()
+			var d = load("res://scripts/monde/sauvegarde.gd").lire_zone()
 			print("7. sauvegarde : faune ", d.get("faune"), "\n   corps ", d.get("corps", []).map(func(c): return [c.sorte, c.depece]))
 			ours.restaurer({"vie": 30.0, "retour_a": T.total + 100.0})
 			print("   ours restauré parti : état ", ours.NOMS[ours.etat])

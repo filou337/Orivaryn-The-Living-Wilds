@@ -120,7 +120,7 @@ func _process(_d) -> bool:
 	if etape == 6:
 		if dt == 1:
 			z.sauvegarder()
-			var d = load("res://scripts/monde/sauvegarde.gd").lire()
+			var d = load("res://scripts/monde/sauvegarde.gd").lire_zone()
 			print("6. sauvegarde rochers : ", d.get("rochers"))
 			print("   arbre arraché : ", d.get("arbres").get(arbre_s.identifiant()))
 			var autre = null

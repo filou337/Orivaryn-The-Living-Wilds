@@ -1,13 +1,27 @@
 class_name Zone
 extends Node2D
-## Construit une zone à partir d'une carte texte (game/data/zone_test.txt) :
-## sol composé par Sol (herbe, sous-bois, chemins, eau), arbres, rochers, animaux et héros placés.
+## Construit une zone à partir d'une carte texte (la Lisière : game/data/zone_test.txt ; la Gueule :
+## game/data/zone_gueule.txt) : sol composé par Sol (ou SolGrotte sous terre), arbres, rochers, animaux, héros.
+## Une seule zone existe à la fois : en changeant de zone, la scène principale garde l'état de celle qu'on quitte
+## (Zone.etat_zone) et construit l'autre. Fiche docs/fiches/passage_grotte.md
 ##
 ## Tout ce qui doit passer devant / derrière (héros, arbres, animaux) est rangé dans `_monde`,
 ## dont les enfants sont triés par leur position Y (y_sort_enabled).
 
 const CASE := 16
-const CHEMIN := "res://data/zone_test.txt"
+## Les zones du jeu : leur carte, si elles sont sous terre, et où mène leur entrée « E ».
+const ZONES := {
+	"lisiere": {"carte": "res://data/zone_test.txt", "sous_terre": false, "entree_vers": "gueule"},
+	"gueule": {"carte": "res://data/zone_gueule.txt", "sous_terre": true, "entree_vers": "lisiere"},
+}
+
+## Le héros marche dans l'entrée « E » : la scène principale fait le fondu et change de zone.
+signal passage(vers: String)
+
+## Donnés par la scène principale avant d'ajouter la zone :
+var nom := "lisiere"
+var etat_depart := {}    # l'état de la zone à remettre (feux, récoltes…) ; vide : la zone telle que sur la carte
+var arrivee = null       # null : au point de réapparition ; "entree" : devant l'entrée ; un Vector2 : à cette place
 
 ## Les lignes de la carte, une lettre par case.
 var carte: Array[String] = []
@@ -32,16 +46,29 @@ var _creuse_case := Vector2i(-1, -1)   # la case qu'on est en train de creuser, 
 var _creuse_coups := 0
 ## La cabane du joueur (une seule ; null : aucune). Fiche docs/fiches/cabane.md
 var cabane: Cabane
+var _case_entree := Vector2i(-1, -1)   # la case de l'ouverture « E » (aucune : -1, -1)
+var _passage_arme := false             # vrai quand le héros s'est éloigné de l'entrée : il peut y repasser
+
+
+func sous_terre() -> bool:
+	return ZONES[nom].sous_terre
 
 
 func _ready() -> void:
 	_lire_carte()
-	var sol := Sol.new()
-	sol.construire(carte)
-	add_child(sol)
-	var riviere := Riviere.new()
-	riviere.zone = self
-	add_child(riviere)
+	if not decor:
+		Temps.sous_terre = sous_terre()
+	if sous_terre():
+		var sol_grotte := SolGrotte.new()
+		sol_grotte.construire(carte)
+		add_child(sol_grotte)
+	else:
+		var sol := Sol.new()
+		sol.construire(carte)
+		add_child(sol)
+		var riviere := Riviere.new()
+		riviere.zone = self
+		add_child(riviere)
 	add_to_group("zone")
 	add_child(Traces.new())   # les empreintes de Mitis : sur le sol, sous tout le reste
 	_sol = Node2D.new()
@@ -59,7 +86,7 @@ func _ready() -> void:
 			if y == 0:
 				pied.y += CASE  # arbres du bord haut : un peu plus bas, sinon leur feuillage sort de la carte
 			var bord := x == 0 or y == 0 or x == largeur() - 1 or y == carte.size() - 1
-			if bord or carte[y][x] in ["~", "n", "o"]:  # l'eau bloque ; le gué "g" se traverse
+			if bord or carte[y][x] in ["~", "n", "o", "#"]:  # l'eau et la roche bloquent ; le gué "g" se traverse
 				_ajouter_mur(murs, Rect2(x * CASE, y * CASE, CASE, CASE))
 			if not bord and carte[y][x] in ["T", "t", "B", "b", "P", "p", "S", "s"] and (x * 7 + y * 13) % 3 == 0:
 				# Brindilles au pied d'un arbre sur trois environ (toujours les mêmes arbres).
@@ -143,10 +170,20 @@ func _ready() -> void:
 					_placer(mitis, pied)
 				"@":
 					depart = pied
-	for i in 2:  # deux groupes d'oiseaux au plus en même temps
+				"E":
+					# L'entrée de la Gueule (fiche docs/fiches/passage_grotte.md). Dehors : un amas rocheux de 3 × 2 cases,
+					# l'ouverture en bas au milieu ; les 5 autres cases bloquent. Dedans : l'ouverture dans le mur du bas.
+					_case_entree = Vector2i(x, y)
+					_placer(EntreeGrotte.new(sous_terre()), pied)
+					if not sous_terre():
+						for case in [Vector2i(x - 1, y), Vector2i(x + 1, y), Vector2i(x - 1, y - 1), Vector2i(x, y - 1), Vector2i(x + 1, y - 1)]:
+							_ajouter_mur(murs, Rect2(case.x * CASE, case.y * CASE, CASE, CASE))
+	for i in 0 if sous_terre() else 2:  # deux groupes d'oiseaux au plus en même temps (aucun sous terre)
 		var groupe := GroupeOiseaux.new()
 		groupe.zone = self
 		_monde.add_child(groupe)
+	if depart == Vector2(taille() / 2) and _case_entree.x >= 0:
+		depart = point_d_arrivee()   # pas de « @ » (la grotte) : on part de devant l'entrée
 
 	if decor:
 		_camera_decor = Camera2D.new()
@@ -162,28 +199,58 @@ func _ready() -> void:
 	heros.zone = self
 	_monde.add_child(heros)
 	heros.limiter_camera(taille())
-	# La reprise (le jeu a été interrompu) passe avant la sauvegarde des feux ; elle ne sert qu'une fois.
-	if Sauvegarde.reprise_existe():
-		_charger(Sauvegarde.lire(Sauvegarde.CHEMIN_REPRISE))
-		Sauvegarde.effacer_reprise()
-	elif Sauvegarde.existe():
-		_charger(Sauvegarde.lire())
+	if not etat_depart.is_empty():
+		_charger(etat_depart)
+	if arrivee is Vector2:
+		heros.position = arrivee
+	elif arrivee == "entree":
+		heros.position = point_d_arrivee()
+		heros.regard = "haut" if sous_terre() else "bas"
+	elif not etat_depart.is_empty():
+		heros.position = point_de_reapparition()
+	# (sinon : une partie neuve, il reste au point de départ « @ »)
+	_passage_arme = case_de(heros.position) != _case_entree and \
+		heros.position.distance_to(pied_de(_case_entree)) > CASE * 1.5
+
+
+## Devant l'entrée : une case au-dessus de l'ouverture dans la grotte, une case en dessous dehors.
+func point_d_arrivee() -> Vector2:
+	return pied_de(_case_entree) + Vector2(0, -CASE if sous_terre() else CASE)
+
+
+## Le passage : il faut s'être éloigné de plus d'une case de l'entrée, puis marcher dans l'ouverture.
+func _surveiller_entree() -> void:
+	if _case_entree.x < 0 or _heros == null or not EtatJoueur.en_vie:
+		return
+	var case := case_de(_heros.position)
+	if not _passage_arme:
+		_passage_arme = _heros.position.distance_to(pied_de(_case_entree)) > CASE * 1.5
+	elif case == _case_entree and not _heros.est_perche() and not _heros.dans_cabane():
+		_passage_arme = false
+		passage.emit(ZONES[nom].entree_vers)
 
 
 ## La mort (appelée par la scène principale, écran noir) : les objets perdus vont dans un baluchon au lieu
-## de la mort (l'ancien baluchon est perdu), le héros revient au dernier feu, puis on sauvegarde.
+## de la mort (l'ancien baluchon est perdu, même s'il était dans l'autre zone), puis le héros se remet.
+## Ensuite la scène principale change de zone si le dernier feu est ailleurs, et appelle revenir_au_feu.
 ## Fiche : docs/fiches/mort_reapparition.md
 func mourir() -> void:
 	var laisse := EtatJoueur.vider_sac_a_la_mort()
 	if is_instance_valid(_baluchon):
 		_baluchon.queue_free()
 	_baluchon = null
+	for autre in Sauvegarde.zones.values():   # un seul baluchon dans tout le monde
+		autre.erase("baluchon")
 	if not laisse.is_empty():
 		_baluchon = Baluchon.new(laisse)
 		_placer(_baluchon, _heros.position)
+	EtatJoueur.reapparaitre()
+
+
+## Après la mort : le héros revient au dernier feu (de cette zone), puis on sauvegarde.
+func revenir_au_feu() -> void:
 	_heros.position = point_de_reapparition()
 	_heros.velocity = Vector2.ZERO
-	EtatJoueur.reapparaitre()
 	sauvegarder()   # sinon, en quittant le jeu, on retrouverait la partie d'avant la mort
 
 
@@ -193,14 +260,16 @@ func point_de_reapparition() -> Vector2:
 	if is_instance_valid(cabane) and cabane.finie():
 		return cabane.porte()
 	for feu in get_tree().get_nodes_in_group("feux"):
-		if feu.identifiant == EtatJoueur.dernier_feu:
+		if feu.identifiant == EtatJoueur.dernier_feu and EtatJoueur.zone_feu == nom:
 			return feu.position + Vector2(0, 14)
 	return _depart
 
 
-## Sauvegarde des feux (et de la mort) : rassemble tout et l'écrit. Une reprise plus ancienne ne sert plus.
+## Sauvegarde des feux (et de la mort) : l'état de cette zone, celui des autres (gardé en mémoire), le joueur
+## et l'heure. Une reprise plus ancienne ne sert plus.
 func sauvegarder() -> void:
-	Sauvegarde.ecrire(_rassembler())
+	Sauvegarde.zones[nom] = etat_zone()
+	Sauvegarde.ecrire(Sauvegarde.partie(nom))
 	Sauvegarde.effacer_reprise()
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 
@@ -211,13 +280,15 @@ func sauvegarder() -> void:
 func sauvegarder_reprise() -> void:
 	if _heros == null or not EtatJoueur.en_vie:
 		return
-	var donnees := _rassembler()
+	Sauvegarde.zones[nom] = etat_zone()
+	var donnees := Sauvegarde.partie(nom)
 	donnees["heros"] = {"x": _heros.position.x, "y": _heros.position.y}
 	Sauvegarde.ecrire(donnees, Sauvegarde.CHEMIN_REPRISE)
 
 
-## Rassemble tout ce qui doit être gardé (joueur, heure, feux, objets récoltés, baluchon).
-func _rassembler() -> Dictionary:
+## Tout ce qui doit être gardé de cette zone (feux, objets récoltés, baluchon…), et quand on l'a quittée.
+## Une copie : elle ne bouge plus quand la zone change (ni quand elle disparaît).
+func etat_zone() -> Dictionary:
 	var feux := {}
 	for feu in get_tree().get_nodes_in_group("feux"):
 		feux[feu.identifiant] = feu.etat()
@@ -263,9 +334,7 @@ func _rassembler() -> Dictionary:
 	if is_instance_valid(_baluchon):
 		baluchon = {"x": _baluchon.position.x, "y": _baluchon.position.y, "contenu": _baluchon.contenu}
 	return {
-		"version": 1,
-		"joueur": EtatJoueur.vers_dict(),
-		"temps": {"secondes": Temps.secondes, "total": Temps.total},
+		"quitte_a": Temps.total,
 		"feux": feux,
 		"recoltes": recoltes,
 		"baluchon": baluchon,
@@ -278,16 +347,15 @@ func _rassembler() -> Dictionary:
 		"fleches": fleches,
 		"pieges": pieges,
 		"cabane": la_cabane,
-	}
+	}.duplicate(true)
 
 
-## Reprend la partie sauvegardée : le héros repart du dernier feu (ou de là où il était, pour une reprise).
+## Remet la zone dans l'état gardé (le joueur et l'heure, eux, sont remis par la scène principale).
+## Les feux laissés allumés ont continué de brûler pendant qu'on était ailleurs.
 func _charger(donnees: Dictionary) -> void:
 	if donnees.is_empty():
 		return
-	EtatJoueur.depuis_dict(donnees.get("joueur", {}))
-	Temps.secondes = float(donnees.get("temps", {}).get("secondes", 0.0))
-	Temps.total = float(donnees.get("temps", {}).get("total", 0.0))
+	var absent := maxf(Temps.total - float(donnees.get("quitte_a", Temps.total)), 0.0)
 	for pose in donnees.get("poses", []):   # avant les feux : un feu posé reprend ensuite son état
 		poser(pose.id, Vector2i(int(pose.x), int(pose.y)))
 	var rochers: Dictionary = donnees.get("rochers", {})
@@ -323,6 +391,7 @@ func _charger(donnees: Dictionary) -> void:
 	for feu in get_tree().get_nodes_in_group("feux"):
 		if feux.has(feu.identifiant):
 			feu.restaurer(feux[feu.identifiant])
+			feu.passer_temps(absent)
 	var recoltes: Dictionary = donnees.get("recoltes", {})
 	for objet in get_tree().get_nodes_in_group("recoltables"):
 		if recoltes.has(objet.identifiant()):
@@ -334,16 +403,14 @@ func _charger(donnees: Dictionary) -> void:
 			objet.quantite = int(objet.quantite)
 		_baluchon = Baluchon.new(contenu)
 		_placer(_baluchon, Vector2(baluchon.x, baluchon.y))
-	var place = donnees.get("heros")   # seulement dans une reprise
-	if place is Dictionary:
-		_heros.position = Vector2(float(place.x), float(place.y))
-	else:
-		_heros.position = point_de_reapparition()
+	if is_instance_valid(cabane):
+		cabane.passer_temps(absent)
 
 
 ## Menu : la caméra va et vient lentement d'un bord à l'autre de la carte (un aller-retour en 2 minutes),
 ## en ondulant un peu de haut en bas.
 func _process(_delta: float) -> void:
+	_surveiller_entree()
 	if _camera_decor == null:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
@@ -628,9 +695,10 @@ func _preparer_chemins() -> void:
 
 
 func _lire_carte() -> void:
-	var texte := FileAccess.get_file_as_string(CHEMIN)
+	var texte := FileAccess.get_file_as_string(ZONES[nom].carte)
 	for ligne in texte.split("\n"):
-		if ligne.strip_edges() != "" and not ligne.begins_with("#"):
+		# Commentaire : « # » suivi d'une espace (les lignes de roche de la grotte, elles, commencent par « # »).
+		if ligne.strip_edges() != "" and not ligne.begins_with("# "):
 			carte.append(ligne.strip_edges())
 
 

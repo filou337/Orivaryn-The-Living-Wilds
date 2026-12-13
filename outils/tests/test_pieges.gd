@@ -213,7 +213,7 @@ func _process(_d) -> bool:
 		if dt == 80:
 			print("10. repris : collets au sac ", e.quantite("collet"), "  pièges ", pieges().map(func(x): return x.id))
 			z.sauvegarder()
-			var d = load("res://scripts/monde/sauvegarde.gd").lire()
+			var d = load("res://scripts/monde/sauvegarde.gd").lire_zone()
 			print("    sauvegarde : ", d.get("pieges", []).map(func(x): return [x.id, x.declenche, x.appat]))
 			quit()
 	return false

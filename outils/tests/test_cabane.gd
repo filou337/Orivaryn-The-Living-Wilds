@@ -160,7 +160,7 @@ func _process(_d) -> bool:
 			panneau._appuyer("Dormir")
 		if dt == 240:
 			print("   après : phase ", T.phase, "  faim ", snapped(e.faim, 0.1), " (65)  soif ", snapped(e.soif, 0.1), " (55)  vie ", snapped(e.vie, 0.1), " (70)")
-			var s = load("res://scripts/monde/sauvegarde.gd").lire()
+			var s = load("res://scripts/monde/sauvegarde.gd").lire_zone()
 			print("   sauvegarde : cabane ", s.get("cabane", {}).get("etape"), "  coffre ", s.get("cabane", {}).get("coffre", []).filter(func(p): return not p.is_empty()).size(), " place(s)")
 			suivante(); return false
 	# 7. La cheminée : bâtie à la hache depuis le sac ; dedans, allumer le feu ; fumée ; allumer une torche.

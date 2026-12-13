@@ -6,8 +6,18 @@ class_name Sauvegarde
 ## Un second fichier, la « reprise » (user://reprise.json), est écrit quand le téléphone interrompt le jeu
 ## ou quand on ferme la fenêtre : il garde aussi la place du héros, et ne sert qu'une fois (effacé une fois relu).
 
+##
+## Format (version 2) : le joueur, l'heure, la zone où est le héros, et l'état de chaque zone à part
+## ({"version": 2, "joueur", "temps", "zone_actuelle", "zones": {"lisiere": {…}, "gueule": {…}}}).
+## L'ancien format (version 1, une seule zone) se relit comme la Lisière. Fiche docs/fiches/passage_grotte.md
+
 const CHEMIN := "user://sauvegarde.json"
 const CHEMIN_REPRISE := "user://reprise.json"
+## Ce qui n'appartient à aucune zone dans un fichier de version 1.
+const CLES_GLOBALES := ["version", "joueur", "temps", "heros", "zone_actuelle", "zones"]
+
+## L'état de chaque zone, gardé en mémoire pendant la partie (celle qu'on a quittée attend ici qu'on revienne).
+static var zones := {}
 
 
 static func existe(chemin := CHEMIN) -> bool:
@@ -43,6 +53,38 @@ static func ecrire_difficulte(difficulte: String) -> void:
 			ecrire(donnees, chemin)
 
 
+## Retient l'état des zones d'une partie lue (version 1 : tout est la Lisière) ; une partie vide efface tout.
+static func memoriser(donnees: Dictionary) -> void:
+	zones = {}
+	if donnees.has("zones"):
+		zones = donnees.zones.duplicate(true)
+	elif not donnees.is_empty():
+		var lisiere := {}
+		for cle in donnees:
+			if not cle in CLES_GLOBALES:
+				lisiere[cle] = donnees[cle]
+		zones["lisiere"] = lisiere
+
+
+## La partie complète à écrire : le joueur, l'heure, la zone où est le héros et toutes les zones.
+static func partie(zone_actuelle: String) -> Dictionary:
+	return {
+		"version": 2,
+		"joueur": EtatJoueur.vers_dict(),
+		"temps": {"secondes": Temps.secondes, "total": Temps.total},
+		"zone_actuelle": zone_actuelle,
+		"zones": zones,
+	}
+
+
+## L'état d'une zone dans un fichier (pour les tests et les vérifications), quel que soit son format.
+static func lire_zone(nom := "lisiere", chemin := CHEMIN) -> Dictionary:
+	var donnees := lire(chemin)
+	if donnees.has("zones"):
+		return donnees.zones.get(nom, {})
+	return donnees if nom == "lisiere" else {}
+
+
 static func lire(chemin := CHEMIN) -> Dictionary:
 	var lu = JSON.parse_string(FileAccess.get_file_as_string(chemin))
 	return lu if lu is Dictionary else {}
@@ -62,6 +104,7 @@ static func effacer_reprise() -> void:
 static func nouvelle_partie(arbre: SceneTree, difficulte := "") -> void:
 	effacer()
 	effacer_reprise()
+	zones = {}
 	EtatJoueur.reinitialiser()
 	if difficulte != "":
 		EtatJoueur.difficulte = difficulte

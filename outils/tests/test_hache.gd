@@ -72,7 +72,7 @@ func _process(_d) -> bool:
 	if etape == 4:
 		if dt == 1:
 			z.sauvegarder()
-			var d = load("res://scripts/monde/sauvegarde.gd").lire()
+			var d = load("res://scripts/monde/sauvegarde.gd").lire_zone()
 			print("4. sauvegarde arbres : ", d.get("arbres"))
 			T.total += 3.1 * T.duree_jour()
 		if dt == 5:

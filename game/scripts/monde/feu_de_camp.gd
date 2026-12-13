@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 	# Halo : seulement la nuit, qui vacille un peu, et rétrécit quand le feu faiblit.
 	_lumiere.enabled = allume
 	_lumiere.texture_scale = portee() * 2.0 / 64.0
-	_lumiere.energy = Temps.facteur_nuit * (0.9 + 0.1 * sin(_temps * 9.0))
+	_lumiere.energy = Temps.obscurite() * (0.9 + 0.1 * sin(_temps * 9.0))
 	_animer_particules(delta)
 	queue_redraw()
 
@@ -113,6 +113,7 @@ func interagir() -> void:
 		EtatJoueur.message.emit("+1 bois au feu", SABLE)
 	_mettre_a_jour_aspect()
 	EtatJoueur.dernier_feu = identifiant
+	EtatJoueur.zone_feu = zone.nom   # le dernier feu peut être dans la Lisière ou dans la Gueule
 	zone.sauvegarder()
 
 
@@ -136,6 +137,16 @@ func restaurer(donnees: Dictionary) -> void:
 	allume = donnees.get("allume", false)
 	combustible = float(donnees.get("combustible", 0.0))
 	_mettre_a_jour_aspect()
+
+
+## Le temps a passé sans lui (le héros était dans l'autre zone) : il a brûlé d'autant.
+func passer_temps(secondes: float) -> void:
+	if allume:
+		combustible -= secondes
+		if combustible <= 0.0:
+			combustible = 0.0
+			allume = false
+		_mettre_a_jour_aspect()
 
 
 ## Combien de temps il brûle, plein. Posé sur le plancher de la cabane, abrité du vent : plus longtemps

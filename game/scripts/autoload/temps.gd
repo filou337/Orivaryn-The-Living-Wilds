@@ -16,6 +16,8 @@ var phase := "jour"
 var facteur_nuit := 0.0
 ## Teinte chaude du crépuscule et de l'aube : 0 = aucune, 1 = au plus fort.
 var chaleur := 0.0
+## Vrai quand le héros est sous terre (la Gueule) : il y fait toujours sombre. Réglé par la zone.
+var sous_terre := false
 
 
 func _ready() -> void:
@@ -56,6 +58,12 @@ func _process(delta: float) -> void:
 func duree_jour() -> float:
 	return Reglages.val("temps", "jour_s") + Reglages.val("temps", "crepuscule_s") \
 		+ Reglages.val("temps", "nuit_s") + Reglages.val("temps", "aube_s")
+
+
+## Combien il fait sombre là où est le héros : comme facteur_nuit dehors, toujours 1 sous terre.
+## Sert aux lumières (feu, torche) et aux cheveux de nuit du héros.
+func obscurite() -> float:
+	return 1.0 if sous_terre else facteur_nuit
 
 
 func est_nuit() -> bool:

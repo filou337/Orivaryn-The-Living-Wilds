@@ -163,7 +163,7 @@ func _process(_d) -> bool:
 			h.get_parent().add_child(load("res://scripts/monde/fleche_plantee.gd").nouvelle(h.position + Vector2(20, 0), T.total + 100.0))
 		if dt == 62:
 			z.sauvegarder()
-			var d = load("res://scripts/monde/sauvegarde.gd").lire()
+			var d = load("res://scripts/monde/sauvegarde.gd").lire_zone()
 			print("6. sauvegarde : flèches ", d.get("fleches", []).size(), " (", get_nodes_in_group("fleches").size(), " au sol)")
 			capture("arc_hud")
 			quit()

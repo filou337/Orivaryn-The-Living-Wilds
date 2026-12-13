@@ -41,6 +41,8 @@ var en_vie := true
 var pres_du_feu := false
 ## Identifiant du dernier feu allume ou nourri : on y reapparait. "" : aucun (on reapparait au depart).
 var dernier_feu := ""
+## La zone de ce dernier feu ("lisiere" ou "gueule"). Fiche docs/fiches/passage_grotte.md
+var zone_feu := "lisiere"
 ## Malus apres la mort : la vie maximale est reduite, puis remonte a 100 pendant malus_duree secondes.
 var vie_max := JAUGE_MAX
 var malus_reste := 0.0
@@ -218,6 +220,7 @@ func reinitialiser() -> void:
 	vie_max = JAUGE_MAX
 	malus_reste = 0.0
 	dernier_feu = ""
+	zone_feu = "lisiere"
 	en_vie = true
 	for i in sac.size():
 		sac[i] = {}
@@ -227,7 +230,7 @@ func reinitialiser() -> void:
 
 ## Pour la sauvegarde.
 func vers_dict() -> Dictionary:
-	return {"difficulte": difficulte, "vie": vie, "faim": faim, "soif": soif, "malade": malade, "sac": sac, "mains": mains, "dernier_feu": dernier_feu,
+	return {"difficulte": difficulte, "vie": vie, "faim": faim, "soif": soif, "malade": malade, "sac": sac, "mains": mains, "dernier_feu": dernier_feu, "zone_feu": zone_feu,
 		"vie_max": vie_max, "malus_reste": malus_reste, "malus_duree": malus_duree, "malus_vie_depart": malus_vie_depart}
 
 
@@ -237,6 +240,7 @@ func depuis_dict(donnees: Dictionary) -> void:
 	soif = float(donnees.get("soif", JAUGE_MAX))
 	malade = float(donnees.get("malade", 0.0))
 	dernier_feu = donnees.get("dernier_feu", "")
+	zone_feu = donnees.get("zone_feu", "lisiere")
 	difficulte = donnees.get("difficulte", Reglages.difficulte_depart())
 	vie_max = float(donnees.get("vie_max", JAUGE_MAX))
 	malus_reste = float(donnees.get("malus_reste", 0.0))

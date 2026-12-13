@@ -137,8 +137,8 @@ func _process(_d) -> bool:
 			var feux = get_nodes_in_group("feux").filter(func(x): return x.pose)
 			print("   feu posé : ", feux.size(), "  dans le sac ", e.quantite("feu_de_camp"))
 			z.sauvegarder()
-			var d = root.get_node("Sauvegarde").lire() if root.has_node("Sauvegarde") else null
-			if d == null: d = load("res://scripts/monde/sauvegarde.gd").lire()
+			var d = root.get_node("Sauvegarde").lire_zone() if root.has_node("Sauvegarde") else null
+			if d == null: d = load("res://scripts/monde/sauvegarde.gd").lire_zone()
 			print("   sauvegarde poses : ", d.get("poses"))
 			suivante()
 			return false

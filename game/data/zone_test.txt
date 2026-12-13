@@ -15,15 +15,17 @@
 #   m  muret de l'ancien enclos (bloque)    Y  troupeau de moutons, dans l'enclos (fiche docs/fiches/mouton.md)
 #   M  cachette de Mitis (la créature cachée)
 #   A  arbre-refuge (on y grimpe pour échapper à Mitis)
+#   E  entrée de la Gueule (la case de l'ouverture ; l'amas rocheux prend aussi la case de gauche,
+#      celle de droite et les 3 du dessus : laisser ces 5 cases en herbe « . »). Fiche docs/fiches/passage_grotte.md
 #   @  départ du héros
 # Les lignes qui commencent par # sont ignorées. Toutes les lignes de carte doivent avoir la même longueur.
 TTtTtTtTtTtTtTtTtTtTtTtTtTtTt~~~TpPpPpPP
 T...........t..........R.....~~~.......P
 T..O....T.........B.....W...r~~~...P...P
-T.....R.hhh....L....u....p..S~~~r......P
-T..t.....hh..........X.....T..n~~..P.M.P
+T.....R.hhh....L....u....p..S~~~r....E.P
+T..t.....hh..........X.....T..n~~..P...P
 T...c.....t.....O....=.......r~~~r...R.P
-T....T........G...R........P.r~~~......P
+T....T........G...R........P.r~~~.....MP
 T.........F.@......b..........~o~S.....P
 T..R.....c..............p...Tr~~~...u..P
 T......t......u..L..A....X....r~~~p....P
