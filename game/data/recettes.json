@@ -33,6 +33,8 @@
 	"au_feu": [
 		{"cru": "viande_crue", "nombre": 1, "donne": "viande_grillee"},
 		{"cru": "champignon", "nombre": 2, "donne": "champignons_grilles"},
+		{"cru": "pied_pale", "nombre": 2, "donne": "champignons_grilles"},
+		{"cru": "luisant", "nombre": 2, "donne": "luisant_grille"},
 		{"cru": "baie", "nombre": 3, "donne": "baies_cuites"},
 		{"cru": "ver", "nombre": 1, "donne": "ver_grille"}
 	]

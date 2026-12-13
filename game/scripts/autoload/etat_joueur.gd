@@ -120,14 +120,15 @@ func est_affaibli() -> bool:
 
 
 ## Une gorgee d'eau de riviere. Petit risque de tomber malade (selon la difficulte).
-func boire() -> void:
+## propre : l'eau froide et claire d'un bassin de la Gueule, sans aucun risque (fiche docs/fiches/gueule.md).
+func boire(propre := false) -> void:
 	if soif >= JAUGE_MAX:
 		message.emit("Plus soif", PAPIER)
 		return
 	var gorgee := _r("gorgee_soif")
 	modifier_jauges(0.0, 0.0, gorgee)
 	message.emit("+%d soif" % int(gorgee), PAPIER)
-	if randf() < Reglages.difficulte("risque_eau"):
+	if not propre and randf() < Reglages.difficulte("risque_eau"):
 		tomber_malade()
 
 
@@ -146,6 +147,9 @@ func est_mangeable(id: String) -> bool:
 func manger(id: String) -> bool:
 	if not est_mangeable(id) or not retirer_objet(id, 1):
 		return false
+	if Reglages.objet(id).get("toxique", false):
+		tomber_malade()   # le luisant : toujours malade, et il ne nourrit pas (fiche docs/fiches/gueule.md)
+		return true
 	var nourrit: Dictionary = Reglages.objet(id).nourrit
 	modifier_jauges(float(nourrit.get("vie", 0)), float(nourrit.get("faim", 0)), float(nourrit.get("soif", 0)))
 	var texte := "+%d faim" % int(nourrit.get("faim", 0))
@@ -368,12 +372,13 @@ func gourde_a_remplir() -> bool:
 
 
 ## Remplit la gourde à la rivière : l'eau de la rivière n'est pas bouillie (toute l'eau redevient non bouillie).
-func remplir_gourde() -> bool:
+## propre : à un bassin de la Gueule, l'eau est propre : la gourde compte comme bouillie (fiche docs/fiches/gueule.md).
+func remplir_gourde(propre := false) -> bool:
 	if not gourde_a_remplir():
 		return false
 	var gourde := sac[place_gourde()]
 	gourde["eau"] = int(_rc("gorgees_gourde"))
-	gourde["bouillie"] = false
+	gourde["bouillie"] = propre
 	message.emit("Gourde remplie", PAPIER)
 	inventaire_change.emit()
 	return true

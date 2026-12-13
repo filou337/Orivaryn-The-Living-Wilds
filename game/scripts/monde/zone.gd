@@ -171,6 +171,10 @@ func _ready() -> void:
 					_placer(mitis, pied)
 				"@":
 					depart = pied
+				"k":
+					_placer(ChampignonGrotte.new("pied_pale"), pied)   # fiche docs/fiches/gueule.md
+				"l":
+					_placer(ChampignonGrotte.new("luisant"), pied)
 				"*":
 					_placer(Lucioles.new(), pied)   # une nuée de lucioles farouches (fiche docs/fiches/gueule.md)
 				"i":

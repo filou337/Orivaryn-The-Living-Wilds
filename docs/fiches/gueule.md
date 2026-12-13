@@ -92,3 +92,6 @@ Aucune.
 - 2026-12-13 : grande ; presque noir sans lumière, avec lucioles farouches et bassins qui luisent ; eau, pierre
   et silex, deux champignons (comestible et toxique luisant) ; Mitis y dort le jour, le bruit la réveille.
 - 2026-12-13 : plan validé tel quel ; noms pied-pâle et luisant ; le luisant reste toxique, même grillé.
+- 2026-12-14 (étape 3) : le luisant rend toujours malade et ne nourrit pas, cru ou grillé (2 luisants → 1 luisant
+  grillé, toujours toxique) ; 2 pieds-pâles grillés → 1 « champignons grillés », comme à la surface ; on en cueille
+  2 par touffe ; l'eau d'un bassin est propre, bue directement ou mise en gourde (la gourde compte comme bouillie).

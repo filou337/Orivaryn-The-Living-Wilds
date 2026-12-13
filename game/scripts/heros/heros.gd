@@ -358,10 +358,10 @@ func _physics_process(delta: float) -> void:
 			_cible.call("interagir")
 		elif _point_eau != Vector2.INF and EtatJoueur.gourde_a_remplir():
 			# Appui court : boire (ou remplir la gourde si on n'a plus soif) ; tenir : remplir la gourde.
-			_commencer_maintien(self, Reglages.val("cuisine", "remplir_s"), EtatJoueur.remplir_gourde)
+			_commencer_maintien(self, Reglages.val("cuisine", "remplir_s"), EtatJoueur.remplir_gourde.bind(eau_propre()))
 		elif _point_eau != Vector2.INF:
 			_ramasse = DUREE_RAMASSE   # on se baisse pour boire
-			EtatJoueur.boire()
+			EtatJoueur.boire(eau_propre())
 		elif EtatJoueur.tient("pelle"):
 			_commencer_fosse()
 
@@ -499,9 +499,15 @@ func _maintenir(delta: float) -> void:
 ## Appui court à la rivière, avec une gourde à remplir : on boit, ou, si on n'a plus soif, la gourde se remplit.
 func interagir() -> void:
 	if EtatJoueur.soif >= EtatJoueur.JAUGE_MAX - 1.0:   # (elle baisse un peu à chaque instant)
-		EtatJoueur.remplir_gourde()
+		EtatJoueur.remplir_gourde(eau_propre())
 	else:
-		EtatJoueur.boire()
+		EtatJoueur.boire(eau_propre())
+
+
+## L'eau devant lui est-elle propre ? Oui sous terre : les bassins de la Gueule sont froids et clairs
+## (fiche docs/fiches/gueule.md) ; la rivière, elle, peut rendre malade.
+func eau_propre() -> bool:
+	return zone != null and zone.sous_terre()
 
 
 # --- Au feu : torche, cuisson, gourde (fiche docs/fiches/cuisine_soins.md) ----------------------------------------
