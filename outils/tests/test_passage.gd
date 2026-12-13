@@ -55,8 +55,8 @@ func marcher(dt: int, debut: int) -> void:
 	elif marche == "entre" and current_scene._en_passage:
 		Input.action_release(vers); marche = "fait"
 
-## Toutes les cases de sol de la carte se rejoignent à pied depuis l'ouverture (la roche, l'eau, les rochers et le
-## silex bloquent ; on voit les rochers sans passer à travers).
+## Toutes les cases de sol de la carte se rejoignent à pied depuis l'ouverture (la roche, l'eau, les stalagmites, les
+## rochers et le silex bloquent ; on voit les rochers sans passer à travers).
 func cases_isolees(z) -> int:
 	var depart: Vector2i = z._case_entree
 	var vu := {depart: true}
@@ -68,7 +68,7 @@ func cases_isolees(z) -> int:
 			if n.y < 0 or n.y >= z.carte.size() or n.x < 0 or n.x >= z.largeur() or vu.has(n):
 				continue
 			var l: String = z.carte[n.y][n.x]
-			if l in ["#", "~"]:
+			if l in ["#", "~", "i", "I"]:   # roche, eau, stalagmites
 				continue
 			vu[n] = true
 			if not l in ["R", "X"]:
@@ -76,7 +76,7 @@ func cases_isolees(z) -> int:
 	var isolees := 0
 	for y in z.carte.size():
 		for x in z.largeur():
-			if z.carte[y][x] in [".", "c"] and not vu.has(Vector2i(x, y)):
+			if z.carte[y][x] in [".", "c", "*", "%"] and not vu.has(Vector2i(x, y)):
 				isolees += 1
 	return isolees
 

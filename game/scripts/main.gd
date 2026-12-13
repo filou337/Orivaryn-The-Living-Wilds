@@ -7,9 +7,9 @@ extends Node2D
 const TEINTE_NUIT := Color(0.38, 0.44, 0.64)
 ## Teinte chaude du crépuscule et de l'aube (vers l'abricot).
 const TEINTE_CHAUDE := Color(1.0, 0.78, 0.58)
-## Teinte sous terre, de jour comme de nuit : très sombre (provisoire : l'obscurité de la Gueule viendra
-## avec son décor, étape 2 de docs/fiches/gueule.md).
-const TEINTE_GROTTE := Color(0.16, 0.18, 0.26)
+## Teinte sous terre, de jour comme de nuit : presque noir (fiche docs/fiches/gueule.md) ; on n'y voit que ce
+## qu'éclairent les lumières (halo du héros, torche, feu, lucioles, bassins qui luisent, jour par l'ouverture).
+const TEINTE_GROTTE := Color(0.05, 0.05, 0.08)
 ## Durée de chaque moitié du fondu du passage (s'assombrir, se rallumer).
 const FONDU_PASSAGE_S := 0.5
 

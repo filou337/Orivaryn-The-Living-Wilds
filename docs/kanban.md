@@ -32,7 +32,7 @@ Une seule tâche par session, choisie la veille.
 ## Prochaines (la Gueule, décidées le 2026-12-13, fiches passage_grotte.md et gueule.md validées)
 
 - [x] Étape 1 : le passage surface ↔ grotte, l'entrée, le plan de la Gueule (2026-12-13)
-- [ ] Étape 2 : le décor (sol, parois en 3/4, stalagmites, ouverture vue de dedans) et l'obscurité (halo, lucioles farouches, bassins qui luisent)
+- [x] Étape 2 (2026-12-13) : le décor (sol, parois en 3/4, stalagmites, ouverture vue de dedans) et l'obscurité (halo, lucioles farouches, bassins qui luisent)
 - [ ] Étape 3 : ce qu'on y trouve (bassins à boire, silex, pied-pâle, luisant)
 - [ ] Étape 4 : Mitis dort dans la Gueule le jour, le bruit la réveille, elle passe au crépuscule et à l'aube, elle suit le héros
 

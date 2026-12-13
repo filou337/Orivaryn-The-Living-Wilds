@@ -80,6 +80,7 @@ func _ready() -> void:
 	add_child(murs)
 
 	var depart := Vector2(taille() / 2)
+	var bords_luisants: Array[Vector2i] = []
 	for y in carte.size():
 		for x in carte[y].length():
 			var pied := Vector2(x * CASE + 8, y * CASE + 14)  # là où « posent les pieds » d'un objet
@@ -170,6 +171,14 @@ func _ready() -> void:
 					_placer(mitis, pied)
 				"@":
 					depart = pied
+				"*":
+					_placer(Lucioles.new(), pied)   # une nuée de lucioles farouches (fiche docs/fiches/gueule.md)
+				"i":
+					_placer(Stalagmite.new(false), pied)
+				"I":
+					_placer(Stalagmite.new(true), pied)
+				"%":
+					bords_luisants.append(Vector2i(x, y))   # le bassin qui touche cette case luit (voir plus bas)
 				"E":
 					# L'entrée de la Gueule (fiche docs/fiches/passage_grotte.md). Dehors : un amas rocheux de 3 × 2 cases,
 					# l'ouverture en bas au milieu ; les 5 autres cases bloquent. Dedans : l'ouverture dans le mur du bas.
@@ -178,6 +187,10 @@ func _ready() -> void:
 					if not sous_terre():
 						for case in [Vector2i(x - 1, y), Vector2i(x + 1, y), Vector2i(x - 1, y - 1), Vector2i(x, y - 1), Vector2i(x + 1, y - 1)]:
 							_ajouter_mur(murs, Rect2(case.x * CASE, case.y * CASE, CASE, CASE))
+	for bord in bords_luisants:
+		var bassin := _bassin_touchant(bord)
+		if not bassin.is_empty():
+			_sol.add_child(BassinLuisant.new(bassin))
 	for i in 0 if sous_terre() else 2:  # deux groupes d'oiseaux au plus en même temps (aucun sous terre)
 		var groupe := GroupeOiseaux.new()
 		groupe.zone = self
@@ -447,7 +460,7 @@ func est_praticable(position_px: Vector2) -> bool:
 		return false  # les murs de la cabane
 	if _liberees.has(case_de(position_px)):
 		return true   # rocher cassé, souche arrachée
-	return not lettre(position_px) in ["#", "~", "A", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F", "m"]
+	return not lettre(position_px) in ["#", "~", "A", "T", "t", "B", "b", "P", "p", "S", "s", "R", "G", "X", "=", "&", "g", "n", "o", "u", "F", "m", "i", "I"]
 
 
 ## La case (sur la grille de la carte) qui contient ce point.
@@ -707,6 +720,23 @@ func _placer_arbre(espece: String, taille_arbre: String, pied: Vector2, coupable
 	var arbre := Arbre.new(espece, taille_arbre)
 	arbre.coupable = coupable
 	_placer(arbre, pied)
+
+
+## Les cases d'eau (« ~ ») du bassin qui touche cette case : on part des voisines et on s'étend d'eau en eau.
+func _bassin_touchant(bord: Vector2i) -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	var pile: Array[Vector2i] = [bord]
+	var vu := {bord: true}
+	while not pile.is_empty():
+		var c: Vector2i = pile.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if vu.has(n) or n.y < 0 or n.y >= carte.size() or n.x < 0 or n.x >= largeur() or carte[n.y][n.x] != "~":
+				continue
+			vu[n] = true
+			cases.append(n)
+			pile.append(n)
+	return cases
 
 
 func _placer(objet: Node2D, pied: Vector2) -> void:

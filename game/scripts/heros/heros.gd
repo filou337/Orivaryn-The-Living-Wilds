@@ -87,6 +87,7 @@ var _refuge_reste := 0.0               # temps restant de la montée ou de la de
 # Torche (fiche docs/fiches/torche.md, réglages : section "torche" de reglages.json)
 var _torches := {}                     # main → Sprite2D : la torche dessinée dans sa main
 var _lumiere_torche: PointLight2D      # le halo de la torche allumée
+var _halo_grotte: PointLight2D         # sous terre : un tout petit halo autour de lui, même sans lumière (fiche gueule.md)
 # Maintien d'Action sur un feu ou un établi : appui court = interagir() ; appui long (cercle) = _maintien_long.
 # Feu allumé : allumer une torche ; feu posé éteint, établi : démonter (fiches torche.md, etabli.md).
 var _maintien: Node2D                  # ce sur quoi on tient Action (null : rien)
@@ -173,6 +174,14 @@ func _ready() -> void:
 	_lumiere_torche.texture = FeuDeCamp._texture_halo()
 	_lumiere_torche.color = Color("F0BE86")
 	add_child(_lumiere_torche)
+	# Sous terre, sans lumière, on voit à peine ses pieds et les murs tout proches (environ 1 case).
+	_halo_grotte = PointLight2D.new()
+	_halo_grotte.texture = FeuDeCamp._texture_halo()
+	_halo_grotte.color = Color("DBC8B0")
+	_halo_grotte.texture_scale = 1.6 * 16.0 * 2.0 / 64.0   # la lumière s'annule à 1,6 case : bien visible sur 1 case
+	_halo_grotte.energy = 0.6
+	_halo_grotte.position = Vector2(0, -6)
+	add_child(_halo_grotte)
 	# Indications : top_level = position indépendante du héros ; z_index élevé = toujours par-dessus.
 	_indications = Node2D.new()
 	_indications.top_level = true
@@ -705,6 +714,7 @@ func _animer_torches() -> void:
 		var tenu_y := float(Reglages.objet(tenu.get("id", "")).get("tenu_y", 0))
 		torche.position = leve + Vector2(int(place[0]) - 11, -19 + tenu_y)
 		move_child(torche, 0 if place[1] else get_child_count() - 1)   # derrière ou devant les sprites du héros
+	_halo_grotte.enabled = Temps.sous_terre
 	var main_allumee := EtatJoueur.main_torche_allumee()
 	_lumiere_torche.enabled = main_allumee != "" and _cabane == null
 	if main_allumee == "":
@@ -894,6 +904,12 @@ func _animer(entree: Vector2, bouge: bool, court: bool) -> void:
 func _peut_dasher() -> bool:
 	return Input.is_action_just_pressed("dash") and _en_train_de_courir() \
 		and _dash_recharge <= 0.0 and _ramasse <= 0.0 and not dans_gue and not EtatJoueur.est_affaibli()
+
+
+## Un geste vif, qui fait s'éteindre les lucioles (fiche docs/fiches/gueule.md) : il court (ou dashe), ou il frappe
+## (frapper, casser une pierre, couper). Marcher, rouler ou récolter ne les effraie pas.
+func geste_vif() -> bool:
+	return EtatJoueur.en_course or _dash_reste > 0.0 or _frappe_reste > 0.0
 
 
 ## Course : Courir maintenu et une direction.

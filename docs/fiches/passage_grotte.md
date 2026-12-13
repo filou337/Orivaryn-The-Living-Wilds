@@ -72,3 +72,7 @@ Aucune.
   feu permis dans la grotte ; Mitis passe vraiment au crépuscule et à l'aube ; pas d'aide à l'orientation
   (la carte et la boussole viendront en V1).
 - 2026-12-13 : Mitis suit le héros dans la grotte si elle est proche ; sa cachette `M` devient l'entrée de la Gueule.
+- 2026-12-13 (après l'étape 1, validé par le porteur) : cachette provisoire de Mitis à 4 cases de l'arrivée (jusqu'à
+  l'étape 4) ; une cabane finie compte pour la réapparition si elle est dans la zone du dernier feu ; un dernier feu
+  démonté est oublié ; en revenant dans une zone, les bêtes sont à leur place de départ (la grotte sert de fuite) ;
+  sous terre, le héros a toujours ses cheveux de nuit ; l'entrée dessinée est gardée telle quelle.
