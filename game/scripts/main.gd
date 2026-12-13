@@ -9,6 +9,7 @@ const TEINTE_CHAUDE := Color(1.0, 0.78, 0.58)
 var _lumiere: CanvasModulate
 var _zone: Zone
 var _voile: ColorRect   # écran noir de la mort (provisoire)
+var _parametres: FenetreParametres
 
 
 func _ready() -> void:
@@ -33,7 +34,8 @@ func _ready() -> void:
 	_voile.set_anchors_preset(Control.PRESET_FULL_RECT)
 	interface.add_child(_voile)
 	# Ajoutée en dernier : dessinée par-dessus tout, et reçoit les touches avant les commandes tactiles.
-	interface.add_child(FenetreParametres.new())
+	_parametres = FenetreParametres.new()
+	interface.add_child(_parametres)
 	EtatJoueur.mort.connect(_mourir)
 
 
@@ -45,6 +47,20 @@ func _mourir() -> void:
 	fondu.tween_callback(_zone.mourir)
 	fondu.tween_interval(0.6)
 	fondu.tween_property(_voile, "color:a", 0.0, 1.0)
+
+
+## Le système prévient le jeu : on écrit la reprise quand le téléphone met le jeu en arrière-plan (appel, autre
+## appli) ou quand on ferme la fenêtre ; au retour, la reprise ne sert plus et le jeu attend en pause.
+## Fiche : docs/fiches/mort_reapparition.md (sauvegarde d'interruption)
+func _notification(quoi: int) -> void:
+	match quoi:
+		NOTIFICATION_APPLICATION_PAUSED:   # téléphone : le jeu passe en arrière-plan
+			_zone.sauvegarder_reprise()
+			_parametres.ouvrir()   # ouvrir les Paramètres met le jeu en pause
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_GO_BACK_REQUEST:   # fermer la fenêtre, touche Retour
+			_zone.sauvegarder_reprise()
+		NOTIFICATION_APPLICATION_RESUMED:   # téléphone : on revient dans le jeu, la partie continue
+			Sauvegarde.effacer_reprise()
 
 
 ## F9 (outil de test) : efface la sauvegarde et recommence une partie neuve.

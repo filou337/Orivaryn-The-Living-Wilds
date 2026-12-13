@@ -162,8 +162,12 @@ func _ready() -> void:
 	heros.zone = self
 	_monde.add_child(heros)
 	heros.limiter_camera(taille())
-	if Sauvegarde.existe():
-		_charger()
+	# La reprise (le jeu a été interrompu) passe avant la sauvegarde des feux ; elle ne sert qu'une fois.
+	if Sauvegarde.reprise_existe():
+		_charger(Sauvegarde.lire(Sauvegarde.CHEMIN_REPRISE))
+		Sauvegarde.effacer_reprise()
+	elif Sauvegarde.existe():
+		_charger(Sauvegarde.lire())
 
 
 ## La mort (appelée par la scène principale, écran noir) : les objets perdus vont dans un baluchon au lieu
@@ -194,8 +198,26 @@ func point_de_reapparition() -> Vector2:
 	return _depart
 
 
-## Rassemble tout ce qui doit être gardé (joueur, heure, feux, objets récoltés, baluchon) et l'écrit.
+## Sauvegarde des feux (et de la mort) : rassemble tout et l'écrit. Une reprise plus ancienne ne sert plus.
 func sauvegarder() -> void:
+	Sauvegarde.ecrire(_rassembler())
+	Sauvegarde.effacer_reprise()
+	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
+
+
+## Reprise (le téléphone interrompt le jeu, ou on ferme la fenêtre) : la même chose, plus la place du héros,
+## dans un fichier à part. Rien pendant la mort : c'est la sauvegarde de la mort qui comptera.
+## Fiche : docs/fiches/mort_reapparition.md (sauvegarde d'interruption)
+func sauvegarder_reprise() -> void:
+	if _heros == null or not EtatJoueur.en_vie:
+		return
+	var donnees := _rassembler()
+	donnees["heros"] = {"x": _heros.position.x, "y": _heros.position.y}
+	Sauvegarde.ecrire(donnees, Sauvegarde.CHEMIN_REPRISE)
+
+
+## Rassemble tout ce qui doit être gardé (joueur, heure, feux, objets récoltés, baluchon).
+func _rassembler() -> Dictionary:
 	var feux := {}
 	for feu in get_tree().get_nodes_in_group("feux"):
 		feux[feu.identifiant] = feu.etat()
@@ -240,7 +262,7 @@ func sauvegarder() -> void:
 	var baluchon = null
 	if is_instance_valid(_baluchon):
 		baluchon = {"x": _baluchon.position.x, "y": _baluchon.position.y, "contenu": _baluchon.contenu}
-	Sauvegarde.ecrire({
+	return {
 		"version": 1,
 		"joueur": EtatJoueur.vers_dict(),
 		"temps": {"secondes": Temps.secondes, "total": Temps.total},
@@ -256,13 +278,11 @@ func sauvegarder() -> void:
 		"fleches": fleches,
 		"pieges": pieges,
 		"cabane": la_cabane,
-	})
-	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
+	}
 
 
-## Reprend la partie sauvegardée : le héros repart du dernier feu.
-func _charger() -> void:
-	var donnees := Sauvegarde.lire()
+## Reprend la partie sauvegardée : le héros repart du dernier feu (ou de là où il était, pour une reprise).
+func _charger(donnees: Dictionary) -> void:
 	if donnees.is_empty():
 		return
 	EtatJoueur.depuis_dict(donnees.get("joueur", {}))
@@ -314,7 +334,11 @@ func _charger() -> void:
 			objet.quantite = int(objet.quantite)
 		_baluchon = Baluchon.new(contenu)
 		_placer(_baluchon, Vector2(baluchon.x, baluchon.y))
-	_heros.position = point_de_reapparition()
+	var place = donnees.get("heros")   # seulement dans une reprise
+	if place is Dictionary:
+		_heros.position = Vector2(float(place.x), float(place.y))
+	else:
+		_heros.position = point_de_reapparition()
 
 
 ## Menu : la caméra va et vient lentement d'un bord à l'autre de la carte (un aller-retour en 2 minutes),

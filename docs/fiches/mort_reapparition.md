@@ -36,5 +36,17 @@ sur le lieu de sa mort, à reprendre avant de mourir à nouveau.
   une nouvelle partie. Provisoire, en attendant le menu.
 - Le menu « Continuer / Nouvelle partie » viendra plus tard.
 
+## Sauvegarde d'interruption (validée le 2026-12-13)
+- Quand le **téléphone interrompt** le jeu (appel, autre appli, écran d'accueil) ou quand on **ferme la fenêtre** au PC
+  (croix, Alt+F4) : on écrit une **sauvegarde de reprise**, dans un fichier à part (`user://reprise.json`).
+- Elle garde tout ce que garde la sauvegarde normale, **et la position exacte du héros**. (Dans la cabane, c'est
+  devant la porte ; perché, c'est au pied de l'arbre. Les bêtes et Mitis, elles, reprennent leur place de départ.)
+- Au relancement (« Continuer »), on reprend **là où on était**, puis la reprise est **effacée** : elle ne sert qu'une fois.
+- La sauvegarde des feux ne change pas. Pas de téléport ni de triche : la reprise n'existe que pendant que le jeu
+  est en arrière-plan ou fermé.
+- Si on revient dans le jeu sans que le téléphone l'ait fermé, la reprise est effacée (la partie continue simplement),
+  et le jeu est **en pause** : les Paramètres sont ouverts, on reprend quand on veut.
+- Pendant la mort (écran noir), pas de reprise : c'est la sauvegarde de la mort qui compte.
+
 ## Questions ouvertes
 Aucune : propositions validées le 2026-12-06.

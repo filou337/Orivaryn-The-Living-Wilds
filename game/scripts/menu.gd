@@ -67,7 +67,7 @@ func _boutons() -> Array:
 			{"cle": "difficile", "nom": "Difficile"}, {"cle": "retour", "nom": "Retour"},
 		]
 	var liste := []
-	if Sauvegarde.existe():
+	if Sauvegarde.partie_existe():
 		liste.append({"cle": "continuer", "nom": "Continuer"})
 	liste.append({"cle": "nouvelle", "nom": "Nouvelle partie"})
 	liste.append({"cle": "parametres", "nom": "Paramètres"})
@@ -105,9 +105,9 @@ func _input(evenement: InputEvent) -> void:
 func _valider(cle: String) -> void:
 	match cle:
 		"continuer":
-			get_tree().change_scene_to_file("res://scenes/main.tscn")   # la zone relit la sauvegarde
+			get_tree().change_scene_to_file("res://scenes/main.tscn")   # la zone relit la reprise ou la sauvegarde
 		"nouvelle":
-			if Sauvegarde.existe() and _confirmer <= 0.0:
+			if Sauvegarde.partie_existe() and _confirmer <= 0.0:
 				_confirmer = 3.0   # « Sûr ? Toucher encore » : la sauvegarde sera effacée
 				return
 			_confirmer = 0.0

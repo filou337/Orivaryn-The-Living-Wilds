@@ -12,11 +12,11 @@ U="$HOME/.local/share/godot/app_userdata/Orivaryn — Hushwild"
 COPIE="$(mktemp -d)"
 SORTIES=/tmp/orivaryn_tests
 mkdir -p "$SORTIES" "$U/captures"
-for f in sauvegarde.json parametres.json; do
+for f in sauvegarde.json reprise.json parametres.json; do
 	[ -f "$U/$f" ] && cp "$U/$f" "$COPIE/"
 done
 remettre() {
-	for f in sauvegarde.json parametres.json; do
+	for f in sauvegarde.json reprise.json parametres.json; do
 		if [ -f "$COPIE/$f" ]; then cp "$COPIE/$f" "$U/"; else rm -f "$U/$f"; fi
 	done
 }
