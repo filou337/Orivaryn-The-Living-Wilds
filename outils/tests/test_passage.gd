@@ -42,6 +42,44 @@ func entrer(dt: int, debut: int) -> void:
 	if dt == debut + 2:
 		heros().position = z.pied_de(z._case_entree)
 
+## Marcher pour de vrai, avec les touches : s'éloigner de 2 cases de l'entrée, puis aller dans l'ouverture.
+var marche := ""
+func marcher(dt: int, debut: int) -> void:
+	var z = zone(); var h = heros()
+	var loin := "haut" if z.sous_terre() else "bas"
+	var vers := "bas" if z.sous_terre() else "haut"
+	if dt == debut:
+		marche = "eloigne"; Input.action_press(loin)
+	elif marche == "eloigne" and h.position.distance_to(z.pied_de(z._case_entree)) > 32.0:
+		Input.action_release(loin); Input.action_press(vers); marche = "entre"
+	elif marche == "entre" and current_scene._en_passage:
+		Input.action_release(vers); marche = "fait"
+
+## Toutes les cases de sol de la carte se rejoignent à pied depuis l'ouverture (la roche, l'eau, les rochers et le
+## silex bloquent ; on voit les rochers sans passer à travers).
+func cases_isolees(z) -> int:
+	var depart: Vector2i = z._case_entree
+	var vu := {depart: true}
+	var pile := [depart]
+	while not pile.is_empty():
+		var c: Vector2i = pile.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if n.y < 0 or n.y >= z.carte.size() or n.x < 0 or n.x >= z.largeur() or vu.has(n):
+				continue
+			var l: String = z.carte[n.y][n.x]
+			if l in ["#", "~"]:
+				continue
+			vu[n] = true
+			if not l in ["R", "X"]:
+				pile.append(n)
+	var isolees := 0
+	for y in z.carte.size():
+		for x in z.largeur():
+			if z.carte[y][x] in [".", "c"] and not vu.has(Vector2i(x, y)):
+				isolees += 1
+	return isolees
+
 func _process(_d) -> bool:
 	f += 1
 	var dt := f - t0
@@ -91,17 +129,34 @@ func _process(_d) -> bool:
 			heros().position = zone().pied_de(zone()._case_entree)   # pas encore éloigné : rien
 		if dt == 40:
 			verifier("sans s'éloigner d'abord, pas de passage", zone().nom == "gueule" and not current_scene._en_passage)
+			verifier("toute la Gueule se rejoint à pied depuis l'ouverture", cases_isolees(zone()) == 0)
+			# un coup de pioche sur un rocher de la grotte (rien ne doit casser après un changement de zone)
+			var rocher = null
+			for r in get_nodes_in_group("frappables"):
+				if classe(r) == "Rocher" and r.sorte == "moyen" and (rocher == null or r.position.distance_to(heros().position) < rocher.position.distance_to(heros().position)):
+					rocher = r
+			verifier("des rochers dans la Gueule", rocher != null)
+			e.mains = {"gauche": {}, "droite": {"id": "pioche", "quantite": 1}}
+			heros().position = rocher.position + Vector2(0, 10); heros().velocity = Vector2.ZERO; heros().regard = "haut"
+			set_meta("rocher", rocher)
+		if dt == 45: Input.action_press("frapper")
+		if dt == 47: Input.action_release("frapper")
+		if dt == 90:
+			verifier("un coup de pioche dans la Gueule", get_meta("rocher")._coups == 1)
+			e.mains = {"gauche": {}, "droite": {}}
+			e.donner_torche_allumee()
+			heros().position = zone().point_d_arrivee(); heros().velocity = Vector2.ZERO
 			T.total += 100.0
 			suivante()
 	elif etape == 3:
-		entrer(dt, 2)
-		if dt == 90:
-			verifier("de retour dans la Lisière", zone().nom == "lisiere" and not T.sous_terre)
+		marcher(dt, 2)   # pour de vrai : les touches haut, puis bas
+		if dt == 240:
+			verifier("ressorti à pied (touches) dans la Lisière", zone().nom == "lisiere" and not T.sous_terre)
 			verifier("arrivé sous l'entrée", heros().position == zone().point_d_arrivee())
 			var feu = null
 			for x in get_nodes_in_group("feux"):
 				if x.identifiant == feu_id: feu = x
-			verifier("le feu a brûlé pendant l'absence (≈ 300 − 100 − 3 s)", feu != null and feu.allume and feu.combustible < 200.0 and feu.combustible > 190.0)
+			verifier("le feu a brûlé pendant l'absence (≈ 300 − 100 − quelques s)", feu != null and feu.allume and feu.combustible < 200.0 and feu.combustible > 180.0)
 			verifier("l'état de la Gueule est gardé en mémoire", S.zones.has("gueule"))
 			capture("passage_lisiere")
 			zone().sauvegarder()
@@ -111,10 +166,12 @@ func _process(_d) -> bool:
 			suivante()
 	# 3. Retour dans la Gueule : on y pose un feu, dernier feu ; on relance : on repart de ce feu, dans la Gueule.
 	elif etape == 4:
-		entrer(dt, 2)
-		if dt == 90:
+		marcher(dt, 2)   # pour de vrai : les touches bas, puis haut
+		if dt == 240:
 			var z = zone()
+			verifier("entré à pied (touches) dans la Gueule", z.nom == "gueule")
 			var case = z.case_de(z.point_d_arrivee()) + Vector2i(2, -1)
+			verifier("on peut poser un feu dans la Gueule (case libre)", z.case_libre(case))
 			var feu = z.poser("feu_de_camp", case)
 			feu.allume = true; feu.combustible = 300.0; feu._mettre_a_jour_aspect()
 			e.dernier_feu = feu.identifiant; e.zone_feu = "gueule"

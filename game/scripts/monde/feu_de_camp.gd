@@ -125,6 +125,9 @@ func demonter() -> void:
 		EtatJoueur.message.emit("Sac plein", ABRICOT)
 		return
 	EtatJoueur.message.emit("Feu démonté : +3 pierres", SABLE)
+	if EtatJoueur.dernier_feu == identifiant and EtatJoueur.zone_feu == zone.nom:
+		EtatJoueur.dernier_feu = ""   # plus de dernier feu : on réapparaîtra au point de départ, dehors
+		EtatJoueur.zone_feu = "lisiere"
 	zone.retirer_pose(self)
 
 

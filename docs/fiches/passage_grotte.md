@@ -38,12 +38,14 @@ avec tout ce qu'il porte ; il ressort de la même façon, en marchant vers la lu
 - **Mort** : réapparition au **dernier feu**, **dans sa zone** (on peut mourir dehors et réapparaître dans la
   grotte, ou l'inverse). Le baluchon reste dans la zone de la mort. Sans aucun feu : au point de départ, dehors.
   Une cabane finie compte comme avant (on réapparaît devant sa porte), si elle est dans la zone du dernier feu.
+  Un dernier feu démonté est oublié : on réapparaît alors au point de départ, dehors.
 - **Reprise** (sauvegarde d'interruption) : on reprend dans la bonne zone, à la bonne place.
 - Une ancienne sauvegarde (une seule zone) se relit comme « la surface ».
 
 ## Mitis et les deux zones
 > En attendant l'étape 4 de gueule.md (Mitis dans la Gueule), elle garde une cachette de surface provisoire,
-> juste à l'est de l'entrée (`M`, à 2 cases de l'arrivée, loin de la tanière des loups).
+> au sud-est de l'entrée (`M`, à 4 cases de l'arrivée : hors de portée d'écoute quand on sort en marchant ;
+> loin des loups et du foyer du sud-est).
 
 - **Une seule Mitis** pour la Lisière et la Gueule.
 - **Le jour** : elle est dans la Gueule (fiche gueule.md). Il n'y a plus de Mitis à la surface le jour.
