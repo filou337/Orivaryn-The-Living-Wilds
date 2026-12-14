@@ -4,12 +4,14 @@ extends SceneTree
 ## 2. trop loin, clic bref : « Trop loin », rien n'est récolté ;
 ## 3. sol vide : rien (pas d'Action) ;
 ## 4. sac ouvert : le monde ne répond pas ;
-## 5. PC réglé sur « Jamais » (pas de commandes tactiles) : le clic sur l'objet marche quand même.
+## 5. PC réglé sur « Jamais » (pas de commandes tactiles) : le clic sur l'objet marche quand même ;
+## 6-7. la cabane, la hache en main : murs sans toit, un clic bref dit ce qui manque ; toit posé, il fait entrer.
 var f := 0
 var t0 := 0
 var etape := 1
 var h; var e; var z; var inv; var P
 var proche; var loin
+var cab
 var rates := []   # les vérifications qui ont échoué
 
 func verifier(nom: String, vrai: bool) -> void:
@@ -30,6 +32,10 @@ func clic(monde: Vector2, appuye: bool) -> void:
 ## Le milieu de l'image d'un objet (au-dessus du pied).
 func image(objet) -> Vector2:
 	return objet.global_position - Vector2(0, objet.hauteur * 0.5 + 2)
+
+## Le milieu de la façade de la cabane (au-dessus de la porte).
+func facade() -> Vector2:
+	return cab.global_position + Vector2(0, -28)
 
 func suivante() -> void:
 	etape += 1; t0 = f
@@ -114,6 +120,44 @@ func _process(_d) -> bool:
 				print("   lâché : Action ", Input.is_action_pressed("action"))
 				verifier("5 lâché", not Input.is_action_pressed("action"))
 				P.modifier("tactile_pc", "auto")
+				suivante()
+		# 6. La cabane aux murs montés, sans toit, la hache en main : un clic bref dit ce qui manque.
+		6:
+			if dt == 2:
+				var c0 = z.case_de(h.position)
+				var c = null
+				for dy in range(-6, 7):
+					for dx in range(-8, 9):
+						if c == null and z.peut_poser_cabane(c0 + Vector2i(dx, dy)): c = c0 + Vector2i(dx, dy)
+				cab = z.poser_cabane(c)
+				while cab.etape < 3:
+					for id in cab.materiaux(): e.ajouter_objet(id, int(cab.materiaux()[id]))
+					cab.construire()
+				e.mains = {"gauche": {}, "droite": {"id": "hache", "quantite": 1}}
+				h.position = cab.porte(); h.velocity = Vector2.ZERO; h.regard = "haut"
+				print("6. cabane en ", c, " étape ", cab.etape)
+			if dt == 62:
+				h._messages.clear()
+				clic(facade(), true)
+			if dt == 66: clic(facade(), false)
+			if dt == 72:
+				var dit = messages().filter(func(m): return "manque" in m)
+				print("   clic bref, murs sans toit : ", dit, "  dedans ", h.dans_cabane())
+				verifier("6 il manque le toit", not dit.is_empty() and not h.dans_cabane())
+				suivante()
+		# 7. Toit posé, toujours la hache en main : un clic bref fait entrer ; le lâcher n'appuie sur aucun bouton.
+		7:
+			if dt == 2:
+				for id in cab.materiaux(): e.ajouter_objet(id, int(cab.materiaux()[id]))
+				cab.construire()
+				h.position = cab.porte(); h.velocity = Vector2.ZERO; h.regard = "haut"
+			if dt == 40: clic(facade(), true)   # après les 0,3 s où le héros reste baissé (le clic d'avant)
+			if dt == 44: clic(facade(), false)
+			if dt == 60:
+				var panneau = get_first_node_in_group("panneau_cabane")
+				print("7. toit (étape ", cab.etape, "), clic bref : dedans ", h.dans_cabane(), "  panneau ouvert ", panneau.ouvert)
+				verifier("7 entrer au clic, hache en main", h.dans_cabane() and panneau.ouvert)
+				h.sortir_cabane()
 				print("RÉSULTAT ", "ok" if rates.is_empty() else "ÉCHEC " + str(rates))
 				if not rates.is_empty(): push_error("SCRIPT ERROR: " + str(rates))
 				quit()
