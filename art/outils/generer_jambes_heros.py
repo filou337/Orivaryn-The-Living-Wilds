@@ -126,21 +126,35 @@ def poses_course_profil():
     ]
 
 
-def pencher(case, decalage):
-    """Corps penché : la tête (tout ce qui est au-dessus du col) avance d'1 pixel vers la droite."""
-    col = HAUT_CORPS - 1 + decalage - 4    # le col est 4 rangées au-dessus de la ceinture
-    tete = case.crop((0, 0, LARGEUR, col))
-    for y in range(col):
+def decaler_rangees(case, y0, y1, dx, dy=0):
+    """Déplace les rangées y0 à y1 − 1 de dx pixels vers la droite et de dy vers le bas."""
+    bloc = case.crop((0, y0, LARGEUR, y1))
+    for y in range(y0, y1):
         for x in range(LARGEUR):
             case.putpixel((x, y), (0, 0, 0, 0))
-    case.alpha_composite(tete, (1, 0))
+    case.alpha_composite(bloc, (dx, y0 + dy))
 
 
-def bouger_mains(case, decalage, mains, profil):
+def pencher(case, decalage):
+    """Corps penché de profil (variante B, validée le 2026-12-14) : la tête (au-dessus du col) avance d'1 pixel
+    vers la droite, et le haut de la capuche d'1 pixel de plus : la tête part en avant, en escalier."""
+    col = HAUT_CORPS - 1 + decalage - 4    # le col est 4 rangées au-dessus de la ceinture
+    decaler_rangees(case, 0, col, 1)
+    decaler_rangees(case, 0, col - 3, 1)
+
+
+def rentrer_tete(case, decalage):
+    """De face et de dos, quand il touche le sol : la tête rentre d'1 pixel dans les épaules (le corps plonge
+    vers l'avant). En l'air, elle reste normale."""
+    col = HAUT_CORPS - 1 + decalage - 4
+    decaler_rangees(case, 0, col, 0, 1)
+
+
+def bouger_mains(case, decalage, mains, profil, ampleur=1):
     """Les mains (les 2 pixels qui dépassent sur les côtés, à la rangée de la ceinture − 1) bougent, en restant
     toujours collées au corps. De face / dos : vers le haut (−1) ou le bas (+1).
     De profil : la main proche (devant) sort vers l'avant (+1) ou rentre (−1) ; la main du fond sort vers
-    l'arrière (−1) ou se cache derrière le corps (+1)."""
+    l'arrière (−1) ou se cache derrière le corps (+1). ampleur (profil) : de combien de pixels la main sort."""
     y = HAUT_CORPS - 2 + decalage
     if profil:
         # (pixel de la manche, pixel du bord, sens vers l'extérieur, déplacement qui fait « sortir » la main)
@@ -148,9 +162,10 @@ def bouger_mains(case, decalage, mains, profil):
             if deplacement == 0:
                 continue
             couleur = case.getpixel((manche, y))
-            if deplacement == sortir:   # le bras s'allonge d'1 pixel
-                case.putpixel((bord, y), couleur)
-                case.putpixel((bord + dehors, y), ENCRE)
+            if deplacement == sortir:   # le bras s'allonge de `ampleur` pixels
+                for k in range(ampleur):
+                    case.putpixel((bord + k * dehors, y), couleur)
+                case.putpixel((bord + ampleur * dehors, y), ENCRE)
             else:                       # la main rentre : le bord redevient vide, la manche devient contour
                 case.putpixel((bord, y), (0, 0, 0, 0))
                 case.putpixel((manche, y), ENCRE)
@@ -285,7 +300,9 @@ def main():
                 case = corps(repos_src, 0, pose["decalage"])
                 if pose.get("penche"):
                     pencher(case, pose["decalage"])
-                bouger_mains(case, pose["decalage"], pose["mains"], profil)
+                elif pose["decalage"] >= 0:   # face / dos, au sol
+                    rentrer_tete(case, pose["decalage"])
+                bouger_mains(case, pose["decalage"], pose["mains"], profil, 2 if profil else 1)
                 dessiner_jambes(case, 0, pose["jambes"])
                 cases.append(case)
             sorties[f"course_{direction}"] = planche(cases)
