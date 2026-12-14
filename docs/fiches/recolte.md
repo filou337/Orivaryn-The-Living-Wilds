@@ -36,7 +36,8 @@ de 8 places, qu'on consulte dans une fenêtre d'inventaire pendant que le jeu co
 - **8 places** (2 rangées de 4), **20 objets** au plus par place ; les objets identiques s'empilent.
 - Ouvrir / fermer : **I** ou **Tab** au clavier, **bouton « sac »** en haut à droite en tactile.
 - **Le jeu continue** pendant que la fenêtre est ouverte (on se déplace encore).
-- Chaque case : icône 16 × 16 + quantité. Toucher / survoler une case affiche son nom.
+- Chaque case : icône 16 × 16 + quantité. Toucher ou cliquer une case la choisit et affiche son nom ; la survoler à
+  la souris l'entoure seulement (contour papier).
 - Pour l'instant on ne peut **rien faire** des objets (ni jeter, ni utiliser) : ça viendra avec les jauges et la fabrication.
 - Le contenu vit dans `EtatJoueur` (indépendant des scènes), comme prévu.
 

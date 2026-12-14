@@ -42,12 +42,12 @@ func _process(_d) -> bool:
 		e.mains = {"gauche": {}, "droite": {}}
 		for id in ["bois", "pierre"]: e.ajouter_objet(id, 20)
 		e.ajouter_objet("corde", 6); e.ajouter_objet("fibres", 10); e.ajouter_objet("ecorce", 10)
-		# Une place où la case devant (en bas) est libre, et celle d'après aussi.
+		# 4 cases libres en colonne (+ celle du dessus) : le héros, l'établi, le héros encore, puis le feu posé devant lui.
 		var c = z.case_de(h.position)
 		for dy in range(-6, 7):
 			for dx in range(-8, 9):
 				var k = c + Vector2i(dx, dy)
-				if case0 == null and z.case_libre(k) and z.case_libre(k + Vector2i(0, 1)) and z.case_libre(k + Vector2i(0, 2)) and z.case_libre(k + Vector2i(0, -1)):
+				if case0 == null and z.case_libre(k) and z.case_libre(k + Vector2i(0, 1)) and z.case_libre(k + Vector2i(0, 2)) and z.case_libre(k + Vector2i(0, 3)) and z.case_libre(k + Vector2i(0, -1)):
 					case0 = k
 		h.position = z.pied_de(case0) + Vector2(0, -2); h.velocity = Vector2.ZERO; h.regard = "bas"
 		print("départ case ", case0)

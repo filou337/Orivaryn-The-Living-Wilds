@@ -19,7 +19,8 @@ Dans le sac, un onglet « Fabriquer » : on choisit une recette, le héros s'acc
 - Fabriquer : **une case par recette** (l'icône du résultat, grisée s'il manque quelque chose), comme les places du
   sac ; dessous, la recette choisie : son nom et sa durée, puis ses ingrédients, un par ligne (**ce qu'on a / ce qu'il
   faut**, en gris s'il en manque). (Une ligne par recette ne tenait pas dans la largeur du sac.)
-- Choisir une ligne (toucher, survoler, touches **1 à 3**), puis le bouton **« Fabriquer »** (ou **Action**).
+- Choisir une ligne (toucher ou cliquer, touches **1 à 3** ; le survol à la souris ne fait que l'entourer), puis le
+  bouton **« Fabriquer »** (ou **Action**) : c'est la recette choisie qui est fabriquée.
 
 ## Pendant la fabrication
 - Le sac **se ferme**, le héros **s'accroupit** (pose « fabrique » : les mains frottent une brindille, 2 images),

@@ -2,7 +2,8 @@ class_name Inventaire
 extends Node2D
 ## La fenêtre du sac : 2 rangées de places, chacune avec l'icône de l'objet et sa quantité.
 ## S'ouvre et se ferme avec I / Tab (ou le bouton « sac » en tactile). Le jeu continue pendant ce temps.
-## Survoler ou toucher une place (ou touches 1 à 8) la choisit et affiche le nom de l'objet.
+## Cliquer ou toucher une place (ou touches 1 à 8) la choisit et affiche le nom de l'objet ; la survoler à la souris
+## l'entoure seulement de papier (sinon, en allant vers un bouton, on choisirait la dernière place survolée).
 ## Un objet qui se mange : Action (E / Espace / bouton main) ou le bouton « Manger » sous la grille.
 ## Un objet « plaçable » (la torche) : boutons « Gauche » / « Droite » (ou G / H) pour le tenir en main
 ## (fiche docs/fiches/torche.md). Une torche montre ce qui lui reste (petite barre sous l'icône).
@@ -26,7 +27,8 @@ const GRIS := Color("8A8378")
 var ouvert := false
 var onglet := "Sac"
 
-var _choisie := -1      # place survolée ou touchée (-1 : aucune)
+var _choisie := -1      # place cliquée ou touchée (-1 : aucune)
+var _survolee := -1     # place sous la souris : un contour papier, rien d'autre
 static var _icones := {}   # nom d'icône → Texture2D
 
 
@@ -41,6 +43,7 @@ func _process(_delta: float) -> void:
 		ouvert = not ouvert
 		visible = ouvert
 		_choisie = -1
+		_survolee = -1
 	if ouvert and not onglet in _onglets():
 		_changer_onglet("Sac")   # on s'est éloigné de l'établi
 	if ouvert and Input.is_action_just_pressed("onglet"):
@@ -78,7 +81,10 @@ func _input(evenement: InputEvent) -> void:
 				EtatJoueur.placer_en_main(_choisie, main)
 				get_viewport().set_input_as_handled()
 				return
-	if evenement is InputEventMouseMotion or (evenement is InputEventScreenTouch and evenement.pressed):
+	if evenement is InputEventMouseMotion:
+		_survolee = _place_sous(evenement.position - position)
+	# Le clic de la souris arrive aussi ici (le projet change les clics en touchers).
+	if evenement is InputEventScreenTouch and evenement.pressed:
 		var place := _place_sous(evenement.position - position)
 		if place != -1:
 			_choisie = place
@@ -141,6 +147,7 @@ func _agir() -> void:
 func _changer_onglet(nom: String) -> void:
 	onglet = nom
 	_choisie = -1
+	_survolee = -1
 	queue_redraw()
 
 
@@ -243,7 +250,7 @@ func _draw() -> void:
 		var coin := _coin_place(i)
 		var place: Dictionary = EtatJoueur.sac[i]
 		draw_rect(Rect2(coin, Vector2(CASE, CASE)), Color(SABLE, 0.45))
-		draw_rect(Rect2(coin + Vector2(0.5, 0.5), Vector2(CASE - 1, CASE - 1)), ABRICOT if i == _choisie else ENCRE, false, 1.0)
+		draw_rect(Rect2(coin + Vector2(0.5, 0.5), Vector2(CASE - 1, CASE - 1)), _bord(i), false, 1.0)
 		if place.is_empty():
 			continue
 		draw_texture(icone_objet(EtatJoueur.icone(place)), coin + Vector2(2, 2))
@@ -272,7 +279,7 @@ func _dessiner_fabriquer(taille: Vector2) -> void:
 		var coin := _coin_place(i)
 		var possible := EtatJoueur.peut_fabriquer(recettes[i])
 		draw_rect(Rect2(coin, Vector2(CASE, CASE)), Color(SABLE, 0.45))
-		draw_rect(Rect2(coin + Vector2(0.5, 0.5), Vector2(CASE - 1, CASE - 1)), ABRICOT if i == _choisie else ENCRE, false, 1.0)
+		draw_rect(Rect2(coin + Vector2(0.5, 0.5), Vector2(CASE - 1, CASE - 1)), _bord(i), false, 1.0)
 		draw_texture(icone_objet(recettes[i].donne), coin + Vector2(2, 2), Color(1, 1, 1, 1.0 if possible else 0.35))
 	var y := MARGE + 9 + _rangees() * (CASE + ECART) + 2   # sous la grille
 	if _choisie == -1:
@@ -293,6 +300,13 @@ func _dessiner_fabriquer(taille: Vector2) -> void:
 		Texte.dessiner(self, "outil : " + nom_outil, Vector2(MARGE + 2, y), ENCRE if EtatJoueur.a_l_outil(outil) else GRIS, false)
 	if veut_action():
 		_dessiner_bouton(_rect_bouton_manger(), "Fabriquer")
+
+
+## Le bord d'une case : abricot si elle est choisie, papier si la souris la survole, encre sinon.
+func _bord(i: int) -> Color:
+	if i == _choisie:
+		return ABRICOT
+	return PAPIER if i == _survolee else ENCRE
 
 
 func _dessiner_bouton(bouton: Rect2, texte: String) -> void:

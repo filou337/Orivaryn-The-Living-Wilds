@@ -300,6 +300,7 @@ RÉSUMÉ
   [x] Jauges finales en pixel art (les icônes cœur, pain, goutte sont gardées) ...... 2026-12-06 · f5a8b3d (validé le 2026-12-07)
         [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
   [x] Fenêtre de fabrication (onglet « Fabriquer » du sac) · 2026-12-07 · 0cd4e73
+        2026-12-14 : le clic choisit la recette, le survol ne fait que l'entourer (le bouton fabriquait la dernière survolée).
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Écran de mort (à la place du fondu noir provisoire), écran de chargement
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
