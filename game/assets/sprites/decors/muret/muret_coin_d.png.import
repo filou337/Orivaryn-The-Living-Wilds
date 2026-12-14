@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cft5l5mu12cnd"
-path="res://.godot/imported/muret_1.png-de60f8e63b0d4c18f84277b9c019c307.ctex"
+uid="uid://cbau1l1b3yp3f"
+path="res://.godot/imported/muret_coin_d.png-5f9fb064edd547b5ea3cbf9ec1dc670f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/decors/muret/muret_1.png"
-dest_files=["res://.godot/imported/muret_1.png-de60f8e63b0d4c18f84277b9c019c307.ctex"]
+source_file="res://assets/sprites/decors/muret/muret_coin_d.png"
+dest_files=["res://.godot/imported/muret_coin_d.png-5f9fb064edd547b5ea3cbf9ec1dc670f.ctex"]
 
 [params]
 

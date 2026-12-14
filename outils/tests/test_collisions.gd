@@ -2,6 +2,7 @@ extends SceneTree
 ## Teste que la carte des animaux (Zone.est_praticable) et les collisions du décor disent la même chose :
 ## sur chaque case « libre » de la Lisière, les pieds du héros (10 × 5) posés au milieu, puis en bas de la case,
 ## ne touchent aucun décor solide.
+## Et le muret choisit le bon morceau selon ses voisins.
 ## (Le contraire n'est pas exigé : le héros peut se tenir sur la case d'un arbre, seul le tronc bloque.)
 var f := 0
 
@@ -35,6 +36,14 @@ func _process(_d) -> bool:
 						bloque = nom
 			if bloque != "":
 				fautes.append("%d,%d (%s)" % [x, y, bloque])
+	# Le muret choisit son morceau selon ses voisins (haut, bas, gauche, droite) : fiche docs/fiches/muret.md.
+	var M = load("res://scripts/monde/muret.gd")
+	for cas in [[false, true, false, true, "coin_g"], [false, true, true, false, "coin_d"], [true, true, false, false, "cote"],
+			[true, false, false, true, "coin_bas_g"], [false, false, true, false, "bout_d"], [false, false, false, true, "bout_g"]]:
+		var morceau = M.new(cas[0], cas[1], cas[2], cas[3])
+		if morceau.piece != cas[4]:
+			fautes.append("muret %s : %s au lieu de %s" % [cas.slice(0, 4), morceau.piece, cas[4]])
+		morceau.free()
 	if fautes.is_empty():
 		print("OK collisions : carte et décor d'accord")
 	else:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8tufr2hip5ao"
-path="res://.godot/imported/muret_2.png-5ea08297ab26d711895e5f08116fb685.ctex"
+uid="uid://b58jie4jlgf3m"
+path="res://.godot/imported/muret_irregulier.png-6ec1c7b1b5eb2476e72070fc49b8e2ae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/decors/muret/muret_2.png"
-dest_files=["res://.godot/imported/muret_2.png-5ea08297ab26d711895e5f08116fb685.ctex"]
+source_file="res://assets/sprites/decors/muret/muret_irregulier.png"
+dest_files=["res://.godot/imported/muret_irregulier.png-6ec1c7b1b5eb2476e72070fc49b8e2ae.ctex"]
 
 [params]
 

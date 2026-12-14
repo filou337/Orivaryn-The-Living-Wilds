@@ -80,8 +80,8 @@ approche, et la nuit les loups peuvent en tuer un si l'enclos n'est pas protég�
   `Mouton` : un animal, son image selon modèle et tonte, son bêlement, l'Action du héros) ; muret :
   `game/scripts/monde/muret.gd` (classe `Muret`) ; lettres « m » et « Y » dans `zone.gd` et `zone_test.txt` ;
   la meute : état CHASSE dans `meute.gd` ; sauvegarde : clé « troupeau » de la zone.
-- Un muret qui continue vers le haut comble l'écart avec le morceau du dessus (sinon on voit l'herbe entre deux) ;
-  la variante écroulée n'est jamais au milieu d'un mur qui descend.
+- Le muret : chaque morceau dessiné selon ses voisins (côtés en bande continue, coins, bouts de brèche en escalier),
+  voir `muret.md` (2026-12-14).
 - Le mouton curieux s'approche à 21 px/s (1,5 × la marche), pour arriver en ≈ 3 s.
 - La laine laissée par un mouton tué est un petit tas (comme un baluchon) qu'on ramasse ; il n'est pas sauvegardé.
 

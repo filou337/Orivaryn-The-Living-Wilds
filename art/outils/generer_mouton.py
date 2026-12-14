@@ -8,7 +8,7 @@ Sorties :
   game/assets/sprites/faune/mouton/<modele>_<animation>.png   cases de 24 × 18, sol en y = 17
      modèles : brebis, brebis_tondue, belier, belier_tondu, agneau
      animations : repos (1), broute (2), marche (4), trotte (4), bele (2), couche (1)
-  game/assets/sprites/decors/muret/muret_<1..3>.png           18 × 18, le pied en bas
+  game/assets/sprites/decors/muret/muret_<piece>.png           18 × 37 (fiche muret.md), pierres_tombees.png
   game/assets/sprites/objets/icones/laine.png                 16 × 16
   (copies dans art/export/…) ; art/export/personnages/mouton/apercu_mouton.png pour valider.
 Fiche : docs/fiches/mouton.md
@@ -217,42 +217,120 @@ def avec_contour(c, l, ht):
     return contour
 
 
-def muret(variante):
-    """Un morceau de muret en pierres sèches (18 × 18), vu de 3/4 : le dessus clair et moussu, la face en pierres
-    jointées de gris sombre. La variante 3 est à moitié écroulée (plus basse)."""
-    alea = random.Random(variante * 7 + 1)
-    l, ht = 18, 18
-    hauteur = 13 if variante != 3 else 9
-    haut = ht - hauteur
-    c = {}
-    # Le dessus (3 lignes), légèrement irrégulier.
-    for x in range(l):
+# Le muret (fiche docs/fiches/muret.md) : chaque morceau selon ses voisins. Toutes les images font 18 × 37 ;
+# le bas de la case est la ligne 34 (le pied du morceau à la ligne 32) ; les 16 lignes du haut servent à la bande
+# d'un côté qui monte rejoindre le dessus du morceau du dessus, les 3 du bas à rejoindre celui du dessous.
+ML, MH = 18, 37
+BAS = 34                    # sous la dernière ligne de la face (la case se termine ici)
+BANDE = range(4, 14)        # les colonnes de la bande d'un côté (10 pixels, au milieu)
+PLEIN = 13                  # hauteur d'un muret (dessus + face)
+# Hauteur par colonne : bout de brèche en escalier (la brèche à droite), haut irrégulier (sans creux).
+ESCALIER = [13] * 8 + [10] * 4 + [7] * 3 + [4] * 2 + [0]
+IRREGULIER = [13, 13, 13, 12, 12, 11, 11, 11, 10, 10, 11, 11, 12, 13, 13, 13, 13, 13]
+
+
+def _face(c, alea, colonnes, hauteurs):
+    """Le dessus clair et moussu (3 lignes) et la face en rangs de pierres, sur ces colonnes, avec une hauteur
+    par colonne ; des touffes d'herbe au pied."""
+    grille = {}   # les pierres de la face, posées une fois pour toute la largeur (rangs décalés)
+    for rang, y in enumerate(range(BAS - PLEIN + 3, BAS, 3)):
+        x = -(rang % 2) * 2
+        while x < ML:
+            largeur = alea.randint(3, 6)
+            teinte = alea.choice([GRIS, GRIS, CLAIR, TAUPE])
+            for xx in range(x, x + largeur):
+                for yy in range(y, y + 3):
+                    joint = xx == x + largeur - 1 or yy == y + 2
+                    grille[(xx, yy)] = SOMBRE if joint else teinte
+            grille[(x, y)] = CLAIR if teinte != CLAIR else PAPIER   # le coin éclairé de la pierre
+            x += largeur
+    for x in colonnes:
+        h = hauteurs[x]
+        if h <= 0:
+            continue
+        haut = BAS - h
         bosse = 1 if alea.random() < 0.25 else 0
         for y in range(haut + bosse, haut + 3):
             c[(x, y)] = CLAIR if alea.random() < 0.7 else PAPIER
-        if alea.random() < 0.45:
+        if alea.random() < 0.6:   # la mousse, un peu plus qu'avant
             c[(x, haut + bosse)] = MOUSSE if alea.random() < 0.6 else VERT
-    # La face : des rangs de pierres de 3 lignes, décalés ; les joints en gris sombre.
-    y = haut + 3
-    rang = 0
-    while y < ht:
-        x = -(rang % 2) * 2
-        while x < l:
-            largeur = alea.randint(3, 6)
-            teinte = alea.choice([GRIS, GRIS, CLAIR, TAUPE])
-            for xx in range(max(0, x), min(l, x + largeur)):
-                for yy in range(y, min(ht, y + 3)):
-                    joint = xx == x + largeur - 1 or yy == y + 2
-                    c[(xx, yy)] = SOMBRE if joint else teinte
-            if 0 <= x < l and y < ht:
-                c[(x, y)] = CLAIR if teinte != CLAIR else PAPIER   # le coin éclairé de la pierre
-            x += largeur
-        y += 3
-        rang += 1
-    for x in range(l):   # le pied, dans l'ombre
-        c[(x, ht - 1)] = SOMBRE
-    return avec_contour(c, l, ht)
+            if alea.random() < 0.4:
+                c[(x, haut + bosse + 1)] = MOUSSE
+        for y in range(haut + 3, BAS):
+            c[(x, y)] = grille.get((x, y), GRIS)
+        c[(x, BAS - 1)] = SOMBRE   # le pied, dans l'ombre
+        if alea.random() < 0.22:   # une touffe d'herbe au pied
+            c[(x, BAS - 1)] = VERT
+            c[(x, BAS - 2)] = MOUSSE if alea.random() < 0.5 else VERT
 
+
+def _bande(c, alea, y0, y1):
+    """Le dessus d'un côté qui descend, vu d'en haut : des pierres plates claires, joints gris, mousse."""
+    y = y0
+    while y < y1:
+        hauteur = alea.randint(3, 4)
+        x = BANDE.start
+        while x < BANDE.stop:
+            largeur = min(alea.randint(3, 5), BANDE.stop - x)
+            teinte = alea.choice([CLAIR, CLAIR, PAPIER, GRIS])
+            for xx in range(x, x + largeur):
+                for yy in range(y, min(y + hauteur, y1)):
+                    joint = xx == x + largeur - 1 and xx != BANDE.stop - 1 or yy == y + hauteur - 1
+                    c[(xx, yy)] = GRIS if joint else teinte
+            if alea.random() < 0.35 and y + 1 < y1:
+                c[(x + largeur // 2, y + 1)] = MOUSSE if alea.random() < 0.6 else VERT
+            x += largeur
+        y += hauteur
+    for yy in range(y0, y1):   # le bord droit, à l'ombre
+        if (BANDE.stop - 1, yy) in c and alea.random() < 0.7:
+            c[(BANDE.stop - 1, yy)] = TAUPE
+
+
+def muret(piece, numero=1):
+    """Un morceau de muret. piece : « droit » (numero 1 ou 2), « irregulier », « bout_d » / « bout_g » (la brèche
+    à droite / à gauche : il descend en escalier), « cote » (un côté qui descend), « coin_g » / « coin_d » (en haut
+    d'un côté, le mur part à droite / à gauche), « coin_bas_g » / « coin_bas_d » (en bas d'un côté), « fin » (le bas
+    d'un côté seul)."""
+    alea = random.Random(sum(map(ord, piece)) * 13 + numero * 7)
+    c = {}
+    tout = range(ML)
+    if piece in ("droit", "irregulier"):
+        _face(c, alea, tout, IRREGULIER if piece == "irregulier" else [PLEIN] * ML)
+    elif piece == "bout_d":
+        _face(c, alea, tout, ESCALIER)
+    elif piece == "bout_g":
+        _face(c, alea, tout, ESCALIER[::-1])
+    elif piece == "cote":
+        _bande(c, alea, BAS - PLEIN - 16, MH)
+    elif piece in ("coin_g", "coin_d"):
+        _face(c, alea, range(BANDE.start, ML) if piece == "coin_g" else range(BANDE.stop), [PLEIN] * ML)
+        _bande(c, alea, BAS - PLEIN, MH)
+    elif piece in ("coin_bas_g", "coin_bas_d", "fin"):
+        colonnes = {"coin_bas_g": range(BANDE.start, ML), "coin_bas_d": range(BANDE.stop), "fin": BANDE}[piece]
+        _face(c, alea, colonnes, [PLEIN] * ML)
+        _bande(c, alea, BAS - PLEIN - 3, BAS - PLEIN)   # un bout de bande : rejoint le côté du dessus sans trait
+    image = avec_contour(c, ML, MH)
+    if piece == "cote":
+        # Le haut de la bande est toujours recouvert par le morceau du dessus : pas de trait d'encre en travers.
+        for x in BANDE:
+            image.putpixel((x, BAS - PLEIN - 17), (0, 0, 0, 0))
+    return image
+
+
+PIECES_MURET = [("droit", 1), ("droit", 2), ("irregulier", 1), ("bout_d", 1), ("bout_g", 1), ("cote", 1),
+                ("coin_g", 1), ("coin_d", 1), ("coin_bas_g", 1), ("coin_bas_d", 1), ("fin", 1)]
+
+
+def pierres_tombees():
+    """Quelques pierres tombées au sol, au bord de la brèche (12 × 7, ne bloquent rien)."""
+    c = {}
+    for (x, y, l, h, teinte) in ((1, 3, 3, 2, GRIS), (5, 1, 2, 2, CLAIR), (6, 4, 4, 2, TAUPE), (10, 2, 1, 1, GRIS)):
+        for xx in range(x, x + l):
+            for yy in range(y, y + h):
+                c[(xx, yy)] = teinte
+        c[(x, y)] = PAPIER if teinte != CLAIR else PAPIER
+    c[(3, 2)] = MOUSSE
+    return avec_contour(c, 12, 7)
 
 def icone_laine():
     c = {}
@@ -281,7 +359,8 @@ def main():
             for i, p in enumerate(poses):
                 planche.alpha_composite(dessiner(p, modele, tondu), (i * L, 0))
             planches[(nom, anim)] = planche
-    murets = {v: muret(v) for v in (1, 2, 3)}
+    murets = {(f"{p}_{n}" if p == "droit" else p): muret(p, n) for p, n in PIECES_MURET}
+    murets["pierres_tombees"] = pierres_tombees()
     laine = icone_laine()
     if ecrire:
         for dossier in (os.path.join(EXPORT, "personnages", "mouton"), os.path.join(JEU, "faune", "mouton")):
@@ -291,22 +370,22 @@ def main():
         for dossier in (os.path.join(EXPORT, "decors", "muret"), os.path.join(JEU, "decors", "muret")):
             os.makedirs(dossier, exist_ok=True)
             for v, im in murets.items():
-                im.save(os.path.join(dossier, f"muret_{v}.png"))
+                im.save(os.path.join(dossier, v + ".png" if v == "pierres_tombees" else f"muret_{v}.png"))
         for dossier in (os.path.join(EXPORT, "objets", "icones"), os.path.join(JEU, "objets", "icones")):
             os.makedirs(dossier, exist_ok=True)
             laine.save(os.path.join(dossier, "laine.png"))
     # Aperçu : une ligne par modèle (toutes les animations), puis l'enclos et la laine.
     os.makedirs(os.path.join(EXPORT, "personnages", "mouton"), exist_ok=True)
-    apercu = Image.new("RGBA", (L * 14 + 20, HT * 5 + 44), H("5D7052"))
+    apercu = Image.new("RGBA", (L * 14 + 20, HT * 5 + 56), H("5D7052"))
     for r, (nom, _, _) in enumerate(modeles):
         x = 2
         for anim in POSES:
             apercu.alpha_composite(planches[(nom, anim)], (x, 2 + r * (HT + 1)))
             x += planches[(nom, anim)].width + 1
     y = HT * 5 + 10
-    for i, v in enumerate((1, 2, 3, 1, 2, 3, 2)):
-        apercu.alpha_composite(murets[v], (4 + i * 16, y + 4))
-    apercu.alpha_composite(laine, (130, y + 4))
+    for i, im in enumerate(murets.values()):   # chaque morceau du muret, côte à côte
+        apercu.alpha_composite(im, (4 + i * 20, y + 4))
+    apercu.alpha_composite(laine, (4 + len(murets) * 20, y + 4))
     apercu.resize((apercu.width * 3, apercu.height * 3), Image.NEAREST).save(
         os.path.join(EXPORT, "personnages", "mouton", "apercu_mouton.png"))
     gros = Image.new("RGBA", (L * 4, HT), H("5D7052"))

@@ -51,3 +51,10 @@ Aucune.
 - Ruine : pierres tombées, bouts qui descendent, haut irrégulier, mousse et herbes.
 - Le bloc écroulé du fond est remplacé par un morceau au haut irrégulier, sans trou.
 - Dessins : `art/outils/generer_mouton.py` (fonction `muret`), aperçu à valider avant de les mettre dans le jeu.
+
+## Dans le jeu (2026-12-14)
+- `game/scripts/monde/muret.gd` choisit le morceau selon les voisins que `zone.gd` lui passe ; images
+  `game/assets/sprites/decors/muret/muret_<morceau>.png` (18 × 37) et `pierres_tombees.png`.
+- Morceaux : `droit_1`, `droit_2`, `irregulier` (1 sur 5 des morceaux droits), `bout_d` / `bout_g`, `cote`,
+  `coin_g` / `coin_d`, `coin_bas_g` / `coin_bas_d`, `fin` (pas encore sur la carte).
+- Aperçu validé : `docs/beta_test/2026-12-14/enclos_apres.png`.

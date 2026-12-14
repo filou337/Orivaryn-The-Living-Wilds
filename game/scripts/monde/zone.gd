@@ -142,11 +142,11 @@ func _ready() -> void:
 					meute.zone = self
 					_placer(meute, pied)
 				"m":
-					# un morceau du muret de l'ancien enclos ; la variante écroulée une fois sur cinq
-					# (pas la variante écroulée au milieu d'un mur qui descend : elle laisserait un trou)
-					var suite := y > 0 and carte[y - 1][x] == "m"
-					var v := 3 if (x * 7 + y * 13) % 5 == 0 and not suite else 1 + (x + y) % 2
-					_placer(Muret.new(v, suite), pied)
+					# un morceau du muret de l'ancien enclos, dessiné selon ses voisins (fiche docs/fiches/muret.md)
+					var m := func(dx: int, dy: int) -> bool:
+						return y + dy >= 0 and y + dy < carte.size() and x + dx >= 0 and x + dx < carte[y + dy].length() \
+							and carte[y + dy][x + dx] == "m"
+					_placer(Muret.new(m.call(0, -1), m.call(0, 1), m.call(-1, 0), m.call(1, 0), x * 7 + y * 13), pied)
 				"Y":
 					var troupeau := Troupeau.new()   # les moutons de l'enclos (fiche docs/fiches/mouton.md)
 					troupeau.zone = self
