@@ -39,4 +39,5 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
   - **Cabanes déjà construites** : très rares, en mode facile seulement, dans les marécages ou les zones dangereuses.
   - **Un monde bien plus grand** : faire le tour de la seule forêt devrait prendre 1 h à 1 h 30 ; puis d'autres
     biomes : désert, vraie jungle, une région habitée par des gens un peu civilisés ; plus d'espèces d'animaux.
+    Une forêt plus sauvage : plus d'arbres et d'herbes hautes, d'où un loup peut surgir par surprise.
   - **Grottes** : murs plus détaillés ; une sortie par une sorte de cascade ; des chauves-souris.
