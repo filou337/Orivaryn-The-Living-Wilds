@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 37 / 71 faits, 10 en partie
+  PARTIE 2 — DÉMO itch.io ......... 38 / 71 faits, 9 en partie
   PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                37 / 71 faits, 10 en partie
+  PARTIE 2 — DÉMO itch.io                                                38 / 71 faits, 9 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -261,7 +261,7 @@ RÉSUMÉ
   [x] Passage surface ↔ grotte (changement de scène, l'état du joueur suit) .. 2026-12-13 · ba12005
         [x] fiche (passage_grotte.md)  — dessin  [x] jeu  [x] test (test_passage)
         En marchant dans l'ouverture, fondu ; chaque zone garde son état ; sauvegarde v2 (les deux zones) ;
-        mort et reprise d'une zone à l'autre. Reste (étape 4 de gueule.md) : Mitis qui change de zone.
+        mort et reprise d'une zone à l'autre ; Mitis change de zone et suit le héros la nuit (6cb57b0).
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
         [x] fiche (instinct.md)  — dessin  [x] jeu  [x] test (avec la Mitis fantôme, F8)
         Reste : les sons (battement de cœur, ambiance qui baisse) quand on aura des sources libres.
@@ -407,11 +407,11 @@ RÉSUMÉ
   ZONE : SOUS-SOL — Grotte 1 : la Gueule (sombre, peu profonde, torche indispensable)
 --------------------------------------------------------------------------------
 
-  [~] La Gueule : la grotte elle-même (plan, entrée, sortie)
-        [x] fiche (gueule.md)  — dessin  [~] jeu  [~] test
+  [x] La Gueule : la grotte elle-même (plan, entrée, sortie) ............... 2026-12-14 · 6cb57b0
+        [x] fiche (gueule.md)  [x] dessin  [x] jeu  [x] test (test_passage, test_gueule_decor, _contenu, _mitis)
         Fait : le plan (game/data/zone_gueule.txt, ≈ 60 × 37 cases), entrée et sortie (2026-12-13 · ba12005).
         Fait : décor et obscurité (2026-12-13 · 73c0745), ce qu'on y trouve (2026-12-14 · 8e8c44d).
-        Reste : étape 4 de gueule.md (Mitis).
+        Fait : Mitis dort dans sa couche le jour, sort au crépuscule, rentre à l'aube, suit le héros la nuit (6cb57b0).
   [x] Décor de grotte : sol, murs, bords, entrée vue de l'intérieur ........ 2026-12-13 · 73c0745
         [x] fiche (gueule.md)  [x] dessin (sol_grotte.gd, generer_grotte.py)  [x] jeu  [x] test (test_gueule_decor)
   [x] Obscurité : le décor n'est visible qu'à la lumière ................... 2026-12-13 · 73c0745
