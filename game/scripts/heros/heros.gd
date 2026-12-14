@@ -135,6 +135,8 @@ var _maintien_suite := false           # la cuisson continue d'elle-même : lâc
 var hauteur := 22.0
 var _forme: CollisionShape2D
 var _point_eau := Vector2.INF          # point d'eau où l'on boirait (Vector2.INF : pas d'eau à portée)
+var _clic_cible: Node2D                # l'objet cliqué ou touché, cible d'Action tant qu'on tient (clic_objets.md)
+var _clic_eau := Vector2.INF           # l'eau cliquée ou touchée (Vector2.INF : aucune)
 var _ramasse := 0.0                    # temps restant accroupi
 var _indications: Node2D               # icône « main » et messages, dessinés par-dessus le monde
 var _messages: Array[Dictionary] = []  # { texte, pos, age, couleur }
@@ -395,6 +397,12 @@ func _process(delta: float) -> void:
 ## Le plus proche, à portée, de ce avec quoi on peut agir : objets à récolter (groupe « recoltables »)
 ## et autres (groupe « interactifs » : feux, baluchon). Ce qui est devant le héros passe en premier.
 func _chercher_cible() -> Node2D:
+	# Un objet (ou l'eau) cliqué : c'est lui, tant qu'on tient le clic (qui tient Action) et qu'il est là.
+	if _clic_cible != null or _clic_eau != Vector2.INF:
+		if Input.is_action_pressed("action") and (_clic_eau != Vector2.INF or (is_instance_valid(_clic_cible) and _clic_cible.get("disponible"))):
+			return _clic_cible   # null pour l'eau : c'est alors _chercher_eau qui la donne
+		_clic_cible = null
+		_clic_eau = Vector2.INF
 	var devant := {"bas": Vector2.DOWN, "haut": Vector2.UP, "cote": Vector2.LEFT if _sprite_jour.flip_h else Vector2.RIGHT}[regard] as Vector2
 	var meilleur: Node2D = null
 	var meilleur_score := INF
@@ -417,6 +425,8 @@ func _chercher_cible() -> Node2D:
 func _chercher_eau() -> Vector2:
 	if zone == null:
 		return Vector2.INF
+	if _clic_eau != Vector2.INF:
+		return _clic_eau
 	if dans_gue:
 		return global_position
 	var devant := {"bas": Vector2.DOWN, "haut": Vector2.UP, "cote": Vector2.LEFT if _sprite_jour.flip_h else Vector2.RIGHT}[regard] as Vector2
@@ -425,6 +435,55 @@ func _chercher_eau() -> Vector2:
 		if zone.lettre(point) in ["~", "n", "o", "g"]:
 			return point
 	return Vector2.INF
+
+
+## Clic ou toucher sur le monde (fiche docs/fiches/clic_objets.md) ; `ecran` : la position à l'écran.
+## Renvoie « portee » (l'objet, ou l'eau, sera la cible d'Action tant qu'on tient), « loin » (hors de portée)
+## ou « rien » (sol vide, ou le héros ne peut rien faire : dans la cabane, perché, en roulade).
+func clic_monde(ecran: Vector2) -> String:
+	if zone == null or _cabane != null or _refuge != null or _roulade_reste > 0.0:
+		return "rien"
+	var point := get_viewport().get_canvas_transform().affine_inverse() * ecran
+	var objet := _objet_sous(point)
+	var eau: bool = objet == null and zone.lettre(point) in ["~", "n", "o", "g"]
+	if objet == null and not eau:
+		return "rien"
+	var vise: Vector2 = objet.global_position if objet else point
+	# L'eau se vise au bord : on accepte un peu plus loin (elle est à côté du héros, pas sous ses pieds).
+	if vise.distance_to(global_position) > PORTEE_RECOLTE + (8.0 if eau else 0.0):
+		return "loin"
+	_clic_cible = objet
+	_clic_eau = point if eau else Vector2.INF
+	var vers := vise - global_position
+	if absf(vers.x) > absf(vers.y):   # il se tourne vers ce qu'il a cliqué
+		regard = "cote"
+		for sprite in [_sprite_jour, _sprite_nuit]:
+			sprite.flip_h = vers.x < 0.0
+	elif vers.y != 0.0:
+		regard = "bas" if vers.y > 0.0 else "haut"
+	return "portee"
+
+
+func trop_loin() -> void:
+	_afficher_message("Trop loin", ABRICOT)
+
+
+## L'objet dont l'image est sous ce point du monde (le plus proche du héros s'il y en a plusieurs), ou null.
+## L'image : une boîte autour du pied, aussi haute que l'icône « main » de l'objet ; la cabane, toute sa façade.
+func _objet_sous(point: Vector2) -> Node2D:
+	var meilleur: Node2D = null
+	for noeud in get_tree().get_nodes_in_group("recoltables") + get_tree().get_nodes_in_group("interactifs"):
+		var objet := noeud as Node2D
+		if not objet.get("disponible"):
+			continue
+		var hauteur: float = objet.get("hauteur") if objet.get("hauteur") != null else 12.0
+		var boite := Rect2(objet.global_position + Vector2(-10, -hauteur - 8), Vector2(20, hauteur + 12))
+		if objet is Cabane:
+			boite = Rect2(objet.global_position + Vector2(-26, -62), Vector2(52, 66))
+		if boite.has_point(point) and (meilleur == null \
+				or objet.global_position.distance_to(global_position) < meilleur.global_position.distance_to(global_position)):
+			meilleur = objet
+	return meilleur
 
 
 func _pres_d_un_feu() -> bool:

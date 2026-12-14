@@ -6,6 +6,8 @@ extends Node2D
 ## et « sac » (en haut à droite, à côté de l'horloge : ouvrir / fermer l'inventaire).
 ## Rien n'est affiché tant qu'on n'a pas touché l'écran.
 ## Sur PC, un clic de souris fait comme un doigt : pratique pour tester.
+## Toucher (ou cliquer) un objet à portée de main tient Action dessus, comme le bouton « main » (fiche
+## docs/fiches/clic_objets.md) ; ce doigt-là ne sert pas au joystick. Même sur PC réglé sur « Jamais ».
 ##
 ## Chaque bouton « appuie » sur une action du jeu (comme une touche du clavier) tant qu'on le touche.
 ##
@@ -24,6 +26,7 @@ var _centre := Vector2.ZERO
 var _pouce := Vector2.ZERO
 var _doigts_boutons := {}  # action → numéro du doigt qui appuie dessus
 var _ecran_touche := false
+var _loin := {}            # un doigt posé sur un objet hors de portée : { doigt, pos, debut (ms), bouge }
 var _icone_main: Texture2D = load("res://assets/interface/main.png")
 var _icone_sac: Texture2D = load("res://assets/interface/sac.png")
 
@@ -74,6 +77,7 @@ func tout_lacher() -> void:
 	for action in _doigts_boutons:
 		Input.action_release(action)
 	_doigts_boutons.clear()
+	_loin = {}
 	queue_redraw()
 
 
@@ -85,6 +89,11 @@ func _process(_delta: float) -> void:
 
 func _input(evenement: InputEvent) -> void:
 	if not _actives():
+		# PC réglé sur « Jamais » : pas de joystick ni de boutons, mais le clic sur un objet reste.
+		if evenement is InputEventScreenTouch and evenement.pressed:
+			_toucher_le_monde(evenement)
+		elif evenement is InputEventScreenTouch:
+			_lacher_doigt(evenement.index)
 		return
 	if Parametres.val("tactile_pc") == "toujours":
 		_ecran_touche = true
@@ -103,6 +112,8 @@ func _input(evenement: InputEvent) -> void:
 			var jauges := get_tree().get_first_node_in_group("jauges")
 			if jauges and jauges.sur_une_main(evenement.position):
 				sur_bouton = true   # les places des mains (en haut à gauche) : pas le joystick
+			if not sur_bouton and _toucher_le_monde(evenement):
+				sur_bouton = true   # un objet à portée : ce doigt tient Action, pas le joystick
 			if not sur_bouton and _doigt_joystick == -1 and cote_joystick and not _sac_ouvert():
 				_doigt_joystick = evenement.index
 				_centre = evenement.position
@@ -111,18 +122,46 @@ func _input(evenement: InputEvent) -> void:
 			if evenement.index == _doigt_joystick:
 				_doigt_joystick = -1
 				Commandes.vecteur_tactile = Vector2.ZERO
-			for action in _doigts_boutons.keys():
-				if _doigts_boutons[action] == evenement.index:
-					_doigts_boutons.erase(action)
-					Input.action_release(action)
+			_lacher_doigt(evenement.index)
 		queue_redraw()
-	elif evenement is InputEventScreenDrag and evenement.index == _doigt_joystick:
+	elif evenement is InputEventScreenDrag and not _loin.is_empty() and evenement.index == _loin.doigt:
+		_loin.bouge = _loin.bouge or evenement.position.distance_to(_loin.pos) > 4.0   # le doigt glisse : c'est le joystick, pas un toucher sur l'objet lointain
+	if evenement is InputEventScreenDrag and evenement.index == _doigt_joystick:
 		var rayon := RAYON * Parametres.echelle_boutons()
 		var ecart: Vector2 = (evenement.position - _centre).limit_length(rayon)
 		_pouce = _centre + ecart
 		var vecteur := ecart / rayon
 		Commandes.vecteur_tactile = vecteur if vecteur.length() > ZONE_MORTE else Vector2.ZERO
 		queue_redraw()
+
+
+## Un doigt (ou un clic) qui se pose : sur un objet à portée, il tient Action (vrai : le doigt est pris).
+## Sur un objet trop loin, on retient le doigt : s'il se lève vite sans glisser, le héros dit « Trop loin ».
+func _toucher_le_monde(evenement: InputEventScreenTouch) -> bool:
+	var heros := get_tree().get_first_node_in_group("heros")
+	if heros == null or _sac_ouvert() or _doigts_boutons.has("action"):
+		return false
+	match heros.clic_monde(evenement.position):
+		"portee":
+			_doigts_boutons["action"] = evenement.index
+			Input.action_press("action")
+			return true
+		"loin":
+			_loin = {"doigt": evenement.index, "pos": evenement.position, "debut": Time.get_ticks_msec(), "bouge": false}
+	return false
+
+
+## Un doigt se lève : on lâche ce qu'il tenait (bouton, Action sur un objet) ; « Trop loin » si c'était un toucher bref.
+func _lacher_doigt(doigt: int) -> void:
+	for action in _doigts_boutons.keys():
+		if _doigts_boutons[action] == doigt:
+			_doigts_boutons.erase(action)
+			Input.action_release(action)
+	if not _loin.is_empty() and _loin.doigt == doigt:
+		var heros := get_tree().get_first_node_in_group("heros")
+		if heros and not _loin.bouge and Time.get_ticks_msec() - _loin.debut < 350:
+			heros.trop_loin()
+		_loin = {}
 
 
 func _draw() -> void:
