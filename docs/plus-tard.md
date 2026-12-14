@@ -32,3 +32,11 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
   (planches) ; couverture et vêtements en laine ; vrai bêlement quand les sons existeront.
 - Lancement plus rapide : le sol de la zone de départ est encore dessiné au lancement (≈ 1 s sur PC) ; on pourrait
   le pré-dessiner en PNG avec un script (le passage, lui, est réglé depuis le 2026-12-14 : cache_sol.gd).
+- **Idées du porteur, 2026-12-14** (après la démo ; chacune sa fiche) :
+  - **Creuser profond** : plus le héros creuse (pelle, pioche), plus il a de chances de tomber sur une galerie
+    souterraine (une grotte cachée).
+  - **Nager et plonger** (rivière, lacs) : aujourd'hui l'eau profonde est infranchissable.
+  - **Cabanes déjà construites** : très rares, en mode facile seulement, dans les marécages ou les zones dangereuses.
+  - **Un monde bien plus grand** : faire le tour de la seule forêt devrait prendre 1 h à 1 h 30 ; puis d'autres
+    biomes : désert, vraie jungle, une région habitée par des gens un peu civilisés ; plus d'espèces d'animaux.
+  - **Grottes** : murs plus détaillés ; une sortie par une sorte de cascade ; des chauves-souris.

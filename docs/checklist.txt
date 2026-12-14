@@ -15,7 +15,7 @@ LÉGENDE
   Les fiches validées sont dans docs/fiches/ ; les idées hors périmètre vont dans docs/plus-tard.md.
 
 RÉSUMÉ
-  PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
+  PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 2 en partie
   PARTIE 2 — DÉMO itch.io ......... 40 / 71 faits, 12 en partie
   PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
@@ -23,7 +23,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 1 — PROTOTYPE                                              64 / 75 faits, 1 en partie
+  PARTIE 1 — PROTOTYPE                                              64 / 75 faits, 2 en partie
   Critère de passage : boire, manger et survivre une nuit est agréable
   pendant 5 minutes pour 3 personnes extérieures.
 ################################################################################
@@ -204,7 +204,8 @@ RÉSUMÉ
   [ ] Suivre un tutoriel Godot de base avec Claude
   [ ] Installer l'APK (builds/android/orivaryn_debug.apk) sur ton téléphone, tester le tactile
   [ ] Vérifier la sauvegarde sur téléphone (feu, fermer l'appli, rouvrir ; un appel ou une autre appli pendant le jeu)
-  [ ] Jouer une partie et noter ce qui ne va pas (vitesses, caméra, distances des animaux)
+  [~] Jouer une partie et noter ce qui ne va pas (vitesses, caméra, distances des animaux)
+        Beta-test n°1 par scripts + tes remarques : docs/beta_test/2026-12-14.md. Reste : une partie jouée à la main.
   [ ] Faire tester 2 ou 3 proches avec docs/protocole_test.md, me rapporter leurs notes
   [ ] Premier GIF (le feu qui s'allume à la tombée de la nuit)
   [ ] CRITÈRE DE PASSAGE : 3 personnes extérieures trouvent agréables 5 minutes de survie
