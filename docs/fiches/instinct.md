@@ -1,42 +1,60 @@
-# Fiche : l'instinct
+# Fiche : l'instinct (face aux animaux dangereux)
 
-> **Fiche à refaire (2026-12-14)** : Mitis est retirée. L'instinct est gardé pour les animaux dangereux (loup, ours) : nouvelle fiche à écrire avec le porteur. En attendant, la jauge, le voile, le cœur et le « ! » existent dans le code, mais rien ne fait monter l'instinct.
-
-**Type** : système · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
-Lié à : docs/fiches/mitis.md
+**Type** : système · **Statut** : validée (2026-12-14) · **Étape** : D
+Lié à : docs/fiches/loup.md, docs/fiches/ours.md
+Historique : la première version (2026-12-07) servait à sentir Mitis, retirée le 2026-12-14 ; elle est dans git.
 
 ## En une phrase
-Une jauge invisible (0 à 100) qui monte quand Mitis est proche, même cachée : le joueur la **ressent**
+Une jauge invisible (0 à 100) qui monte quand un loup ou l'ours **menace** le héros : le joueur la **ressent**
 par l'écran, le son et la vibration, sans jamais voir de chiffre ni de barre.
 
 ## Ce qui la fait monter
-- **La distance à Mitis**, même cachée : elle commence à monter à une **portée** qui dépend de la difficulté
-  (facile **10 cases**, moyen **8**, difficile **6** ; dans `difficulte.json`), et plus Mitis est proche, plus le
-  niveau visé est haut.
-- Elle monte **plus vite si Mitis a repéré** le héros.
-- **Pendant son signal** (juste avant le bond) : d'un coup au **maximum**.
-- Elle **redescend doucement** quand on s'éloigne (pas de coupure brutale).
+- **Seulement un animal qui menace** le héros (pas un animal tranquille) :
+
+| Animal | Compte comme une menace | Ne compte pas |
+|---|---|---|
+| Loups (la meute) | le suivent, grondent, chargent, reculent après une morsure, l'attendent à distance (il est à l'abri) | dorment, hurlent, rôdent autour de la tanière, encerclent les moutons, fuient, sont partis |
+| Ours | se dresse, grogne, le fixe, charge, le chasse de son coin, recharge, l'attend devant le feu, secoue l'arbre-refuge | vit (mange, pêche, se repose), dort, rentre, est parti |
+
+- **La distance** à cet animal : l'instinct commence à monter à une **portée** qui dépend de la difficulté
+  (facile **10 cases**, moyen **8**, difficile **6**) ; plus l'animal est proche, plus le niveau visé est haut.
+  Avec plusieurs animaux, c'est le plus proche qui compte.
+- **Juste avant une charge** : d'un coup au **maximum** (100), le temps de rouler ou de frapper :
+  le loup qui gronde ou qui charge ; l'ours qui charge, qui va charger dans son coin, ou qui recharge.
+- **À l'abri** (près d'un feu allumé, torche allumée en main, perché dans l'arbre-refuge, dans la cabane) :
+  l'instinct monte quand même (on les sent là), mais **jamais au maximum** : il est plafonné (70, réglable),
+  et il n'y a pas de saut à 100.
+- **Le hurlement** des loups au crépuscule (héros à moins de 20 cases) : un **frisson**, l'instinct monte à 30
+  puis redescend (déjà en jeu, gardé).
+- Elle **redescend doucement** quand la menace s'éloigne ou cesse (pas de coupure brutale).
 - Elle vit dans l'autoload `EtatJoueur` (`instinct`), comme les autres jauges ; la scène la calcule.
 
-## Signaux
+## Signaux (tous gardés)
 | Niveau | Écran | Héros | Son | Vibration (téléphone) |
 |---|---|---|---|---|
-| dès qu'elle monte | voile sombre sur les bords, de plus en plus large ; **plus épais du côté de Mitis** | — | les sons de la forêt baissent | — |
-| à partir de 50 | les **couleurs pâlissent** un peu | un **« ! »** 1 s au-dessus de lui (une fois) ; immobile, il **tourne la tête** vers elle | **battement de cœur**, de plus en plus fort et rapide | une petite vibration à chaque battement |
+| dès qu'elle monte | voile sombre sur les bords, de plus en plus large ; **plus épais du côté de l'animal** | — | — | — |
+| à partir de 50 | les **couleurs pâlissent** un peu | un **« ! »** 1 s au-dessus de lui (une fois) ; immobile, il **tourne la tête** vers l'animal | **battement de cœur**, de plus en plus fort et rapide | une petite vibration à chaque battement |
 | au maximum | le voile **pulse** au rythme du cœur | — | cœur rapide | idem, plus rapide |
 
 - Le « ! » ne revient qu'après que l'instinct est redescendu sous 25 (pas en boucle).
 - Vibration : seulement si le réglage « Vibrations » est sur Oui (Paramètres).
-- Sons : battement de cœur et ambiance de forêt à trouver en **CC0 / CC-BY** (notés dans `audio/CREDITS.md`) ;
-  tant qu'ils n'existent pas, les signaux à l'écran et la vibration suffisent.
+- Tout est dans le code (« tourner la tête » remis le 2026-12-14, vers l'animal).
 
-## Réglages (`reglages.json`, section `instinct`)
-Vitesse de montée, vitesse de montée si repéré, vitesse de descente, largeur max du voile, seuils (50, 25),
-rythme du cœur (lent → rapide). La portée est dans `difficulte.json` (`portee_instinct`).
+## Réglages
+- `reglages.json`, section `instinct` : vitesse de montée (35 points/s), de descente (12 points/s), seuils
+  (50, 25), plafond à l'abri (`abri_max` : 70), largeur du voile, pâleur, rythme du cœur.
+- `difficulte.json` : la portée (`portee_instinct` : 10 / 8 / 6 cases).
 
-## Essai
-Touche de test **F8** : fait venir Mitis 6 cases à droite du héros ; pendant 60 s elle se comporte comme
-la nuit (elle rôde, écoute, attaque). (Avant que Mitis soit codée, F8 posait une « Mitis fantôme » immobile.)
+## Essai (test automatique)
+Un loup qui suit le héros fait monter l'instinct (voile du bon côté) ; un loup qui gronde : 100 ; l'ours qui mange
+à 5 cases : rien ; l'ours dressé : il monte ; au feu avec les loups qui attendent : il monte sans dépasser 70 ;
+tout s'éloigne : il redescend.
 
 ## Questions ouvertes
-Les sons (cœur, ambiance) attendent des sources libres ; le reste est codé (2026-12-07).
+- Le son de l'ambiance qui baisse quand l'instinct monte (prévu, pas encore fait).
+- D'autres animaux dangereux plus tard (sanglier ?) : à voir avec leurs fiches.
+
+## Décisions (2026-12-14, avec le porteur)
+Déclencheur : « quand ils menacent » ; portée selon la difficulté ; avant une charge : d'un coup au maximum ;
+signaux : tous gardés ; à l'abri : il monte sans aller au maximum ; hurlement : gardé ; loups qui rôdent ou
+chassent les moutons sans s'occuper du héros : ne comptent pas.

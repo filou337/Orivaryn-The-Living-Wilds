@@ -7,7 +7,7 @@ Une seule tâche par session, choisie la veille.
 **Nouvelle tournure (2026-12-14)**
 - [x] Nouveau nom : Clairsève ; docs remises à jour
 - [x] Retirer Mitis, ses indices et sa couche du code (2026-12-14)
-- [ ] Fiche : l'instinct pour les animaux dangereux (loup, ours)
+- [x] Fiche : l'instinct pour les animaux dangereux (loup, ours), validée et codée (2026-12-14)
 - [ ] Fiches à écrire ensemble : l'intrigue, les épreuves, les énigmes (oui ou non)
 
 **Semaine 1**

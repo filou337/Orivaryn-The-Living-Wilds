@@ -267,9 +267,9 @@ RÉSUMÉ
         En marchant dans l'ouverture, fondu ; chaque zone garde son état ; sauvegarde v2 (les deux zones) ;
         mort et reprise d'une zone à l'autre.
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
-        [~] fiche (instinct.md, à refaire pour les animaux)  — dessin  [x] jeu  [x] test
-        Son du battement de cœur fait (2926b33). 2026-12-14 : Mitis retirée, rien ne fait plus monter l'instinct ;
-        fiche « instinct pour les animaux dangereux » à écrire. Reste : l'ambiance qui baisse quand l'instinct monte.
+        [x] fiche (instinct.md)  — dessin  [x] jeu  [x] test (test_instinct)
+        Son du battement de cœur fait (2926b33). 2026-12-14 : refait pour les animaux dangereux (loups et ours
+        qui menacent ; à l'abri, plafonné). Reste : l'ambiance qui baisse quand l'instinct monte.
   [x] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0), frappe (ab0a791), arbre (80cf7ce) · 2026-12-07
         [x] fiche  — dessin  [x] jeu  [x] test
   [x] Sauvegarde automatique quand le téléphone interrompt le jeu ...... 2026-12-13 · 5de7faf

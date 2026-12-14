@@ -47,8 +47,10 @@
 		"feu_faible_db": -6
 	},
 	"instinct": {
-		"_aide": "Instinct (fiche docs/fiches/instinct.md). descente : points par seconde (sur 100) ; rien ne le fait monter pour l’instant (animaux dangereux : fiche à faire). seuil_alerte : à partir de là, cœur, « ! », pâleur ; seuil_reset : le « ! » ne revient qu'après être redescendu sous ce niveau. voile_max : largeur max du voile en pixels. paleur_max : 0 à 1. battements : secondes entre deux battements (lent au seuil, rapide au maximum). La portée est dans difficulte.json (portee_instinct, en cases).",
+		"_aide": "Instinct (fiche docs/fiches/instinct.md). montee / descente : points par seconde (sur 100). abri_max : à l'abri (feu, torche, perché, cabane), l'instinct ne dépasse pas ce niveau. seuil_alerte : à partir de là, cœur, « ! », pâleur ; seuil_reset : le « ! » ne revient qu'après être redescendu sous ce niveau. voile_max : largeur max du voile en pixels. paleur_max : 0 à 1. battements : secondes entre deux battements (lent au seuil, rapide au maximum). La portée est dans difficulte.json (portee_instinct, en cases).",
+		"montee": 35,
 		"descente": 12,
+		"abri_max": 70,
 		"seuil_alerte": 50,
 		"seuil_reset": 25,
 		"voile_max": 40,

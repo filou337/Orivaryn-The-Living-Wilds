@@ -1,10 +1,9 @@
 class_name Instinct
 extends Node2D
-## L'instinct : une jauge invisible (EtatJoueur.instinct, 0 à 100) qui monte près d'un danger caché (aujourd'hui : rien ;
-## les animaux dangereux, fiche à faire).
+## L'instinct : une jauge invisible (EtatJoueur.instinct, 0 à 100) qui monte quand un loup ou l'ours menace le héros.
 ## Ce nœud la calcule à chaque image et dessine ses signaux : voile sombre sur les bords (plus épais du côté de
 ## danger, qui pulse au maximum), couleurs qui pâlissent ; il fait battre le cœur (vibration sur téléphone).
-## Le héros, lui, affiche le « ! » (heros.gd). Fiche : docs/fiches/instinct.md
+## Le héros, lui, affiche le « ! » et tourne la tête vers l'animal (heros.gd). Fiche : docs/fiches/instinct.md
 ## Placé en PREMIER dans le calque de l'interface : il passe sous les jauges et les boutons.
 
 const ENCRE := Color("2A2620")
@@ -17,6 +16,7 @@ var _battement := 0.0           # 1 juste après un battement, retombe à 0 (pou
 
 
 func _ready() -> void:
+	add_to_group("instinct")   # le héros y lit `direction` pour tourner la tête
 	_paleur = ColorRect.new()
 	_paleur.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_paleur.size = get_viewport_rect().size   # (remise à la taille de l'écran à chaque image)
@@ -42,16 +42,58 @@ func _r(cle: String) -> float:
 	return Reglages.val("instinct", cle)
 
 
-## Le niveau de l'instinct : pour l'instant il ne fait que redescendre.
+## Le niveau de l'instinct (fiche docs/fiches/instinct.md) : chaque loup ou ours qui MENACE le héros, à portée,
+## donne un niveau visé (plus il est près, plus c'est haut) ; le plus haut l'emporte, et l'instinct le rejoint
+## doucement. Juste avant une charge : d'un coup à 100. À l'abri (feu, torche, perché, cabane) : jamais plus de
+## abri_max, et pas de saut à 100.
 func _calculer(delta: float) -> void:
-	var heros := get_tree().get_first_node_in_group("heros") as Node2D
+	var heros := get_tree().get_first_node_in_group("heros") as Heros
+	direction = Vector2.ZERO
 	if heros == null or not EtatJoueur.en_vie:
 		EtatJoueur.instinct = move_toward(EtatJoueur.instinct, 0.0, _r("descente") * delta)
 		return
-	# Plus de créature cachée (2026-12-14) : pour l'instant rien ne fait monter l'instinct, il redescend.
-	# Les animaux dangereux le feront monter (fiche à faire avec le porteur).
-	direction = Vector2.ZERO
-	EtatJoueur.instinct = move_toward(EtatJoueur.instinct, 0.0, _r("descente") * delta)
+	var portee := Reglages.difficulte("portee_instinct") * 16.0
+	var vise := 0.0
+	var saut := false
+	var plus_proche := INF
+	# Les animaux qui menacent : [position, va-t-il charger ?]
+	var menaces: Array = []
+	for meute in get_tree().get_nodes_in_group("meutes"):
+		if meute.etat in [Meute.Etat.SUIT, Meute.Etat.GRONDE, Meute.Etat.CHARGE, Meute.Etat.RECUL, Meute.Etat.ATTEND]:
+			for loup in meute.loups:
+				if loup.visible:
+					menaces.append([loup.global_position, meute.etat in [Meute.Etat.GRONDE, Meute.Etat.CHARGE]])
+	for ours in get_tree().get_nodes_in_group("ours"):
+		if ours.visible and ours.etat in [Ours.Etat.DRESSE, Ours.Etat.GROGNE, Ours.Etat.FIXE, Ours.Etat.CHARGE,
+				Ours.Etat.COIN, Ours.Etat.REPRISE, Ours.Etat.FEU, Ours.Etat.SECOUE]:
+			menaces.append([ours.global_position, ours.etat in [Ours.Etat.CHARGE, Ours.Etat.COIN, Ours.Etat.REPRISE]])
+	for menace in menaces:
+		var distance: float = heros.global_position.distance_to(menace[0])
+		if distance >= portee:
+			continue
+		vise = maxf(vise, (1.0 - distance / portee) * 100.0)
+		if menace[1]:
+			saut = true
+		if distance < plus_proche:
+			plus_proche = distance
+			direction = (menace[0] - heros.global_position).normalized()
+	if _a_l_abri(heros):
+		vise = minf(vise, _r("abri_max"))   # (s'il était plus haut, il redescend doucement)
+	elif saut:
+		EtatJoueur.instinct = 100.0   # juste avant la charge : d'un coup au maximum
+		return
+	var vitesse := _r("montee") if vise > EtatJoueur.instinct else _r("descente")
+	EtatJoueur.instinct = move_toward(EtatJoueur.instinct, vise, vitesse * delta)
+
+
+## À l'abri : près d'un feu allumé, torche allumée en main, perché dans l'arbre-refuge, ou dans la cabane.
+func _a_l_abri(heros: Heros) -> bool:
+	if heros.est_perche() or heros.torche_allumee() or heros.dans_cabane():
+		return true
+	for feu in get_tree().get_nodes_in_group("feux"):
+		if feu.protege(heros.global_position):
+			return true
+	return false
 
 
 ## Battement de cœur à partir du seuil d'alerte : de plus en plus rapide ; une vibration à chaque battement.

@@ -1487,7 +1487,7 @@ func projeter(sens: Vector2, distance: float) -> void:
 	_releve_reste = 0.0
 
 
-## Instinct : un « ! » bref quand il passe le seuil d'alerte (une fois).
+## Instinct : un « ! » bref quand il passe le seuil d'alerte (une fois), et la tête tournée vers l'animal à l'arrêt.
 func _surveiller_instinct(delta: float) -> void:
 	_alerte = maxf(_alerte - delta, 0.0)
 	if EtatJoueur.instinct >= Reglages.val("instinct", "seuil_alerte") and _alerte_armee:
@@ -1495,6 +1495,26 @@ func _surveiller_instinct(delta: float) -> void:
 		_alerte_armee = false
 	elif EtatJoueur.instinct < Reglages.val("instinct", "seuil_reset"):
 		_alerte_armee = true
+	# Immobile et inquiet, il tourne la tête vers l'animal qui le menace (fiche docs/fiches/instinct.md).
+	if EtatJoueur.instinct >= Reglages.val("instinct", "seuil_alerte") and velocity.length() < 4.0 \
+			and _ramasse <= 0.0 and _dash_reste <= 0.0 and _roulade_reste <= 0.0 and _releve_reste <= 0.0 and _frappe_reste <= 0.0 \
+			and _refuge == null:
+		var instinct := get_tree().get_first_node_in_group("instinct") as Instinct
+		if instinct and instinct.direction != Vector2.ZERO:
+			_regarder_vers(instinct.direction)
+
+
+## Tourne le héros (sans bouger) vers une direction : le profil l'emporte en diagonale, comme en marchant.
+func _regarder_vers(vers: Vector2) -> void:
+	if absf(vers.x) >= absf(vers.y):
+		regard = "cote"
+		_sprite_jour.flip_h = vers.x < 0
+		_sprite_nuit.flip_h = vers.x < 0
+	else:
+		regard = "bas" if vers.y > 0 else "haut"
+	for sprite in [_sprite_jour, _sprite_nuit]:
+		if sprite.animation != "repos_" + regard:
+			sprite.play("repos_" + regard)
 
 
 func _creer_sprite(variante: String) -> AnimatedSprite2D:
