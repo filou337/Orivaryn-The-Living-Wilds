@@ -280,7 +280,7 @@ RÉSUMÉ
   [x] PC : ouvrir les Paramètres avec Entrée ; dedans, Entrée valide la ligne choisie ... 2026-12-07 · 62d11c5
         [x] fiche (parametres.md)  — dessin  [x] jeu  [x] test
 
-  LA CRÉATURE CACHÉE : MITIS — RETIRÉE le 2026-12-14 (nouvelle tournure : code, images et sons supprimés)
+  LA CRÉATURE CACHÉE : MITIS — RETIRÉE le 2026-12-14 · 913bda8 (nouvelle tournure : code, images et sons supprimés)
 
   [-] Concept : Mitis, bête mystérieuse qui chasse au bruit ......... 2026-12-07 · 73a61dd
         [x] fiche (mitis.md)  [x] dessin (mitis_apparence.md)  — jeu  — test

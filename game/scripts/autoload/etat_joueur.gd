@@ -27,7 +27,7 @@ var soif := JAUGE_MAX   # 100 = desaltere, 0 = assoiffe
 var malade := 0.0
 ## Le heros court-il en ce moment ? (donne par le heros : la course fait baisser faim et soif plus vite)
 var en_course := false
-## Vrai pendant une roulade : la créature (pas encore faite) ne pourra pas le toucher. Fiche docs/fiches/roulade.md
+## Vrai pendant une roulade (et juste après un coup) : les loups et l'ours ne le touchent pas. Fiche docs/fiches/roulade.md
 var invulnerable := false
 ## Vrai pendant une partie ; faux dans le menu principal (faim et soif ne baissent pas). Réglé par les scènes.
 var en_jeu := false

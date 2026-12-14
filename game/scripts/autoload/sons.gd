@@ -4,7 +4,7 @@ extends Node
 ## - Sons.jouer("bois") joue un son court de la famille « bois » : une variante au hasard, une hauteur un peu
 ##   différente à chaque fois (pour ne pas lasser).
 ## - Les sons placés DANS le monde (le feu qui crépite) : on les entend plus fort en s'approchant. Le feu a son
-##   propre lecteur « 2D » (Sons.lecteur_2d), et Sons.jouer_ici(lecteur, nom) y joue un son.
+##   propre lecteur « 2D » (Sons.lecteur_2d).
 ## - Les ambiances (forêt de jour, de nuit, grotte) tournent en boucle et se fondent l'une dans l'autre.
 ##
 ## Deux « canaux » (bus audio de Godot) : « Effets » et « Ambiance ». Leur volume vient des Paramètres
@@ -100,12 +100,6 @@ func lecteur_2d(portee_cases: float, nom_boucle := "") -> AudioStreamPlayer2D:
 	if nom_boucle != "":
 		lecteur.stream = _en_boucle(nom_boucle)
 	return lecteur
-
-
-## Joue un son court de cette famille dans un lecteur placé dans le monde (voir lecteur_2d).
-func jouer_ici(lecteur: AudioStreamPlayer2D, famille: String) -> void:
-	_preparer(lecteur, famille, 0.0)
-	lecteur.play()
 
 
 func _preparer(lecteur: Node, famille: String, db_en_plus: float) -> void:

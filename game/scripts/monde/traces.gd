@@ -36,7 +36,7 @@ func ajouter(point: Vector2, direction: Vector2, sorte := "sabot") -> void:
 	var motif: Array = _motifs(sorte)[sens]
 	var coin := (point - Vector2(motif[0].length(), motif.size()) / 2.0).round()
 	_traces.append({"pos": coin, "sens": sens, "nee": Temps.total, "sorte": sorte})
-	if _traces.size() > int(Reglages.val("indices", "traces_max")):
+	if _traces.size() > int(Reglages.val("traces", "traces_max")):
 		_traces.pop_front()   # la plus vieille s'efface
 	queue_redraw()
 
