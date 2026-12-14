@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 1 en partie
-  PARTIE 2 — DÉMO itch.io ......... 38 / 71 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io ......... 40 / 71 faits, 12 en partie
   PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -211,7 +211,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                38 / 71 faits, 9 en partie
+  PARTIE 2 — DÉMO itch.io                                                40 / 71 faits, 12 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -264,7 +264,7 @@ RÉSUMÉ
         mort et reprise d'une zone à l'autre ; Mitis change de zone et suit le héros la nuit (6cb57b0).
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
         [x] fiche (instinct.md)  — dessin  [x] jeu  [x] test (avec la Mitis fantôme, F8)
-        Reste : les sons (battement de cœur, ambiance qui baisse) quand on aura des sources libres.
+        Son du battement de cœur fait (2926b33). Reste : l'ambiance qui baisse quand l'instinct monte.
   [x] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0), frappe (ab0a791), arbre (80cf7ce) · 2026-12-07
         [x] fiche  — dessin  [x] jeu  [x] test
   [x] Sauvegarde automatique quand le téléphone interrompt le jeu ...... 2026-12-13 · 5de7faf
@@ -291,8 +291,8 @@ RÉSUMÉ
         [x] fiche (mitis.md, arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [~] Fuit la lumière (torche, feu, lanterne) ; n'entre pas dans le cercle d'un feu allumé
         [x] fiche (mitis_chiffres.md, torche.md)  — dessin  [~] jeu (feu et torche faits ; lanterne plus tard)  [x] test
-  [ ] Sons : bruissements, souffle, cri d'attaque
-        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [x] Sons : bruissements, souffle, cri d'attaque (+ fuite, respiration quand elle dort) ... 2026-12-14 · 2926b33
+        [x] fiche (sons.md)  — dessin  [x] jeu  [x] test (test_sons)
 
   INTERFACE
 
@@ -321,16 +321,19 @@ RÉSUMÉ
 
   AUDIO  (CC0 / CC-BY seulement, tout noté dans audio/CREDITS.md au moment de l'ajout)
 
-  [ ] Ambiances : forêt de jour, forêt de nuit, grotte
-        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [x] Ambiances : forêt de jour, forêt de nuit, grotte ........... 2026-12-14 · 2926b33
+        [x] fiche (sons.md)  — dessin  [x] jeu  [x] test (test_sons)
   [ ] Musique calme d'exploration
         [ ] fiche  — dessin  [ ] jeu  [ ] test
-  [ ] Instinct : battement de cœur, tension qui monte
-        [ ] fiche  — dessin  [ ] jeu  [ ] test
-  [ ] Pas (herbe, pierre, eau), récolte, coupe, cueillette
-        [ ] fiche  — dessin  [ ] jeu  [ ] test
-  [ ] Boire, manger, fabriquer, feu qui crépite
-        [ ] fiche  — dessin  [ ] jeu  [ ] test
+  [~] Instinct : battement de cœur, tension qui monte
+        [x] fiche (sons.md)  — dessin  [~] jeu  [~] test
+        Fait : le cœur, avec la vibration (2926b33). Reste : la tension (ambiance qui baisse, son qui monte).
+  [~] Pas (herbe, pierre, eau), récolte, coupe, cueillette
+        [x] fiche (sons.md)  — dessin  [~] jeu  [~] test
+        Fait : les pas selon le sol (herbe, terre, pierre, eau ; 2926b33). Reste : récolte, cueillette.
+  [~] Boire, manger, fabriquer, feu qui crépite
+        [x] fiche (sons.md)  — dessin  [~] jeu  [~] test
+        Fait : le feu qui crépite (2926b33). Reste : boire, manger, fabriquer.
   [~] Frappe, roulade, dégât, mort
         [x] fiche (impact.md)  — dessin  [~] jeu  [~] test
         Fait : les chocs (bois, pierre, coups, feuillage ; Kenney CC0). Reste : roulade, mort.
