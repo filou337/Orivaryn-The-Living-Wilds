@@ -1,15 +1,10 @@
 extends SceneTree
 ## Teste la torche et les mains : nourrir (appui court) / allumer (appui long) au feu, ranger, replacer, rallumer,
-## Mitis qui tourne autour sans attaquer, la torche qui s'éteint (elle attaque), l'oiseau, la sauvegarde.
+## la nuit avec la torche, la torche qui s'use et s'éteint, la sauvegarde.
 var f := 0
-var h; var e; var m; var o; var inv; var feu
+var h; var e; var inv; var feu
 var etape := 0
 var t0 := 0
-var vus := []
-var vus_o := []
-var vie_avant := 0.0
-var dist_min := 999.0
-var noms := ["CACHEE", "RODE", "APPROCHE", "CHERCHE", "SIGNAL", "BOND", "TOUCHEE", "FUITE", "ABSENTE", "RECULE"]
 
 func _initialize():
 	change_scene_to_file("res://scenes/main.tscn")
@@ -38,7 +33,7 @@ func _process(_d) -> bool:
 	f += 1
 	var dt := f - t0
 	if f == 5:
-		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); m = get_first_node_in_group("mitis"); o = m._oiseau
+		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur")
 		inv = get_first_node_in_group("inventaire")
 		e.faim = 100.0; e.soif = 100.0; e.difficulte = "facile"; e.instinct = 0.0
 		for i in e.sac.size(): e.sac[i] = {}
@@ -82,44 +77,28 @@ func _process(_d) -> bool:
 		if dt == 90:
 			print("   rallumée au feu : mains ", mains())
 			suivante()
-	# 4. La nuit, loin du feu : Mitis arrive, tourne autour, n'attaque pas.
+	# 4. La nuit, loin du feu, la torche allumée en main gauche.
 	if etape == 4:
 		if dt == 1:
 			root.get_node("Temps").secondes = 950.0
 			e.ranger_main("droite")
 			h.position = feu.position + Vector2(10 * 16, 0)
 			if not get_nodes_in_group("feux").all(func(x): return not x.protege(h.position)): print("   (le héros est dans la lumière d'un feu !)")
-			vie_avant = e.vie
-			m.global_position = h.global_position + Vector2(7 * 16, 0)
-			m.visible = true; m.modulate.a = 1.0; m.etat = 1; m._renonce_reste = 0.0; m._poursuite_reste = 0.0; m._repoussee = false
-			m._poursuivre(h.global_position)
-			vus = []; dist_min = 999.0
-		if not m.etat in vus: vus.append(m.etat)
-		if dt > 120: dist_min = minf(dist_min, m.global_position.distance_to(h.global_position) / 16.0)
 		if dt == 400: capture("torche_nuit")
 		if dt == 480:
-			print("4. torche, 8 s : Mitis ", vus.map(func(x): return noms[x]), "  au plus près ", snapped(dist_min, 0.1), " cases (≥ 2,5)  vie ", snapped(vie_avant, 0.1), " → ", snapped(e.vie, 0.1))
+			print("4. nuit, torche : mains ", mains())
 			e.mains.gauche.reste = 0.3
-			vus = []
 			suivante()
-	# 5. La torche s'éteint (usée) : Mitis attaque aussitôt.
+	# 5. La torche s'éteint (usée).
 	if etape == 5:
-		if not m.etat in vus: vus.append(m.etat)
 		if dt == 300:
-			print("5. torche usée : mains ", mains(), "  Mitis ", vus.map(func(x): return noms[x]), "  vie ", snapped(e.vie, 0.1))
+			print("5. torche usée : mains ", mains())
 			suivante()
-	# 6. Moyen, torche allumée : l'oiseau ne pique pas. Sauvegarde : la torche garde ce qui lui reste.
+	# 6. Sauvegarde : la torche garde ce qui lui reste.
 	if etape == 6:
 		if dt == 2:
-			e.difficulte = "moyen"; e.vie = e.vie_max
 			e.mains.gauche = {"id": "torche", "quantite": 1, "reste": 120.0, "allumee": true}
-			m.global_position = h.global_position + Vector2(8 * 16, 0)
-			m.visible = true; m.modulate.a = 1.0; m.etat = 1; m._renonce_reste = 0.0; m._poursuite_reste = 0.0
-			m._poursuivre(h.global_position)
-			o.etat = 0; o._recharge = 0.0; vus_o = []; vie_avant = e.vie
-		if not o.etat in vus_o: vus_o.append(o.etat)
 		if dt == 420:
-			print("6. moyen, torche : oiseau ", vus_o, " (pas de 2 = pas de piqué)  vie ", snapped(vie_avant, 0.1), " → ", snapped(e.vie, 0.1))
 			var d = JSON.parse_string(JSON.stringify(e.vers_dict()))
 			e.mains = {"gauche": {}, "droite": {}}
 			e.depuis_dict(d)

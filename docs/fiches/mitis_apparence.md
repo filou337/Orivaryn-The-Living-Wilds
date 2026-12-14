@@ -1,5 +1,7 @@
 # Fiche : apparence de Mitis et de son oiseau
 
+> **Fiche retirée le 2026-12-14** : Mitis (et ses indices) ne fait plus partie du jeu (nouvelle tournure, voir docs/vision.md). Gardée pour mémoire ; le code, les images et les sons ont été supprimés.
+
 **Type** : créature (dessin, animations) · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Concept : docs/fiches/mitis.md
 

@@ -5,7 +5,7 @@ extends StaticBody2D
 ## Fiche : docs/fiches/arbre.md — images : assets/sprites/decors/arbres/<espece>_<taille>_*.png
 ##
 ## Frappé (fiche docs/fiches/recolte_progressive.md) : il tremble, perd des feuilles ; au 3e coup, une branche
-## tombe à son pied (au plus 2 branches, qui repoussent en 1 jour de jeu). Le soir et la nuit, le coup attire Mitis.
+## tombe à son pied (au plus 2 branches, qui repoussent en 1 jour de jeu).
 ##
 ## Bouleau (fiche docs/fiches/fabrication.md) : on pèle son écorce (Action tenue au pied) ; pelé, une petite tache
 ## caramel reste sur le tronc jusqu'à ce que l'écorce repousse (1 jour).
@@ -195,7 +195,6 @@ func quand_repousse() -> void:
 
 
 ## Le héros le frappe : il tremble, quelques feuilles tombent ; au 3e coup, une branche (s'il en reste).
-## Le bruit : Mitis l'entend de loin le soir et la nuit (elle viendra voir plus tard : voir Mitis.entendre_coup).
 func recevoir_frappe() -> bool:
 	if (etat == "souche" or etat == "pousse") and EtatJoueur.tient("pelle"):
 		return _coup_de_pelle()
@@ -206,9 +205,6 @@ func recevoir_frappe() -> bool:
 	_secousse = 0.3
 	for i in randi_range(4, 6):
 		_ajouter_feuille()
-	# Le bruit vient d'où se tient le héros (un endroit où l'on peut marcher, contrairement au tronc).
-	var heros := get_tree().get_first_node_in_group("heros") as Node2D
-	get_tree().call_group("mitis", "entendre_coup", heros.global_position if heros else global_position)
 	if _branches <= 0:
 		return true
 	_coups += 1
@@ -232,7 +228,7 @@ func _r(cle: String) -> float:
 	return Reglages.val("hache", cle)
 
 
-## Un coup de hache : secousse, feuilles, copeaux, bruit (Mitis, oiseaux) ; au dernier, il tombe.
+## Un coup de hache : secousse, feuilles, copeaux, bruit (les oiseaux s'envolent) ; au dernier, il tombe.
 func _coup_de_hache() -> bool:
 	_secousse = 0.3
 	for i in 2:
@@ -241,8 +237,7 @@ func _coup_de_hache() -> bool:
 		_copeaux.append({"pos": Vector2(randf_range(-3, 3), -6), "age": 0.0,
 			"vitesse": Vector2(randf_range(-30, 30), randf_range(-40, -15))})
 	var heros := get_tree().get_first_node_in_group("heros") as Node2D
-	var point := heros.global_position if heros else global_position
-	get_tree().call_group("mitis", "entendre_coup", point)
+	var point := heros.global_position if heros else global_position   # d'où l'arbre tombe (à l'opposé du héros)
 	for groupe in get_tree().get_nodes_in_group("oiseaux_poses"):
 		if groupe.global_position.distance_to(global_position) < _r("oiseaux_cases") * 16.0:
 			groupe._s_envoler(global_position)

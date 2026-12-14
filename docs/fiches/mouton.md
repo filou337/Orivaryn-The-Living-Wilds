@@ -1,5 +1,7 @@
 # Fiche : les moutons ensauvagés (et l'ancien enclos)
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : animal + décor + objet (laine) · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Liée à : cerf.md, loup.md, ours.md, buisson_baies.md, fabrication.md, indices_mitis.md.
 

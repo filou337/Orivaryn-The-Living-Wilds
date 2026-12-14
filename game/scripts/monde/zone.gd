@@ -37,7 +37,6 @@ var _poses := {}
 ## Vrai pour le fond du menu principal : pas de héros, pas de sauvegarde lue, une caméra qui glisse seule.
 var decor := false
 var _camera_decor: Camera2D
-var _chemins: AStarGrid2D   # les cases où Mitis peut marcher, pour trouver un chemin (préparé au premier besoin)
 ## Cases libérées (rocher cassé, souche arrachée) : on y passe, on peut y poser. Fiche docs/fiches/pioche_pelle.md
 var _liberees := {}
 var _sol: Node2D             # les marques au sol (trous, tas de terre), sous tout le reste
@@ -70,7 +69,7 @@ func _ready() -> void:
 		riviere.zone = self
 		add_child(riviere)
 	add_to_group("zone")
-	add_child(Traces.new())   # les empreintes de Mitis : sur le sol, sous tout le reste
+	add_child(Traces.new())   # les empreintes des animaux : sur le sol, sous tout le reste
 	_sol = Node2D.new()
 	add_child(_sol)
 	_monde = Node2D.new()
@@ -165,14 +164,6 @@ func _ready() -> void:
 					_placer(lapin, pied)
 				"O":
 					points_oiseaux.append(pied)
-				"M":
-					# La couche de Mitis, au fond de la Gueule : elle y dort le jour (fiche docs/fiches/gueule.md).
-					var couche := CoucheMitis.new()
-					couche.position = pied - Vector2(0, 2)
-					_sol.add_child(couche)
-					var mitis := Mitis.new()
-					mitis.zone = self
-					_placer(mitis, pied)
 				"@":
 					depart = pied
 				"k":
@@ -203,12 +194,6 @@ func _ready() -> void:
 		var groupe := GroupeOiseaux.new()
 		groupe.zone = self
 		_monde.add_child(groupe)
-	if not sous_terre() and _case_entree.x >= 0:
-		# Dehors, Mitis n'a plus de cachette : la nuit, elle rôde autour de l'entrée de la Gueule
-		# (fiche docs/fiches/passage_grotte.md). Elle part de la case devant l'ouverture.
-		var mitis := Mitis.new()
-		mitis.zone = self
-		_placer(mitis, point_d_arrivee())
 	if depart == Vector2(taille() / 2) and _case_entree.x >= 0:
 		depart = point_d_arrivee()   # pas de « @ » (la grotte) : on part de devant l'entrée
 
@@ -499,7 +484,7 @@ func case_libre(case: Vector2i) -> bool:
 	if is_instance_valid(cabane) and cabane.couvre(case):
 		return false   # la cabane (même en chantier) : on ne pose rien dessus (sauf un feu sur le plancher, voir Heros)
 	var centre := Vector2(case.x * CASE + 8, case.y * CASE + 8)
-	if not est_praticable(centre) or lettre(centre) in ["h", "r", "c", ",", "L", "M"]:
+	if not est_praticable(centre) or lettre(centre) in ["h", "r", "c", ",", "L"]:
 		return false
 	# Rien de solide ni de récoltable à cet endroit (brindilles, branches tombées, baluchon, autre objet…).
 	var forme := RectangleShape2D.new()
@@ -529,8 +514,6 @@ func poser(id: String, case: Vector2i) -> Node2D:
 		objet.pose = true
 	_placer(objet, pied_de(case))
 	_poses[case] = objet
-	if _chemins:
-		_chemins.set_point_solid(case, true)
 	return objet
 
 
@@ -562,18 +545,6 @@ func poser_cabane(case: Vector2i) -> Cabane:
 func _ajouter_cabane(nouvelle: Cabane) -> void:
 	cabane = nouvelle
 	_monde.add_child(nouvelle)
-	cabane_changee()
-
-
-## La cabane a changé d'étape : avec les murs, Mitis ne peut plus passer par ses cases.
-func cabane_changee() -> void:
-	if _chemins == null or not is_instance_valid(cabane):
-		return
-	for dy in range(-2, 1):
-		for dx in range(-1, 2):
-			var c := cabane.case_avant + Vector2i(dx, dy)
-			if _chemins.is_in_boundsv(c):
-				_chemins.set_point_solid(c, not praticable_mitis(Vector2(c.x * CASE + 8, c.y * CASE + 8)))
 
 
 func retirer_cabane() -> void:
@@ -582,12 +553,6 @@ func retirer_cabane() -> void:
 	var ancienne := cabane
 	cabane = null
 	ancienne.queue_free()
-	if _chemins:
-		for dy in range(-2, 1):
-			for dx in range(-1, 2):
-				var c := ancienne.case_avant + Vector2i(dx, dy)
-				if _chemins.is_in_boundsv(c):
-					_chemins.set_point_solid(c, not praticable_mitis(Vector2(c.x * CASE + 8, c.y * CASE + 8)))
 
 
 ## Un feu de camp posé sur le plancher de cette cabane ?
@@ -625,12 +590,7 @@ func poser_piege(id: String, case: Vector2i) -> Piege:
 
 ## Une case libérée (rocher cassé, souche arrachée) : on peut y marcher et y poser.
 func liberer(case: Vector2i) -> void:
-	_liberees[case] = true
-	if _chemins:
-		_chemins.set_point_solid(case, false)
-		var droite := case + Vector2i(1, 0)   # la moitié droite d'un gros rocher se libère avec lui
-		if _chemins.is_in_boundsv(droite):
-			_chemins.set_point_solid(droite, not praticable_mitis(pied_de(droite) - Vector2(0, 6)))
+	_liberees[case] = true   # (la moitié droite d'un gros rocher se libère avec lui : voir est_praticable)
 
 
 ## Une marque au sol (« trou », « tas_terre ») qui s'en va après ce nombre de jours.
@@ -679,56 +639,7 @@ func eau_proche(case: Vector2i, rayon: int) -> bool:
 func retirer_pose(objet: Node2D) -> void:
 	var case := case_de(objet.position)
 	_poses.erase(case)
-	if _chemins:
-		_chemins.set_point_solid(case, not praticable_mitis(Vector2(case.x * CASE + 8, case.y * CASE + 8)))
 	objet.queue_free()
-
-
-## Mitis peut-elle aller là ? Comme un animal, mais l'eau ne l'arrête pas (fiche docs/fiches/mitis.md).
-func praticable_mitis(position_px: Vector2) -> bool:
-	if lettre(position_px) in ["~", "n", "g"]:
-		return true
-	return est_praticable(position_px)
-
-
-## Un chemin pour Mitis, de `de` à `vers`, qui contourne arbres et rochers : une liste de points (centres des cases).
-## AStarGrid2D (outil de Godot) cherche le plus court chemin de case en case. Vide si aucun chemin.
-func chemin_mitis(de: Vector2, vers: Vector2) -> PackedVector2Array:
-	if _chemins == null:
-		_preparer_chemins()
-	var depart := Vector2i(floori(de.x / CASE), floori(de.y / CASE))
-	var arrivee := _case_libre_proche(Vector2i(floori(vers.x / CASE), floori(vers.y / CASE)))
-	if not _chemins.is_in_boundsv(depart) or arrivee == Vector2i(-1, -1):
-		return PackedVector2Array()
-	# Sa propre case peut être marquée bloquée (elle est au bord d'un arbre) : on la libère le temps du calcul.
-	var depart_bloque := _chemins.is_point_solid(depart)
-	_chemins.set_point_solid(depart, false)
-	var chemin := _chemins.get_point_path(depart, arrivee)
-	_chemins.set_point_solid(depart, depart_bloque)
-	return chemin
-
-
-## La case elle-même si Mitis peut y aller, sinon une voisine libre (le héros peut se tenir au pied d'un arbre).
-func _case_libre_proche(case: Vector2i) -> Vector2i:
-	for decalage in [Vector2i.ZERO, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP,
-			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
-		var voisine: Vector2i = case + decalage
-		if _chemins.is_in_boundsv(voisine) and not _chemins.is_point_solid(voisine):
-			return voisine
-	return Vector2i(-1, -1)
-
-
-func _preparer_chemins() -> void:
-	_chemins = AStarGrid2D.new()
-	_chemins.region = Rect2i(0, 0, largeur(), carte.size())
-	_chemins.cell_size = Vector2(CASE, CASE)
-	_chemins.offset = Vector2(CASE / 2.0, CASE / 2.0)   # les points du chemin sont au centre des cases
-	_chemins.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES   # pas de coin coupé
-	_chemins.update()
-	for y in carte.size():
-		for x in largeur():
-			var centre := Vector2(x * CASE + CASE / 2.0, y * CASE + CASE / 2.0)
-			_chemins.set_point_solid(Vector2i(x, y), not praticable_mitis(centre))
 
 
 func _lire_carte() -> void:

@@ -28,7 +28,6 @@ func _ready() -> void:
 	add_child(_sprite)
 	add_to_group("herbes_hautes")
 	add_to_group("frappables")
-	add_to_group("frissonnants")   # tremblent quand Mitis passe à côté la nuit
 	_feuilles = FeuillesVolantes.new()
 	add_child(_feuilles)
 	add_child(Recoltable.new("herbes_hautes", 12))  # on peut en arracher des fibres
@@ -75,10 +74,3 @@ func _heros_bouge_dedans() -> bool:
 	var heros := get_tree().get_first_node_in_group("heros") as CharacterBody2D
 	return heros != null and contient(heros.position) and heros.velocity.length() > 1.0
 
-
-## Mitis passe à côté, la nuit (fiche docs/fiches/indices_mitis.md) : il tremble et 2 ou 3 feuilles s'envolent.
-func frissonner() -> void:
-	if not visible or _secousse > 0.1:
-		return   # il tremble déjà
-	_secousse = 0.35
-	_feuilles.lancer(randi_range(2, 3), 10.0)

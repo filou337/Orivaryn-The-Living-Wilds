@@ -1,6 +1,6 @@
 extends SceneTree
 var f := 0
-var h; var e; var z; var T; var R; var m; var tr; var mt
+var h; var e; var z; var T; var R; var tr; var mt
 var etape := 0
 var t0 := 0
 var cible
@@ -21,13 +21,11 @@ func _process(_d) -> bool:
 	var dt := f - t0
 	if f == 5:
 		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); z = h.zone; T = root.get_node("Temps"); R = root.get_node("Reglages")
-		m = get_first_node_in_group("mitis"); tr = get_first_node_in_group("troupeaux"); mt = get_first_node_in_group("meutes")
+		tr = get_first_node_in_group("troupeaux"); mt = get_first_node_in_group("meutes")
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "moyen"
 		phase("jour")
 		suivante(); return false
 	if tr == null: return false
-	if etape != 7:
-		m.global_position = Vector2(40, 40); m.visible = false
 	for o in get_nodes_in_group("ours"): o._ignore = 1000.0
 	if etape != 6 and etape != 7 and mt: mt.etat = 9
 	e.faim = 100.0; e.soif = 100.0

@@ -6,7 +6,7 @@ extends Node2D
 ## - méfiant (confiance < 3) : un mouton trottine plus loin si le héros marche vers lui (ou court près) ;
 ##   le héros immobile avec des baies dans le sac : le plus proche s'approche ; Action = il mange une baie ;
 ## - apprivoisé (3 baies) : ne fuit plus ; après une baie, il suit le héros 30 s ; couteau en main : tondre ;
-## - un prédateur à 8 cases (loup visible, ours énervé, Mitis) : ils bêlent et se serrent ;
+## - un prédateur à 8 cases (loup visible, ours énervé) : ils bêlent et se serrent ;
 ## - les loups (voir Meute) peuvent en tuer un la nuit si aucun feu ne protège l'enclos ;
 ## - un agneau naît tous les 5 jours ; l'agneau devient brebis au bout de 5 jours.
 ## Sauvegardé par la zone (etat / restaurer). Réglages : section « mouton » de reglages.json.
@@ -269,9 +269,6 @@ func _predateur_proche() -> bool:
 	for ours in get_tree().get_nodes_in_group("ours"):
 		if ours.visible and ours.etat in [Ours.Etat.DRESSE, Ours.Etat.GROGNE, Ours.Etat.FIXE, Ours.Etat.CHARGE] \
 				and ours.global_position.distance_to(centre) < portee:
-			return true
-	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if mitis.presente() and mitis.global_position.distance_to(centre) < portee:
 			return true
 	return false
 

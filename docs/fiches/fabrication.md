@@ -1,5 +1,7 @@
 # Fiche : la fabrication à la main (et l'écorce)
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : système + objets + petits dessins · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Liée à : docs/fiches/torche.md, recolte_progressive.md, arbre.md (bouleau : écorce), frappe.md (bâton taillé)
 Plus tard : l'établi (sa propre fiche), où l'on fabriquera le feu de camp et les outils.

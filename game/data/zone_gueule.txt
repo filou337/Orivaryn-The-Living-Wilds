@@ -7,7 +7,6 @@
 #   i  petite stalagmite (1 case)       I  grande stalagmite (1 case au sol, 2 de haut)
 #   R  rocher moyen    X  silex    c  petits cailloux
 #   k  pied-pâle (champignon comestible)   l  luisant (champignon toxique, qui luit) : dans les coins humides
-#   M  la couche de Mitis : elle y dort le jour (au fond, au nord-ouest)
 # Les lignes qui commencent par « # » suivi d'une espace sont des commentaires (les lignes de roche n'ont pas d'espace).
 # Toutes les lignes de carte doivent avoir la même longueur.
 ############################################################

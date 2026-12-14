@@ -22,15 +22,10 @@ var depuis := Vector2.ZERO              # d'où elle est partie (le héros) : le
 var _parcouru := 0.0
 
 
-## Peut-elle toucher ce nœud ? Les bêtes visibles ; l'oiseau de Mitis seulement en piqué ; Mitis seulement
-## pendant son signal (sinon la flèche passe à côté).
+## Peut-elle toucher ce nœud ? Les bêtes visibles.
 static func peut_toucher(n: Node) -> bool:
 	if not n is Node2D or not n.visible:
 		return false
-	if n is OiseauMitis:
-		return n.etat == OiseauMitis.Etat.PIQUE
-	if n is Mitis:
-		return n.etat == Mitis.Etat.SIGNAL
 	return n is Loup or n is Cerf or n is Ours or n is Mouton or n is Lapin
 
 
@@ -88,13 +83,12 @@ func _toucher(bete: Node2D) -> void:
 	_planter(position, touchee)
 
 
-## Elle se plante là (une flèche à ramasser). Si elle n'a rien touché, son petit bruit : Mitis l'entend comme
-## une marche, à cet endroit, et les bêtes proches tournent la tête.
+## Elle se plante là (une flèche à ramasser). Si elle n'a rien touché, son petit bruit, et les bêtes proches
+## tournent la tête.
 func _planter(point: Vector2, touchee := false) -> void:
 	get_parent().add_child(FlechePlantee.nouvelle(point, Temps.total + Reglages.val("arc", "fleche_jours") * Temps.duree_jour()))
 	if not touchee:
 		Sons.jouer("bois_leger")
-		get_tree().call_group("mitis", "entendre_fleche", point)
 		for n in get_tree().get_nodes_in_group("frappables"):
 			if n is Node2D and n.visible and n.has_method("tourner_vers") \
 					and n.global_position.distance_to(point) < Reglages.val("arc", "regard_cases") * 16.0:

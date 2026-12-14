@@ -27,7 +27,6 @@ func _ready() -> void:
 	add_child(forme)
 	add_child(Recoltable.new("buisson_baies", 16))
 	add_to_group("frappables")
-	add_to_group("frissonnants")   # tremblent quand Mitis passe à côté la nuit
 	_feuilles = FeuillesVolantes.new()
 	add_child(_feuilles)
 
@@ -61,10 +60,3 @@ func _montrer_baies(avec: bool) -> void:
 func _draw() -> void:
 	draw_colored_polygon(Decor.ellipse(Vector2(0, -1), 9, 2.5), Color("2A2620", 0.3))
 
-
-## Mitis passe à côté, la nuit (fiche docs/fiches/indices_mitis.md) : il tremble et 2 ou 3 feuilles s'envolent.
-func frissonner() -> void:
-	if not visible or _secousse > 0.1:
-		return   # il tremble déjà
-	_secousse = 0.35
-	_feuilles.lancer(randi_range(2, 3), 14.0)

@@ -1,5 +1,7 @@
 # Fiche : la cabane
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : construction + système
 **Statut** : validée (2026-12-07)
 **Étape** : V1 (2026-12-07). L'intérieur visible (vue de côté) attend la 1.1 (docs/plus-tard.md).

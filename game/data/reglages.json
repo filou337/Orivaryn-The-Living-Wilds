@@ -31,45 +31,8 @@
 		"cout_faim": 1,
 		"cout_soif": 1
 	},
-	"mitis": {
-		"_aide": "Mitis, la créature cachée (fiche docs/fiches/mitis_chiffres.md). alerte_* : à combien de cases elle entend le héros (immobile, marche, course/dash, récolte). vitesses en px/s. recherche_s : temps passé à chercher là où elle a entendu un bruit. signal_cases : distance du héros qui déclenche le signal ; signal_s : sa durée ; bond_cases / bond_s : longueur et durée du bond ; projection_cases : recul du héros touché. retour_* : secondes avant qu'elle revienne (touché ou esquivée / frappée). distance_torche_cases : distance gardée avec une torche. appel_* : un coup sur un arbre le soir ou la nuit s'entend jusqu'à appel_cases ; elle vient voir entre appel_delai_min_s et appel_delai_max_s plus tard. recul_* : secondes pendant lesquelles elle recule quand elle entre dans la lumière d'un feu (une fois par poursuite). renonce_s : après avoir renoncé à une poursuite, elle ignore le héros pendant ce temps. Les dégâts et la durée d'une poursuite sont dans difficulte.json (degats_mitis, poursuite_s). suivre_cases : la nuit, si elle poursuit le héros et qu'elle est à moins de ça de l'entrée de la Gueule quand il la passe, elle le suit ; elle arrive entre suivre_delai_min_s et suivre_delai_max_s après lui (fiche docs/fiches/passage_grotte.md).",
-		"suivre_cases": 6,
-		"suivre_delai_min_s": 2,
-		"suivre_delai_max_s": 3,
-		"alerte_immobile": 1,
-		"alerte_marche": 3,
-		"alerte_course": 7,
-		"alerte_recolte": 4,
-		"vitesse_rode": 20,
-		"vitesse_approche": 45,
-		"vitesse_fuite": 110,
-		"recherche_s": 8,
-		"signal_cases": 3,
-		"signal_s": 0.5,
-		"bond_cases": 3,
-		"bond_s": 0.25,
-		"projection_cases": 1,
-		"retour_min_s": 40,
-		"retour_max_s": 60,
-		"retour_frappee_min_s": 180,
-		"retour_frappee_max_s": 300,
-		"distance_torche_cases": 3,
-		"appel_cases": 15,
-		"appel_delai_min_s": 10,
-		"appel_delai_max_s": 20,
-		"recul_min_s": 3,
-		"recul_max_s": 5,
-		"renonce_s": 20
-	},
-	"oiseau_mitis": {
-		"_aide": "L'oiseau perché sur Mitis (fiche docs/fiches/mitis_chiffres.md). vue_cases : il voit le héros (facile, difficile) ; pique_cases / pique_degats / pique_recharge_s : son piqué (moyen, difficile).",
-		"vue_cases": 5,
-		"pique_cases": 4,
-		"pique_degats": 10,
-		"pique_recharge_s": 20
-	},
 	"sons": {
-		"_aide": "Sons (fiche docs/fiches/sons.md). Volumes en dB (0 : le fichier tel quel ; -6 : environ moitié moins fort). ambiance_*_db : volume de chaque ambiance ; ambiance_fondu_s : durée du fondu entre deux ambiances ; pause_facteur : l'ambiance pendant les Paramètres (0.5 : moitié). pas_course_db : en plus quand on court. coeur_faible_db : le cœur au seuil d'alerte (il monte jusqu'à coeur_db au maximum). feu_portee_cases / feu_db / feu_faible_db : jusqu'où on entend le feu, son volume, en moins quand il faiblit. mitis_frolement_cases : distance au héros sous laquelle on entend Mitis frôler la végétation ; mitis_frolement_pause_min_s / max_s : entre deux frôlements. mitis_sommeil_cases / mitis_sommeil_db : jusqu'où on l'entend dormir, et son volume. mitis_portee_cases : jusqu'où on entend son souffle, son cri, sa fuite.",
+		"_aide": "Sons (fiche docs/fiches/sons.md). Volumes en dB (0 : le fichier tel quel ; -6 : environ moitié moins fort). ambiance_*_db : volume de chaque ambiance ; ambiance_fondu_s : durée du fondu entre deux ambiances ; pause_facteur : l'ambiance pendant les Paramètres (0.5 : moitié). pas_course_db : en plus quand on court. coeur_faible_db : le cœur au seuil d'alerte (il monte jusqu'à coeur_db au maximum). feu_portee_cases / feu_db / feu_faible_db : jusqu'où on entend le feu, son volume, en moins quand il faiblit.",
 		"ambiance_jour_db": -4,
 		"ambiance_nuit_db": -4,
 		"ambiance_grotte_db": -2,
@@ -81,20 +44,10 @@
 		"coeur_faible_db": -12,
 		"feu_portee_cases": 6,
 		"feu_db": -4,
-		"feu_faible_db": -6,
-		"mitis_db": -3,
-		"mitis_portee_cases": 14,
-		"mitis_frolement_db": -16,
-		"mitis_frolement_cases": 4,
-		"mitis_frolement_pause_min_s": 0.6,
-		"mitis_frolement_pause_max_s": 1.4,
-		"mitis_sommeil_cases": 5,
-		"mitis_sommeil_db": -6
+		"feu_faible_db": -6
 	},
 	"instinct": {
-		"_aide": "Instinct (fiche docs/fiches/instinct.md). montee / montee_repere / descente : points par seconde (sur 100). seuil_alerte : à partir de là, cœur, « ! », pâleur ; seuil_reset : le « ! » ne revient qu'après être redescendu sous ce niveau. voile_max : largeur max du voile en pixels. paleur_max : 0 à 1. battements : secondes entre deux battements (lent au seuil, rapide au maximum). La portée est dans difficulte.json (portee_instinct, en cases).",
-		"montee": 35,
-		"montee_repere": 90,
+		"_aide": "Instinct (fiche docs/fiches/instinct.md). descente : points par seconde (sur 100) ; rien ne le fait monter pour l’instant (animaux dangereux : fiche à faire). seuil_alerte : à partir de là, cœur, « ! », pâleur ; seuil_reset : le « ! » ne revient qu'après être redescendu sous ce niveau. voile_max : largeur max du voile en pixels. paleur_max : 0 à 1. battements : secondes entre deux battements (lent au seuil, rapide au maximum). La portée est dans difficulte.json (portee_instinct, en cases).",
 		"descente": 12,
 		"seuil_alerte": 50,
 		"seuil_reset": 25,
@@ -185,7 +138,6 @@
 			"loup": {"recul_cases": 0.5, "arret_s": 0.05, "tremble_px": 1, "tremble_s": 0.1, "flash_s": 0.1, "morceaux": "poils", "nombre": 3, "couleur": "8A8378", "son": "chair"},
 			"mouton": {"recul_cases": 0.5, "arret_s": 0.05, "tremble_px": 1, "tremble_s": 0.1, "flash_s": 0.1, "morceaux": "poils", "nombre": 3, "couleur": "E3CD8B", "son": "chair"},
 			"ours": {"recul_cases": 0.15, "arret_s": 0.06, "tremble_px": 1, "tremble_s": 0.1, "flash_s": 0.1, "morceaux": "poils", "nombre": 3, "couleur": "6E4A38", "son": "chair_fort"},
-			"mitis": {"recul_cases": 1, "arret_s": 0.07, "tremble_px": 2, "tremble_s": 0.15, "flash_s": 0.1, "morceaux": "poils", "nombre": 3, "couleur": "2A2620", "son": "chair_fort"},
 			"arbre": {"arret_s": 0.03, "tremble_px": 1, "tremble_s": 0.1, "son": "bois"},
 			"buisson": {"son": "feuillage"},
 			"herbes": {"son": "feuillage"},
@@ -198,7 +150,7 @@
 		"variation_hauteur": 0.08
 	},
 	"ours": {
-		"_aide": "Ours (fiche docs/fiches/ours.md). Distances en cases, vitesses en px/s, durées en secondes. Les distances d'alerte (se dresse, grogne), la durée où il fixe le héros et son agressivité dans son coin dépendent de la difficulté (difficulte.json, ours_*). S'éloigner en marchant au-delà de calme_cases le calme (hors de son coin). recharge_s : dans son coin, il recharge si tôt après un coup. voit_cases : dans son coin, il voit le héros si près. charge_max_s : durée de la vraie charge. projection_cases : le héros est projeté. ignore_apres_coup_s : après un coup ou une charge, il rentre et ignore le héros. distance_feu_cases / attente_feu_s : feu ou torche. secoue_s : il secoue l'arbre-refuge. mitis_cases / retour_mitis_s : il part quand Mitis approche, revient après. cercle_cases : son coin. reveil_cases : courir si près le réveille la nuit. mange_s / peche_s : durée d'un repas, d'une pêche. arbres_griffes : troncs griffés autour de son coin.",
+		"_aide": "Ours (fiche docs/fiches/ours.md). Distances en cases, vitesses en px/s, durées en secondes. Les distances d'alerte (se dresse, grogne), la durée où il fixe le héros et son agressivité dans son coin dépendent de la difficulté (difficulte.json, ours_*). S'éloigner en marchant au-delà de calme_cases le calme (hors de son coin). recharge_s : dans son coin, il recharge si tôt après un coup. voit_cases : dans son coin, il voit le héros si près. charge_max_s : durée de la vraie charge. projection_cases : le héros est projeté. ignore_apres_coup_s : après un coup ou une charge, il rentre et ignore le héros. distance_feu_cases / attente_feu_s : feu ou torche. secoue_s : il secoue l'arbre-refuge. cercle_cases : son coin. reveil_cases : courir si près le réveille la nuit. mange_s / peche_s : durée d'un repas, d'une pêche. arbres_griffes : troncs griffés autour de son coin.",
 		"calme_cases": 6,
 		"recharge_s": 2,
 		"voit_cases": 8,
@@ -210,8 +162,6 @@
 		"distance_feu_cases": 3,
 		"attente_feu_s": 10,
 		"secoue_s": 3,
-		"mitis_cases": 10,
-		"retour_mitis_s": 60,
 		"cercle_cases": 5,
 		"reveil_cases": 3,
 		"mange_s": 6,
@@ -220,7 +170,7 @@
 		"arbres_griffes": 3
 	},
 	"loup": {
-		"_aide": "Loups (fiche docs/fiches/loup.md). Distances en cases, vitesses en px/s. repere_cases : la meute repère le héros et le suit à suivi_cases. gronde_cases : plus près, grognement (gronde_s) puis charge. recul_cases / recharge_s : après une morsure. morsures_max : la meute repart après. coups_fuite : coups pour la faire fuir (1 avec un outil). distance_feu_cases : ils restent si loin du feu ou de la torche ; attente_abri_s : puis repartent. mitis_cases : Mitis si près : ils partent. hurlement_cases : le héros voit le hurlement. cercle_cases : la nuit, leur tour autour de la tanière.",
+		"_aide": "Loups (fiche docs/fiches/loup.md). Distances en cases, vitesses en px/s. repere_cases : la meute repère le héros et le suit à suivi_cases. gronde_cases : plus près, grognement (gronde_s) puis charge. recul_cases / recharge_s : après une morsure. morsures_max : la meute repart après. coups_fuite : coups pour la faire fuir (1 avec un outil). distance_feu_cases : ils restent si loin du feu ou de la torche ; attente_abri_s : puis repartent. hurlement_cases : le héros voit le hurlement. cercle_cases : la nuit, leur tour autour de la tanière.",
 		"repere_cases": 8,
 		"suivi_cases": 6,
 		"gronde_cases": 4,
@@ -234,12 +184,11 @@
 		"coups_fuite": 2,
 		"distance_feu_cases": 3,
 		"attente_abri_s": 20,
-		"mitis_cases": 10,
 		"hurlement_cases": 20,
 		"cercle_cases": 10
 	},
 	"cerf": {
-		"_aide": "Cerf et biches (fiche docs/fiches/cerf.md). alerte_* : à cette distance (cases) la harde se fige, selon que le héros est immobile, marche ou court. fuite_cases : plus près, elle détale. calme_apres_s : le héros ne s'approche plus depuis si longtemps : elle se calme. pied_s : le cerf tape du pied avant la fuite. vitesse_* : px/s. retour_* : la harde revient après (s). mitis_cases : Mitis si près : fuite. empreinte_tous_les_cases : une empreinte de sabots sur les chemins.",
+		"_aide": "Cerf et biches (fiche docs/fiches/cerf.md). alerte_* : à cette distance (cases) la harde se fige, selon que le héros est immobile, marche ou court. fuite_cases : plus près, elle détale. calme_apres_s : le héros ne s'approche plus depuis si longtemps : elle se calme. pied_s : le cerf tape du pied avant la fuite. vitesse_* : px/s. retour_* : la harde revient après (s). empreinte_tous_les_cases : une empreinte de sabots sur les chemins.",
 		"alerte_immobile": 3,
 		"alerte_marche": 6,
 		"alerte_course": 8,
@@ -250,7 +199,6 @@
 		"vitesse_marche": 12,
 		"retour_min_s": 60,
 		"retour_max_s": 120,
-		"mitis_cases": 8,
 		"empreinte_tous_les_cases": 2
 	},
 	"outils": {
@@ -281,16 +229,12 @@
 		"arbre_jours": 6,
 		"oiseaux_cases": 6
 	},
-	"indices": {
-		"_aide": "Indices de Mitis (fiche docs/fiches/indices_mitis.md). oiseaux_cases : les oiseaux s'envolent / ne se posent pas si près d'elle. buissons_cases : la nuit, buissons et herbes hautes tremblent si près d'elle. yeux_cases : ses yeux clignent si le héros est si près (tapie ou cherche). trace_tous_les_cases : une empreinte tous les … sur les chemins. traces_max : nombre d'empreintes à la fois.",
-		"oiseaux_cases": 6,
-		"buissons_cases": 1,
-		"yeux_cases": 8,
-		"trace_tous_les_cases": 2,
+	"traces": {
+		"_aide": "Empreintes des animaux (sabots du cerf, pattes de l'ours). traces_max : au plus tant d'empreintes à la fois.",
 		"traces_max": 40
 	},
 	"torche": {
-		"_aide": "La torche (fiche docs/fiches/torche.md). duree_s : combien de secondes elle brûle, tenue allumée. halo_cases : rayon de sa lumière. fin_s : les dernières secondes, le halo rétrécit et vacille. allumer_s : temps à tenir Action près d'un feu pour l'allumer. Mitis garde ses distances : distance_torche_cases (section mitis).",
+		"_aide": "La torche (fiche docs/fiches/torche.md). duree_s : combien de secondes elle brûle, tenue allumée. halo_cases : rayon de sa lumière. fin_s : les dernières secondes, le halo rétrécit et vacille. allumer_s : temps à tenir Action près d'un feu pour l'allumer.",
 		"duree_s": 180,
 		"halo_cases": 2.5,
 		"fin_s": 30,
@@ -336,7 +280,7 @@
 		"bandage_s": 10
 	},
 	"cabane": {
-		"_aide": "La cabane (fiche docs/fiches/cabane.md). etapes : dans l'ordre, les matériaux de chaque étape (la dernière, la cheminée, est en option). construire_s : tenir Action, la hache en main. demonter_s : tenir Action, la pioche en main ; demonter_part : part des matériaux rendus. reprendre_plan_s : le plan seul. dormir_faim / dormir_soif : ce qu'elles perdent en dormant ; dormir_vie : ce que la vie gagne (tout si le feu de la cheminée brûle). coffre_places. feu_sol_facteur : un feu de camp posé sur le plancher brûle plus longtemps. mitis_chance : chaque nuit, la chance que Mitis vienne gratter si le héros est dedans ; mitis_visite_s : combien de temps elle reste. Le feu de la cheminée suit la section « feu » (coût, durée, bois ajouté).",
+		"_aide": "La cabane (fiche docs/fiches/cabane.md). etapes : dans l'ordre, les matériaux de chaque étape (la dernière, la cheminée, est en option). construire_s : tenir Action, la hache en main. demonter_s : tenir Action, la pioche en main ; demonter_part : part des matériaux rendus. reprendre_plan_s : le plan seul. dormir_faim / dormir_soif : ce qu'elles perdent en dormant ; dormir_vie : ce que la vie gagne (tout si le feu de la cheminée brûle). coffre_places. feu_sol_facteur : un feu de camp posé sur le plancher brûle plus longtemps. Le feu de la cheminée suit la section « feu » (coût, durée, bois ajouté).",
 		"etapes": [
 			{"nom": "sol", "materiaux": {"planche": 6, "pierre": 4}},
 			{"nom": "charpente", "materiaux": {"bois": 8, "corde": 4}},
@@ -352,9 +296,7 @@
 		"dormir_soif": 15,
 		"dormir_vie": 30,
 		"coffre_places": 16,
-		"feu_sol_facteur": 2,
-		"mitis_chance": 0.5,
-		"mitis_visite_s": 40
+		"feu_sol_facteur": 2
 	},
 	"feu": {
 		"_aide": "Feu de camp. Durées en jours de jeu, portées en cases. Fiche : docs/fiches/feu_de_camp.md",

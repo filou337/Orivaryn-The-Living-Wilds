@@ -1,5 +1,7 @@
 # Fiche : passage surface ↔ grotte
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : système · **Statut** : validée (2026-12-13) · **Étape** : D
 
 ## En une phrase

@@ -60,7 +60,7 @@ func frappe(cible: Node2D, depuis: Vector2, de_loin := false) -> void:
 	Sons.jouer(p.get("son", ""))
 
 
-## Le héros est touché (par Mitis, un loup, l'ours, l'oiseau). L'ours le fait tomber (`fort`).
+## Le héros est touché (par un loup ou l'ours). L'ours le fait tomber (`fort`).
 func heros_touche(heros: Node2D, fort: bool) -> void:
 	arreter(_rh("arret_s"))
 	trembler(_rh("tremble_px_ours") if fort else _rh("tremble_px"), _rh("tremble_s"))
@@ -126,7 +126,7 @@ func _physics_process(delta: float) -> void:
 		var zone = noeud.get("zone")
 		var libre := true
 		if zone != null:
-			libre = zone.praticable_mitis(suivant) if noeud.is_in_group("mitis") else zone.est_praticable(suivant)
+			libre = zone.est_praticable(suivant)
 		if libre:
 			noeud.global_position = suivant
 		else:

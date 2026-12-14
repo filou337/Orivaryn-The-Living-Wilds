@@ -1,5 +1,7 @@
 # Fiche : les indices de Mitis
 
+> **Fiche retirée le 2026-12-14** : Mitis (et ses indices) ne fait plus partie du jeu (nouvelle tournure, voir docs/vision.md). Gardée pour mémoire ; le code, les images et les sons ont été supprimés.
+
 **Type** : système + petit dessin · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Liée à : docs/fiches/mitis.md (« indices : oiseaux, buissons, yeux, traces »), docs/fiches/oiseau.md
 

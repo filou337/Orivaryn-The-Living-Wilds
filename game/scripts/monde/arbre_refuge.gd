@@ -1,6 +1,6 @@
 class_name ArbreRefuge
 extends Arbre
-## L'arbre-refuge : un vieux chêne (espèce « refuge » d'Arbre) où le héros grimpe pour échapper à Mitis.
+## L'arbre-refuge : un vieux chêne (espèce « refuge » d'Arbre) où le héros grimpe pour échapper aux loups et à l'ours.
 ## Fiche : docs/fiches/arbre_refuge.md — images : assets/sprites/decors/arbres/refuge_grand_*.png
 ##
 ## C'est un arbre comme les autres (vent, feuilles, transparence, frappe), avec en plus :

@@ -5,7 +5,7 @@ extends Node2D
 ## - ALERTE : le héros approche (8 cases s'il court, 6 s'il marche, 3 immobile) : tête haute, figés ;
 ##   s'il ne s'approche plus pendant 2 s, ils se calment ;
 ## - PIED : le héros est trop près (4 cases) ou insiste : le cerf tape du pied ;
-## - FUITE : tous détalent à l'opposé, en bonds, et s'effacent ; Mitis à moins de 8 cases : fuite aussitôt ;
+## - FUITE : tous détalent à l'opposé, en bonds, et s'effacent ;
 ## - PARTIE : invisibles ; ils reviennent 1 à 2 min plus tard près de leur place, si le héros est loin.
 ## Réglages : section « cerf » de reglages.json.
 
@@ -72,11 +72,6 @@ func _process(delta: float) -> void:
 	_minuteur -= delta
 	var heros := get_tree().get_first_node_in_group("heros") as Heros
 	var d := _distance(heros.global_position) if heros else INF
-	if etat != Etat.PARTIE and etat != Etat.FUITE:
-		var mitis := _mitis_proche()
-		if mitis:
-			_fuir(mitis.global_position)   # ils la sentent avant le héros
-			return
 	match etat:
 		Etat.CALME:
 			if heros and d < _portee_alerte(heros):
@@ -119,7 +114,7 @@ func _process(delta: float) -> void:
 		Etat.PARTIE:
 			if _minuteur <= 0.0:
 				var loin := heros == null or heros.global_position.distance_to(_maison) > 10 * 16
-				if loin and _mitis_proche() == null:
+				if loin:
 					for i in membres.size():
 						membres[i].position = _place(i)
 						membres[i].montrer(true)
@@ -305,9 +300,3 @@ func _centre() -> Vector2:
 	return somme / membres.size()
 
 
-func _mitis_proche() -> Node2D:
-	for mitis in get_tree().get_nodes_in_group("mitis"):
-		# Même tapie et invisible pour le joueur, ils la sentent (sauf si elle est partie loin).
-		if mitis.presente() and _distance(mitis.global_position) < _r("mitis_cases") * 16.0:
-			return mitis
-	return null

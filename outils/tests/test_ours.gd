@@ -1,10 +1,10 @@
 extends SceneTree
 var f := 0
-var h; var e; var z; var T; var R; var m; var o
+var h; var e; var z; var T; var R; var o
 var etape := 0
 var t0 := 0
 var vus := []
-var noms := ["VIT", "DORT", "DRESSE", "GROGNE", "FIXE", "CHARGE", "RENTRE", "FEU", "SECOUE", "MITIS", "PARTI", "COIN", "REPRISE"]
+var noms := ["VIT", "DORT", "DRESSE", "GROGNE", "FIXE", "CHARGE", "RENTRE", "FEU", "SECOUE", "PARTI", "COIN", "REPRISE"]
 var vie0 := 0.0
 var d_dresse := -1.0
 var d_grogne := -1.0
@@ -27,13 +27,11 @@ func _process(_d) -> bool:
 	var dt := f - t0
 	if f == 5:
 		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); z = h.zone; T = root.get_node("Temps"); R = root.get_node("Reglages")
-		m = get_first_node_in_group("mitis"); o = get_first_node_in_group("ours")
+		o = get_first_node_in_group("ours")
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "moyen"
 		phase("jour")
 		suivante(); return false
 	if o == null: return false
-	if etape != 8:
-		m.global_position = Vector2(40, 40); m.visible = false
 	for meute in get_nodes_in_group("meutes"): meute.etat = 9   # les loups ne gênent pas
 	e.faim = 100.0; e.soif = 100.0
 	if not o.etat in vus: vus.append(o.etat)
@@ -141,20 +139,9 @@ func _process(_d) -> bool:
 			print("7. perché : ", noms[o.etat], "  secousse de l'arbre ", h._refuge._secousse > 0.0)
 			h._refuge = null
 			suivante(); return false
-	# 8. Mitis à 8 cases : il se dresse vers elle, puis part et disparaît.
+	# 8. (retirée le 2026-12-14 : c'était Mitis qui faisait partir l'ours)
 	if etape == 9:
-		if dt == 2:
-			remettre(); h.position = o._coin + Vector2(-15 * 16, -6 * 16)
-			m.global_position = o._coin + Vector2(8 * 16, -2 * 16); m.visible = false
-		if dt == 60:
-			print("8. Mitis : ", vus.map(func(x): return noms[x]), "  regarde à droite ", not o._vers_gauche)
-		if dt == 400:
-			print("   puis : ", vus.map(func(x): return noms[x]), "  visible ", o.visible)
-			m.global_position = Vector2(40, 40)
-			o._minuteur = 0.0
-		if dt == 410:
-			print("   revenu : ", noms[o.etat], "  visible ", o.visible)
-			suivante(); return false
+		suivante(); return false
 	# 9. Empreintes sur le chemin.
 	if etape == 10:
 		if dt == 2:

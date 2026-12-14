@@ -1,5 +1,7 @@
 # Fiche : la torche et les mains
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : objet + système + petit dessin · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Liée à : docs/fiches/mitis.md (« une torche tenue la fait reculer »), mitis_chiffres.md (3 cases), feu_de_camp.md,
 recolte_progressive.md (la branche)

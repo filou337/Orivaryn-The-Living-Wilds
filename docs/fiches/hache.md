@@ -1,5 +1,7 @@
 # Fiche : la hache coupe les arbres
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : système + décor · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Liée à : docs/fiches/etabli.md (la hache), arbre.md, recolte_progressive.md
 

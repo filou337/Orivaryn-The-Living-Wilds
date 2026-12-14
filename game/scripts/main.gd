@@ -29,7 +29,7 @@ func _ready() -> void:
 		CacheSol.preparer(nom)   # le sol des autres zones se dessine en arrière-plan : passages sans attente
 	# CanvasModulate teinte tout le monde (mais pas l'interface, qui est sur un autre calque).
 	_lumiere = CanvasModulate.new()
-	_lumiere.add_to_group("lumiere_monde")   # Mitis s'en sert pour que ses yeux brillent la nuit
+	_lumiere.add_to_group("lumiere_monde")   # les loups et les moutons s'en servent (yeux qui brillent la nuit)
 	add_child(_lumiere)
 	var interface := CanvasLayer.new()
 	add_child(interface)
@@ -102,18 +102,11 @@ func _passer(vers: String) -> void:
 	if _en_passage or not EtatJoueur.en_vie:
 		return
 	_en_passage = true
-	# La nuit, si Mitis le poursuit tout près de l'ouverture, elle le suivra (fiche docs/fiches/passage_grotte.md).
-	var mitis := get_tree().get_first_node_in_group("mitis") as Mitis
-	var suivi := mitis != null and mitis.suit_le_heros()
 	_zone.process_mode = Node.PROCESS_MODE_DISABLED
 	var fondu := create_tween()
 	fondu.tween_property(_voile, "color:a", 1.0, FONDU_PASSAGE_S)
 	fondu.tween_callback(func():
 		_changer_zone(vers, "entree")
-		if suivi:
-			var la_suivante := get_tree().get_first_node_in_group("mitis") as Mitis
-			if la_suivante:
-				la_suivante.arriver_derriere()   # elle arrive par l'ouverture, 2 à 3 s après lui
 		_zone.process_mode = Node.PROCESS_MODE_DISABLED)
 	fondu.tween_property(_voile, "color:a", 0.0, FONDU_PASSAGE_S)
 	fondu.tween_callback(func():
@@ -159,22 +152,6 @@ func _notification(quoi: int) -> void:
 func _unhandled_input(evenement: InputEvent) -> void:
 	if evenement.is_action_pressed("effacer_sauvegarde"):
 		Sauvegarde.nouvelle_partie(get_tree())
-	elif evenement.is_action_pressed("mitis_fantome"):
-		_basculer_fantome()
-
-
-## F8 (outil de test) : fait venir Mitis 6 cases à droite du héros ; pendant 60 s, elle se comporte
-## comme la nuit (elle rôde et écoute), même en plein jour.
-func _basculer_fantome() -> void:
-	var mitis := get_tree().get_first_node_in_group("mitis") as Mitis
-	var heros := get_tree().get_first_node_in_group("heros") as Node2D
-	if mitis == null or heros == null:
-		return
-	mitis.global_position = heros.global_position + Vector2(6 * 16, 0)
-	mitis.visible = true
-	mitis.modulate.a = 1.0
-	mitis.test_reste = 60.0
-	mitis.etat = Mitis.Etat.CHERCHE
 
 
 

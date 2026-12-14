@@ -1,11 +1,10 @@
 extends SceneTree
 var f := 0
-var h; var e; var z; var T; var R; var m; var hd
+var h; var e; var z; var T; var R; var hd
 var etape := 0
 var t0 := 0
 var vus := []
 var noms := ["CALME", "ALERTE", "PIED", "FUITE", "PARTIE"]
-var mitis_loin := true
 func _initialize():
 	change_scene_to_file("res://scenes/main.tscn")
 func capture(nom):
@@ -19,14 +18,12 @@ func _process(_d) -> bool:
 	var dt := f - t0
 	if f == 5:
 		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); z = h.zone; T = root.get_node("Temps"); R = root.get_node("Reglages")
-		m = get_first_node_in_group("mitis"); hd = get_first_node_in_group("hardes")
+		hd = get_first_node_in_group("hardes")
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "facile"
 		crepuscule()
 		print("harde : ", hd != null, "  membres ", hd.membres.map(func(x): return x.modele))
 		suivante(); return false
 	if hd == null: return false
-	if mitis_loin:
-		m.global_position = Vector2(600, 40); m.visible = false
 	e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max
 	if not hd.etat in vus: vus.append(hd.etat)
 	# 1. Le héros arrive en marchant depuis 10 cases ; il s'arrête dès l'alerte : la harde se calme.
@@ -62,19 +59,9 @@ func _process(_d) -> bool:
 		if dt == 10:
 			print("3. retour : ", noms[hd.etat], "  visibles ", hd.membres.map(func(x): return x.visible), "  à la maison ", hd.membres[0].position.distance_to(hd._maison) < 1.0)
 			suivante(); return false
-	# 4. Mitis à 6 cases (héros loin) : ils détalent.
+	# 4. (retirée le 2026-12-14 : c'était Mitis qui faisait fuir la harde)
 	if etape == 4:
-		if dt == 2:
-			mitis_loin = false
-			m.global_position = hd.membres[0].global_position + Vector2(6 * 16, 0); m.visible = false
-		if dt == 20:
-			print("4. Mitis à 6 cases (cachée) : états ", vus.map(func(x): return noms[x]))
-			mitis_loin = true
-			hd._minuteur = 0.0
-		if dt == 200:
-			hd._minuteur = 0.0
-		if dt == 210:
-			suivante(); return false
+		suivante(); return false
 	# 5. Plein jour : couchés. Empreintes de sabots sur le chemin.
 	if etape == 5:
 		if dt == 2:

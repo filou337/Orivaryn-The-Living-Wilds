@@ -1,6 +1,6 @@
 extends SceneTree
 var f := 0
-var h; var e; var z; var T; var R; var m; var mt
+var h; var e; var z; var T; var R; var mt
 var etape := 0
 var t0 := 0
 var vus := []
@@ -25,13 +25,11 @@ func _process(_d) -> bool:
 	var dt := f - t0
 	if f == 5:
 		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); z = h.zone; T = root.get_node("Temps"); R = root.get_node("Reglages")
-		m = get_first_node_in_group("mitis"); mt = get_first_node_in_group("meutes")
+		mt = get_first_node_in_group("meutes")
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "moyen"
 		print("meute : ", mt != null, "  loups ", mt.loups.size())
 		suivante(); return false
 	if mt == null: return false
-	if etape != 6:
-		m.global_position = Vector2(40, 40); m.visible = false
 	e.faim = 100.0; e.soif = 100.0
 	if not mt.etat in vus: vus.append(mt.etat)
 	# 1. Jour : ils dorment, invisibles. Crépuscule : ils hurlent (onde si le héros est à moins de 20 cases).
@@ -99,15 +97,9 @@ func _process(_d) -> bool:
 			print("5. difficile : ", vus.map(func(x): return noms[x]))
 			e.difficulte = "moyen"
 			suivante(); return false
-	# 6. Mitis à 8 cases : ils partent.
+	# 6. (retirée le 2026-12-14 : c'était Mitis qui faisait partir la meute)
 	if etape == 6:
-		if dt == 2:
-			reset_meute(); phase("nuit"); mt.etat = 2; h.position = mt._taniere + Vector2(-15 * 16, -8 * 16)
-		if dt == 30:
-			m.global_position = mt._centre_meute() + Vector2(0, -8 * 16); m.visible = false
-		if dt == 40:
-			print("6. Mitis : ", vus.map(func(x): return noms[x]))
-			suivante(); return false
+		suivante(); return false
 	# 7. Facile, vie basse : ils ne mordent plus.
 	if etape == 7:
 		if dt == 2:

@@ -1,5 +1,7 @@
 # Fiche : le loup
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : animal dangereux · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Liée à : docs/fiches/cerf.md (même base), mitis.md, torche.md, arbre_refuge.md, indices_mitis.md.
 

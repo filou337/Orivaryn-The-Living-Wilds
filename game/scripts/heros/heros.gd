@@ -114,7 +114,7 @@ const MAINS_TORCHE := {
 	"gauche": {"gauche": [5, false], "droite": [12, true]},
 }
 # Instinct (fiche docs/fiches/instinct.md)
-var _projection_reste := 0.0           # > 0 : il est projeté (touché par Mitis)
+var _projection_reste := 0.0           # > 0 : il est projeté (touché par un loup, un ours)
 # Touché (fiche docs/fiches/impact.md)
 var _sonne_reste := 0.0                # > 0 : sonné (ou à terre) : il ne peut ni bouger ni agir
 var _au_sol := false                   # le coup de l'ours l'a fait tomber
@@ -730,7 +730,7 @@ func commencer_fabrication(recette: Dictionary) -> void:
 ## Accroupi, il bricole : la barre se remplit. Bouger annule (frapper, rouler, être touché aussi : _annuler_recolte).
 func _fabriquer(delta: float) -> void:
 	velocity = Vector2.ZERO
-	bruit = Bruit.IMMOBILE   # (mais Mitis l'entend comme une récolte : ramasse_en_cours)
+	bruit = Bruit.IMMOBILE
 	if Commandes.direction() != Vector2.ZERO:
 		_fabrication = {}
 		return
@@ -748,7 +748,7 @@ func _fabriquer(delta: float) -> void:
 		EtatJoueur.fabriquer(recette)
 
 
-## Tient-il une torche allumée ? (Mitis garde ses distances, son oiseau ne pique pas.)
+## Tient-il une torche allumée ? (les loups gardent leurs distances.)
 func torche_allumee() -> bool:
 	return EtatJoueur.main_torche_allumee() != ""
 
@@ -1208,8 +1208,8 @@ func _creuser() -> void:
 			"vitesse": Vector2(randf_range(-25, 25), randf_range(-35, -15))})
 
 
-## Perché (ou en train de grimper / de redescendre) : Mitis ne peut pas l'atteindre.
-## Dans la cabane (fiche docs/fiches/cabane.md) : ni Mitis, ni les loups, ni l'ours ne l'atteignent ou ne l'entendent.
+## Perché (ou en train de grimper / de redescendre) : les loups et l'ours ne peuvent pas l'atteindre.
+## Dans la cabane (fiche docs/fiches/cabane.md) : ni les loups ni l'ours ne l'atteignent ou ne l'entendent.
 func dans_cabane() -> bool:
 	return _cabane != null
 
@@ -1265,11 +1265,8 @@ func point_vise() -> Vector2:
 	return global_position + Vector2(0, -10)
 
 
-## Grimper : il se place au pied du tronc et monte (impossible si Mitis a déjà bondi : trop tard).
+## Grimper : il se place au pied du tronc et monte.
 func _commencer_montee(arbre: ArbreRefuge) -> void:
-	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if mitis.etat == Mitis.Etat.BOND:
-			return
 	_annuler_recolte()
 	_refuge = arbre
 	_refuge_etape = "monte"
@@ -1430,12 +1427,7 @@ func _dessiner_poussiere() -> void:
 			_poussiere.draw_rect(Rect2((centre + decalage).round(), Vector2.ONE), couleur)
 
 
-## Est-il en train de ramasser ? (Mitis entend la récolte de plus loin.)
-func ramasse_en_cours() -> bool:
-	return _ramasse > 0.0 or _recolte != null or not _fabrication.is_empty()
-
-
-## Touché par Mitis, un loup, l'ours ou l'oiseau de Mitis (fiche docs/fiches/impact.md) : il perd `degats` de vie,
+## Touché par un loup ou l'ours (fiche docs/fiches/impact.md) : il perd `degats` de vie,
 ## recule de `distance` pixels dans `sens`, puis reste sonné un instant. Le coup de l'ours le fait tomber
 ## (`tombe`) : il est allongé, puis se relève. Ensuite il est invulnérable un instant (pas deux coups d'affilée).
 ## Renvoie false s'il était invulnérable (le coup ne compte pas).
@@ -1448,7 +1440,7 @@ func recevoir_coup(degats: float, sens: Vector2, distance: float, tombe := false
 		projeter(sens, distance)
 	var reglage: Dictionary = Reglages.donnees.get("impact", {}).get("heros", {})
 	if _refuge:
-		_sonne_reste = 0.0   # perché (l'oiseau) : pas sonné, il reste dans l'arbre
+		_sonne_reste = 0.0   # perché : pas sonné, il reste dans l'arbre
 		tombe = false
 	elif tombe:
 		_sonne_reste = reglage.get("au_sol_s", 0.8) + reglage.get("releve_s", 0.15)
@@ -1495,7 +1487,7 @@ func projeter(sens: Vector2, distance: float) -> void:
 	_releve_reste = 0.0
 
 
-## Instinct : un « ! » bref quand il passe le seuil d'alerte (une fois), et la tête tournée vers Mitis à l'arrêt.
+## Instinct : un « ! » bref quand il passe le seuil d'alerte (une fois).
 func _surveiller_instinct(delta: float) -> void:
 	_alerte = maxf(_alerte - delta, 0.0)
 	if EtatJoueur.instinct >= Reglages.val("instinct", "seuil_alerte") and _alerte_armee:
@@ -1503,35 +1495,6 @@ func _surveiller_instinct(delta: float) -> void:
 		_alerte_armee = false
 	elif EtatJoueur.instinct < Reglages.val("instinct", "seuil_reset"):
 		_alerte_armee = true
-	if EtatJoueur.instinct >= Reglages.val("instinct", "seuil_alerte") and velocity.length() < 4.0 \
-			and _ramasse <= 0.0 and _dash_reste <= 0.0 and _roulade_reste <= 0.0 and _releve_reste <= 0.0 and _frappe_reste <= 0.0 \
-			and _refuge == null:
-		var mitis := _mitis_proche()
-		if mitis:
-			_regarder_vers(mitis.global_position - global_position)
-
-
-func _mitis_proche() -> Node2D:
-	var meilleure: Node2D = null
-	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if not mitis.visible:   # partie (absente) : il ne la cherche pas du regard
-			continue
-		if meilleure == null or global_position.distance_to(mitis.global_position) < global_position.distance_to(meilleure.global_position):
-			meilleure = mitis
-	return meilleure
-
-
-## Tourne le héros (sans bouger) vers une direction : le profil l'emporte en diagonale, comme en marchant.
-func _regarder_vers(vers: Vector2) -> void:
-	if absf(vers.x) >= absf(vers.y):
-		regard = "cote"
-		_sprite_jour.flip_h = vers.x < 0
-		_sprite_nuit.flip_h = vers.x < 0
-	else:
-		regard = "bas" if vers.y > 0 else "haut"
-	for sprite in [_sprite_jour, _sprite_nuit]:
-		if sprite.animation != "repos_" + regard:
-			sprite.play("repos_" + regard)
 
 
 func _creer_sprite(variante: String) -> AnimatedSprite2D:
@@ -1554,7 +1517,7 @@ func _creer_sprite(variante: String) -> AnimatedSprite2D:
 
 ## Distance (en pixels) à laquelle les animaux d'une espèce entendent le héros, selon qu'il est
 ## immobile, qu'il marche ou qu'il court. `espece` = section de reglages.json ("lapin", "oiseaux"…).
-## Caché dans des herbes hautes (le cerf le repère moins bien, l'oiseau de Mitis ne le voit pas).
+## Caché dans des herbes hautes (le cerf le repère moins bien).
 func dans_herbes_hautes() -> bool:
 	for herbes in get_tree().get_nodes_in_group("herbes_hautes"):
 		if herbes.visible and herbes.contient(global_position):

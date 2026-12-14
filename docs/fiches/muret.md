@@ -1,5 +1,7 @@
 # Fiche : le muret de l'ancien enclos (morceaux selon leurs voisins)
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : décor
 **Statut** : validée (2026-12-14)
 **Étape** : D

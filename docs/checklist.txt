@@ -5,6 +5,7 @@
 
 LÉGENDE
   [x] fait        [~] en partie (voir la note)        [ ] à faire        (?) question ouverte
+  [-] retiré (abandonné ; ne compte plus dans les compteurs)
   Pour chaque élément, 4 étapes :
     fiche  = fiche écrite dans docs/fiches/ ET validée ensemble (rien ne se crée sans elle)
     dessin = sprites dessinés (« — » quand il n'y a rien à dessiner)
@@ -16,7 +17,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 2 en partie
-  PARTIE 2 — DÉMO itch.io ......... 41 / 72 faits, 12 en partie
+  PARTIE 2 — DÉMO itch.io ......... 34 / 64 faits, 11 en partie
   PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -214,10 +215,10 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                41 / 72 faits, 12 en partie
-  1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
+  PARTIE 2 — DÉMO itch.io                                                34 / 64 faits, 11 en partie
+  1 zone extérieure + 1 grotte sombre + le début de l'histoire.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
-  Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
+  Critère de passage : les joueurs ont envie de continuer l'histoire ; la grotte et la nuit créent de la tension.
 ################################################################################
 
 --------------------------------------------------------------------------------
@@ -234,7 +235,7 @@ RÉSUMÉ
         [x] fiche (frappe.md)  [x] dessin  [x] jeu  [x] test
   [x] Récolte progressive (tenir Action, penché puis accroupi, cercle) ... 2026-12-07 · 7534b33
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
-  [x] Frapper un arbre : 3 coups → 1 branche ; le soir, le bruit attire Mitis ... 2026-12-07 · 7534b33
+  [x] Frapper un arbre : 3 coups → 1 branche ; le soir, le bruit attirait Mitis (retirée) ... 2026-12-07 · 7534b33
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
   [ ] Couper (hache), casser (pioche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -264,10 +265,11 @@ RÉSUMÉ
   [x] Passage surface ↔ grotte (changement de scène, l'état du joueur suit) .. 2026-12-13 · ba12005
         [x] fiche (passage_grotte.md)  — dessin  [x] jeu  [x] test (test_passage)
         En marchant dans l'ouverture, fondu ; chaque zone garde son état ; sauvegarde v2 (les deux zones) ;
-        mort et reprise d'une zone à l'autre ; Mitis change de zone et suit le héros la nuit (6cb57b0).
+        mort et reprise d'une zone à l'autre.
   [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
-        [x] fiche (instinct.md)  — dessin  [x] jeu  [x] test (avec la Mitis fantôme, F8)
-        Son du battement de cœur fait (2926b33). Reste : l'ambiance qui baisse quand l'instinct monte.
+        [~] fiche (instinct.md, à refaire pour les animaux)  — dessin  [x] jeu  [x] test
+        Son du battement de cœur fait (2926b33). 2026-12-14 : Mitis retirée, rien ne fait plus monter l'instinct ;
+        fiche « instinct pour les animaux dangereux » à écrire. Reste : l'ambiance qui baisse quand l'instinct monte.
   [x] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0), frappe (ab0a791), arbre (80cf7ce) · 2026-12-07
         [x] fiche  — dessin  [x] jeu  [x] test
   [x] Sauvegarde automatique quand le téléphone interrompt le jeu ...... 2026-12-13 · 5de7faf
@@ -278,23 +280,23 @@ RÉSUMÉ
   [x] PC : ouvrir les Paramètres avec Entrée ; dedans, Entrée valide la ligne choisie ... 2026-12-07 · 62d11c5
         [x] fiche (parametres.md)  — dessin  [x] jeu  [x] test
 
-  LA CRÉATURE CACHÉE : MITIS (signature du jeu, craint la lumière)
+  LA CRÉATURE CACHÉE : MITIS — RETIRÉE le 2026-12-14 (nouvelle tournure : code, images et sons supprimés)
 
-  [x] Concept : Mitis, bête mystérieuse qui chasse au bruit ......... 2026-12-07 · 73a61dd
+  [-] Concept : Mitis, bête mystérieuse qui chasse au bruit ......... 2026-12-07 · 73a61dd
         [x] fiche (mitis.md)  [x] dessin (mitis_apparence.md)  — jeu  — test
-  [x] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent · 2026-12-07 · 3362512
+  [-] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent · 2026-12-07 · 3362512
         [x] fiche (indices_mitis.md)  [x] dessin  [x] jeu  [x] test
-  [x] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) ........ 2026-12-07 · 68513c6
+  [-] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) ........ 2026-12-07 · 68513c6
         [x] fiche (mitis_apparence.md)  [x] dessin  [x] jeu  [x] test
-  [x] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile) ... 2026-12-07 · a9b6926
+  [-] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile) ... 2026-12-07 · a9b6926
         [x] fiche (mitis_apparence.md, mitis_chiffres.md)  [x] dessin  [x] jeu  [x] test
-  [x] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière .. 2026-12-07 · 68513c6
+  [-] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière .. 2026-12-07 · 68513c6
         [x] fiche (mitis.md, mitis_chiffres.md)  — dessin  [x] jeu  [x] test (F8 fait venir Mitis)
-  [x] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge · 2026-12-07 · 80cf7ce
+  [-] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge · 2026-12-07 · 80cf7ce
         [x] fiche (mitis.md, arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
-  [~] Fuit la lumière (torche, feu, lanterne) ; n'entre pas dans le cercle d'un feu allumé
+  [-] Fuit la lumière (torche, feu, lanterne) ; n'entre pas dans le cercle d'un feu allumé
         [x] fiche (mitis_chiffres.md, torche.md)  — dessin  [~] jeu (feu et torche faits ; lanterne plus tard)  [x] test
-  [x] Sons : bruissements, souffle, cri d'attaque (+ fuite, respiration quand elle dort) ... 2026-12-14 · 2926b33
+  [-] Sons : bruissements, souffle, cri d'attaque (+ fuite, respiration quand elle dort) ... 2026-12-14 · 2926b33
         [x] fiche (sons.md)  — dessin  [x] jeu  [x] test (test_sons)
 
   INTERFACE
@@ -417,10 +419,9 @@ RÉSUMÉ
 --------------------------------------------------------------------------------
 
   [x] La Gueule : la grotte elle-même (plan, entrée, sortie) ............... 2026-12-14 · 6cb57b0
-        [x] fiche (gueule.md)  [x] dessin  [x] jeu  [x] test (test_passage, test_gueule_decor, _contenu, _mitis)
+        [x] fiche (gueule.md)  [x] dessin  [x] jeu  [x] test (test_passage, test_gueule_decor, _contenu)
         Fait : le plan (game/data/zone_gueule.txt, ≈ 60 × 37 cases), entrée et sortie (2026-12-13 · ba12005).
         Fait : décor et obscurité (2026-12-13 · 73c0745), ce qu'on y trouve (2026-12-14 · 8e8c44d).
-        Fait : Mitis dort dans sa couche le jour, sort au crépuscule, rentre à l'aube, suit le héros la nuit (6cb57b0).
   [x] Décor de grotte : sol, murs, bords, entrée vue de l'intérieur ........ 2026-12-13 · 73c0745
         [x] fiche (gueule.md)  [x] dessin (sol_grotte.gd, generer_grotte.py)  [x] jeu  [x] test (test_gueule_decor)
   [x] Obscurité : le décor n'est visible qu'à la lumière ................... 2026-12-13 · 73c0745
@@ -434,11 +435,11 @@ RÉSUMÉ
   TES TÂCHES — DÉMO
 --------------------------------------------------------------------------------
 
-  [ ] Valider chaque fiche de la démo (créature, instinct, fabrication, grotte…)
+  [ ] Valider chaque fiche de la démo (histoire, instinct, fabrication, grotte…)
   [ ] Jouer la démo, noter ce qui ne va pas
   [ ] Commencer la liste des futurs testeurs Android (12 minimum)
   [ ] Ouvrir le compte itch.io, relire la page avant publication
-  [ ] CRITÈRE DE PASSAGE : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension
+  [ ] CRITÈRE DE PASSAGE : les joueurs ont envie de continuer l'histoire ; la grotte et la nuit créent de la tension
 
 
 ################################################################################
@@ -464,7 +465,7 @@ RÉSUMÉ
   SYSTÈMES
 
   [x] Cabane bâtie par étapes (sol, charpente, murs, toit, cheminée) : refuge, dormir, coffre, réapparition ;
-      Mitis gratte aux murs ; démontable · 2026-12-07 · 8a31b6a
+      démontable · 2026-12-07 · 8a31b6a
         [x] fiche (cabane.md)  [x] dessin  [x] jeu  [x] test   (l'intérieur en vue de côté : mise à jour 1.1)
   [ ] Progression : ressource rare → nouvelle zone
         [ ] fiche  — dessin  [ ] jeu  [ ] test
@@ -565,8 +566,8 @@ RÉSUMÉ
         [x] fiche (ours.md)  [x] dessin  [x] jeu  [x] test
   [x] Moutons : enclos, apprivoiser, tondre (laine → corde), bêlent ; les loups peuvent en tuer un · 2026-12-07 · e69866e
         [x] fiche (mouton.md)  [x] dessin  [x] jeu  [x] test
-  [x] Oiseaux qui se taisent quand une créature approche (indice d'instinct) · 2026-12-07 · 3362512
-        [x] fiche (oiseau.md, indices_mitis.md)  — dessin  [x] jeu  [x] test
+  [x] Oiseaux qui s'envolent quand le héros approche (l'indice de Mitis est retiré) · 2026-12-07 · 3362512
+        [x] fiche (oiseau.md)  — dessin  [x] jeu  [x] test
   [ ] Papillons, lucioles la nuit, poissons
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Personnages secondaires (recolorations du héros) : survivant, marchand

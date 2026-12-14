@@ -3,7 +3,7 @@ extends SceneTree
 ## creusée à la pelle, loup pris (meute qui fuit, libéré), pieux remis ; mâchoires : l'ours les casse, un cerf y
 ## meurt ; appât qui attire un loup ; le héros qui court dans la fosse ; reprendre un piège ; sauvegarde.
 var f := 0
-var h; var e; var z; var T; var R; var m; var meute; var ours; var harde; var troupeau
+var h; var e; var z; var T; var R; var meute; var ours; var harde; var troupeau
 var etape := 0
 var t0 := 0
 var p; var p2; var loup; var cerf; var vie_avant
@@ -38,14 +38,12 @@ func _process(_d) -> bool:
 	var dt := f - t0
 	if f == 5:
 		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); z = h.zone; T = root.get_node("Temps"); R = root.get_node("Reglages")
-		m = get_first_node_in_group("mitis"); meute = get_first_node_in_group("meutes"); ours = get_first_node_in_group("ours"); harde = get_first_node_in_group("hardes"); troupeau = get_first_node_in_group("troupeaux")
+		meute = get_first_node_in_group("meutes"); ours = get_first_node_in_group("ours"); harde = get_first_node_in_group("hardes"); troupeau = get_first_node_in_group("troupeaux")
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "moyen"
 		T.secondes = 300.0
 		vider(); e.mains = {"gauche": {}, "droite": {}}
 		print("recettes : ", R.recettes.filter(func(x): return x.id in ["collet", "assommoir", "machoires"]).map(func(x): return [x.id, x.ingredients]))
 		suivante(); return false
-	if m:
-		m.global_position = Vector2(600, 40); m.visible = false
 	e.faim = 100.0; e.soif = 100.0
 	# 1. Poser un collet depuis le sac, près d'un coin à lapins.
 	if etape == 1:

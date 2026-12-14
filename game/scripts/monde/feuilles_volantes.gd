@@ -1,7 +1,7 @@
 class_name FeuillesVolantes
 extends Node2D
-## Quelques feuilles qui s'envolent d'un buisson ou d'une touffe d'herbes qui tremble (Mitis passe à côté la nuit).
-## Fiche : docs/fiches/indices_mitis.md. À ajouter comme enfant, après le sprite (dessiné par-dessus).
+## Quelques feuilles qui s'envolent d'un buisson ou d'une touffe d'herbes qui tremble (un coup, le héros qui passe).
+## À ajouter comme enfant, après le sprite (dessiné par-dessus).
 
 const DUREE := 0.8
 const COULEURS := [Color("7E8F55"), Color("A7B067")]

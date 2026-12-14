@@ -1,5 +1,7 @@
 # Fiche : récolte progressive et branches des arbres
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : système + animation + objet · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Liée à : docs/fiches/recolte.md, docs/fiches/frappe.md, docs/fiches/mitis.md
 

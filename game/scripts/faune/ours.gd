@@ -12,7 +12,6 @@ extends StaticBody2D
 ## - RENTRE  : il retourne à son coin et ignore le héros 20 s ;
 ## - FEU     : le héros est au feu ou tient une torche : il s'arrête à 3 cases, grogne, rentre après 10 s ;
 ## - SECOUE  : le héros est perché sur l'arbre-refuge : il secoue l'arbre 3 s, puis rentre ;
-## - MITIS   : Mitis à 10 cases : il se dresse vers elle et grogne 2 s (il montre où elle est), puis PARTI ;
 ## - PARTI   : il s'en va du côté opposé, disparaît, et revient à son coin 60 s plus tard.
 ## - COIN    : le héros entre dans son coin (5 cases) et il le voit : il grogne (selon la difficulté, parfois pas
 ##             du tout) puis charge, sans fausse charge ; reculer ne suffit plus ;
@@ -22,8 +21,8 @@ extends StaticBody2D
 ## Images : assets/sprites/faune/ours/ours_<animation>.png (cases de 40 × 28, tourné vers la droite).
 ## L'origine est sous ses pattes. Réglages : section « ours » de reglages.json ; degats_ours dans difficulte.json.
 
-enum Etat { VIT, DORT, DRESSE, GROGNE, FIXE, CHARGE, RENTRE, FEU, SECOUE, MITIS, PARTI, COIN, REPRISE }
-const NOMS := ["VIT", "DORT", "DRESSE", "GROGNE", "FIXE", "CHARGE", "RENTRE", "FEU", "SECOUE", "MITIS", "PARTI",
+enum Etat { VIT, DORT, DRESSE, GROGNE, FIXE, CHARGE, RENTRE, FEU, SECOUE, PARTI, COIN, REPRISE }
+const NOMS := ["VIT", "DORT", "DRESSE", "GROGNE", "FIXE", "CHARGE", "RENTRE", "FEU", "SECOUE", "PARTI",
 	"COIN", "REPRISE"]
 const ENCRE := Color("2A2620")
 ## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
@@ -47,7 +46,6 @@ var _fausse_charge_faite := false
 var _a_frappe := false
 var _coups := 0                      # charges lancées depuis que le héros est entré dans son coin (touchées ou non)
 var _ignore := 0.0                   # > 0 : il ignore le héros (après un coup)
-var _mitis_vue := Vector2.ZERO
 var _depuis_empreinte := 0.0
 var vie := 0.0                       # fiche docs/fiches/chasse.md (30)
 var retenu := false                  # pris dans un piège (fiche docs/fiches/pieges.md) : il ne bouge plus
@@ -87,10 +85,6 @@ func _process(delta: float) -> void:
 		return
 	var vers_heros := heros.global_position - global_position
 	var d := vers_heros.length()
-	if not etat in [Etat.MITIS, Etat.PARTI] and _mitis_proche():
-		etat = Etat.MITIS
-		_minuteur = 2.0
-		return
 	# Le héros entre dans son coin et il le voit : il va charger (sans fausse charge).
 	if etat in [Etat.VIT, Etat.DRESSE, Etat.GROGNE, Etat.FIXE] and _ignore <= 0.0 and Temps.phase != "nuit" \
 			and _dans_le_coin(heros) and d < _r("voit_cases") * CASE and not heros.dans_cabane():
@@ -210,29 +204,19 @@ func _process(delta: float) -> void:
 				refuge._secousse = 0.2   # l'arbre tremble
 			if _minuteur <= 0.0:
 				_rentrer()
-		Etat.MITIS:
-			var mitis := _mitis_la_plus_proche()
-			if mitis:
-				_mitis_vue = mitis.global_position
-			_regarder(_mitis_vue.x)
-			_jouer("dresse" if fmod(_minuteur, 1.0) > 0.5 else "grogne")
-			if _minuteur <= 0.0:
-				etat = Etat.PARTI
-				_minuteur = 3.0
-				_but = global_position + (global_position - _mitis_vue).normalized() * 6.0 * CASE
 		Etat.PARTI:
 			if visible:
 				_aller(_but, _r("vitesse_marche") * 3.0, delta)
 				modulate.a = clampf(_minuteur / 1.0, 0.0, 1.0)
 				if _minuteur <= 0.0:
 					_montrer(false)
-					_minuteur = _r("retour_mitis_s")
+					_minuteur = 0.0   # il revient à la date prévue (_retour_a)
 			elif _retour_a >= 0.0:
 				if Temps.total >= _retour_a:   # guéri (2 jours), ou un nouvel ours (5 jours après sa mort)
 					_retour_a = -1.0
 					vie = _vie_max()
 					_minuteur = 0.0
-			elif _minuteur <= 0.0 and not _mitis_proche_du_coin():
+			elif _minuteur <= 0.0:
 				position = _coin
 				modulate.a = 1.0
 				_montrer(true)
@@ -384,7 +368,7 @@ func _rentrer() -> void:
 
 ## Le héros le frappe : il ne fuit pas, il s'énerve et charge (même endormi).
 func recevoir_frappe() -> bool:
-	if not visible or etat in [Etat.PARTI, Etat.MITIS]:
+	if not visible or etat == Etat.PARTI:
 		return false
 	# La chasse (fiche docs/fiches/chasse.md) : double dégâts s'il ne s'occupait pas du héros (il mange, pêche,
 	# se repose, dort). Mort : son corps reste. Très blessé (1/3) : il s'enfuit et revient guéri 2 jours après.
@@ -408,7 +392,7 @@ func etre_pris() -> void:
 
 
 func etre_libere() -> void:
-	if visible and not etat in [Etat.PARTI, Etat.MITIS]:
+	if visible and etat != Etat.PARTI:
 		_charger()
 
 
@@ -462,22 +446,6 @@ func _rayon_feu(heros: Heros) -> float:
 	return 0.0
 
 
-func _mitis_la_plus_proche() -> Node2D:
-	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if mitis.presente() and mitis.global_position.distance_to(global_position) < _r("mitis_cases") * CASE:
-			return mitis
-	return null
-
-
-func _mitis_proche() -> bool:
-	return visible and _mitis_la_plus_proche() != null
-
-
-func _mitis_proche_du_coin() -> bool:
-	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if mitis.presente() and mitis.global_position.distance_to(_coin) < _r("mitis_cases") * CASE:
-			return true
-	return false
 
 
 ## Au début : il griffe 2 ou 3 troncs autour de son coin (les plus proches).

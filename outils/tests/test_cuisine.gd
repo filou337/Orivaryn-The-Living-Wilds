@@ -4,7 +4,7 @@ extends SceneTree
 ## la gourde à la rivière (boire d'abord, remplir, tenir pour remplir), boire depuis le sac, bouillir au feu ;
 ## le bandage (soin progressif, arrêté en courant) ; cuire à la cheminée de la cabane ; sauvegarde de la gourde.
 var f := 0
-var h; var e; var z; var T; var R; var m; var feu; var inv; var panneau; var cab
+var h; var e; var z; var T; var R; var feu; var inv; var panneau; var cab
 var etape := 0
 var t0 := 0
 var eau_pied
@@ -23,14 +23,12 @@ func _process(_d) -> bool:
 	var dt := f - t0
 	if f == 5:
 		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); z = h.zone; T = root.get_node("Temps"); R = root.get_node("Reglages")
-		m = get_first_node_in_group("mitis"); inv = get_first_node_in_group("inventaire"); panneau = get_first_node_in_group("panneau_cabane")
+		inv = get_first_node_in_group("inventaire"); panneau = get_first_node_in_group("panneau_cabane")
 		e.faim = 50.0; e.soif = 50.0; e.vie = e.vie_max; e.difficulte = "moyen"
 		T.secondes = 300.0
 		vider(); e.mains = {"gauche": {}, "droite": {}}
 		feu = get_nodes_in_group("feux")[0]
 		suivante(); return false
-	if m:
-		m.global_position = Vector2(600, 40); m.visible = false
 	# 1. Manger des baies cuites : faim, soif et vie.
 	if etape == 1:
 		if dt == 1:

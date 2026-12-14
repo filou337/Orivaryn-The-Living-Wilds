@@ -1,4 +1,4 @@
-"""Fabrique les sons « maison » d'Orivaryn (fiche docs/fiches/sons.md) : ambiances, cœur, feu, pas dans l'eau, Mitis.
+"""Fabrique les sons « maison » de Clairsève (fiche docs/fiches/sons.md) : ambiances, cœur, feu, pas dans l'eau.
 
 Comme pour les dessins : tout sort d'un script, avec un hasard fixé (graine), donc on peut le relancer et retoucher
 un son en changeant quelques nombres. Rien à créditer (ces sons sont à nous).
@@ -230,81 +230,14 @@ def pas_eau():
 	return normaliser_crete(piste, -1)
 
 
-def frolement():
-	"""Mitis frôle des feuilles : un froissement doux, deux ou trois petits à-coups."""
-	d = 0.45
-	piste = np.zeros(int(d * FREQ))
-	for _ in range(hasard.integers(2, 4)):
-		n = int(hasard.uniform(0.06, 0.14) * FREQ)
-		son = passe_bande(hasard.standard_normal(n), 1500, 5500) * np.sin(np.pi * np.arange(n) / n) ** 2
-		poser(piste, son, hasard.uniform(0.0, d - n / FREQ), hasard.uniform(0.5, 1.0))
-	return normaliser_crete(piste, -1)
-
-
-def souffle():
-	"""Son signal : un feulement grave et rauque (souffle filtré, haché vite) sur une note très basse qui gronde."""
-	d = 0.7
-	t = temps(d)
-	forme = np.sin(np.pi * np.minimum(t / d, 1.0)) ** 0.6
-	rauque = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 34 * t))   # le « r » du grondement
-	feulement = passe_bande(bruit(d), 400, 2600) * rauque
-	grave = np.sin(2 * np.pi * np.cumsum(85 + 10 * np.sin(2 * np.pi * 3 * t)) / FREQ) * rauque
-	piste = (feulement * 0.8 + grave * 0.6) * forme
-	return normaliser_crete(passe_bas(piste, 3500), -1)
-
-
-def cri():
-	"""Le cri du bond : une note qui monte d'un coup puis retombe, rugueuse, avec du souffle."""
-	d = 0.55
-	t = temps(d)
-	monte = np.minimum(t / 0.08, 1.0)
-	frequence = 420 + 620 * monte - 400 * np.maximum(t - 0.2, 0.0) / (d - 0.2) + 25 * np.sin(2 * np.pi * 22 * t)
-	phase = 2 * np.pi * np.cumsum(frequence) / FREQ
-	voix = sum(np.sin(k * phase) / k for k in range(1, 7))   # une note riche (plusieurs harmoniques)
-	voix = np.tanh(voix * 2.0)                               # un peu saturée : rugueuse
-	piste = (voix + passe_bande(bruit(d), 1500, 6000) * 0.5) * enveloppe(len(t), 0.015, 0.22)
-	return normaliser_crete(passe_bas(piste, 7000), -1)
-
-
-def fuite():
-	"""Elle s'enfuit : des froissements rapides qui s'éloignent (de plus en plus faibles et sourds)."""
-	d = 1.3
-	piste = np.zeros(int(d * FREQ))
-	t0 = 0.0
-	while t0 < d - 0.15:
-		n = int(hasard.uniform(0.04, 0.09) * FREQ)
-		loin = t0 / d
-		son = passe_bande(hasard.standard_normal(n), 900, 5500 - 3500 * loin) * np.sin(np.pi * np.arange(n) / n) ** 2
-		poser(piste, son, t0, (1.0 - loin) ** 1.5)
-		t0 += hasard.uniform(0.07, 0.12)
-	return normaliser_crete(piste, -1)
-
-
-def sommeil():
-	"""Elle dort : une respiration lente et grave (inspiration soufflée, expiration qui ronronne), en boucle."""
-	cycle = 4.6
-	d = cycle * 2 + 1.0
-	t = temps(d)
-	phase = (t % cycle) / cycle
-	inspire = np.where(phase < 0.4, np.sin(np.pi * phase / 0.4), 0.0)
-	expire = np.where(phase >= 0.45, np.sin(np.pi * (phase - 0.45) / 0.55), 0.0)
-	souffle_in = passe_bande(bruit(d), 250, 1200) * inspire ** 1.5 * 0.5
-	ronron = np.sin(2 * np.pi * 55 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 21 * t))
-	souffle_out = (passe_bande(bruit(d), 150, 700) * 0.7 + ronron * 0.5) * expire ** 1.2
-	piste = passe_bas(souffle_in + souffle_out, 1500)
-	return en_boucle(normaliser_crete(piste, -3), cycle * 2, 0.5)
-
-
 # ---------- écriture ----------
 
 SONS = {
 	"ambiance/jour": ambiance_jour, "ambiance/nuit": ambiance_nuit, "ambiance/grotte": ambiance_grotte,
 	"feu": feu, "coeur": coeur,
 	"pas/pas_eau_000": pas_eau, "pas/pas_eau_001": pas_eau, "pas/pas_eau_002": pas_eau,
-	"mitis/frolement_000": frolement, "mitis/frolement_001": frolement, "mitis/frolement_002": frolement,
-	"mitis/souffle": souffle, "mitis/cri": cri, "mitis/fuite": fuite, "mitis/sommeil": sommeil,
 }
-BOUCLES = ["ambiance/jour", "ambiance/nuit", "ambiance/grotte", "feu", "mitis/sommeil"]
+BOUCLES = ["ambiance/jour", "ambiance/nuit", "ambiance/grotte", "feu"]
 
 
 def ecrire(nom, signal):

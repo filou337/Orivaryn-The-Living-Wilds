@@ -9,10 +9,10 @@ extends Node2D
 ## - CHARGE  : un seul loup fonce et mord (dégâts selon la difficulté), puis RECUL de 3 cases, et 4 s d'attente ;
 ## - ATTEND  : le héros est au feu, tient une torche ou est perché : ils attendent à distance 20 s, puis partent ;
 ## - FUIT    : frappés (2 coups, 1 avec un outil) : toute la meute détale ;
-## - PARTIE  : invisibles à la tanière jusqu'au crépuscule suivant (après une fuite, 2 morsures, Mitis, l'attente).
+## - PARTIE  : invisibles à la tanière jusqu'au crépuscule suivant (après une fuite, 2 morsures, l'attente).
 ## - CHASSE  (nuit) : ils sentent le troupeau de moutons (12 cases) sans feu près de l'enclos : ils tournent autour
 ##             10 s (les moutons bêlent), puis un mouton est tué et ils partent ; le héros près d'eux : SUIT.
-## Mitis à moins de 10 cases : ils se taisent et partent. Réglages : section « loup » de reglages.json,
+## Réglages : section « loup » de reglages.json,
 ## et degats_loup, loup_previent, loup_vie_min dans difficulte.json.
 
 enum Etat { DORT, HURLE, RODE, SUIT, GRONDE, CHARGE, RECUL, ATTEND, FUIT, PARTIE, CHASSE }
@@ -93,9 +93,6 @@ func _process(delta: float) -> void:
 		return
 	var d := _distance(heros.global_position)
 	var actifs := not etat in [Etat.DORT, Etat.PARTIE, Etat.FUIT]
-	if actifs and _mitis_proche():
-		_partir()   # ils se taisent et s'en vont, la queue basse
-		return
 	match etat:
 		Etat.DORT:
 			_montrer(false)
@@ -509,8 +506,3 @@ func _centre_meute() -> Vector2:
 	return somme / loups.size()
 
 
-func _mitis_proche() -> bool:
-	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if mitis.presente() and _distance(mitis.global_position) < _r("mitis_cases") * 16.0:
-			return true
-	return false

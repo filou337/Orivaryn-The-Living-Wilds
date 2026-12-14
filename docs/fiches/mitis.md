@@ -1,5 +1,7 @@
 # Fiche : Mitis, la créature cachée (concept)
 
+> **Fiche retirée le 2026-12-14** : Mitis (et ses indices) ne fait plus partie du jeu (nouvelle tournure, voir docs/vision.md). Gardée pour mémoire ; le code, les images et les sons ont été supprimés.
+
 **Type** : créature
 **Statut** : validée (2026-12-07) — concept : pas encore de dessin ni de code
 **Étape** : D

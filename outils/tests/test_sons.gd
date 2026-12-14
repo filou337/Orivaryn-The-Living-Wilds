@@ -3,8 +3,7 @@ extends SceneTree
 ## (Sons.compteur) et quelle ambiance joue.
 ## Ambiance de jour, de nuit (fondu), moitié moins forte en pause, coupée à 0 % ; sol sous les pieds (herbe, chemin,
 ## berge, gué, grotte) ; des pas en marchant, aucun immobile ; le cœur au battement ; le feu crépite allumé, se tait
-## éteint ; Mitis : souffle, cri, fuite, frôlement dans la végétation près du héros (pas loin de lui) ; dans la
-## Gueule le jour, l'ambiance de grotte et sa respiration quand elle dort ; pas de frôlement par-dessus son cri.
+## éteint ; dans la Gueule, l'ambiance de grotte et le sol de pierre.
 var f := 0
 var t0 := 0
 var etape := 0
@@ -12,11 +11,6 @@ var e; var T; var R; var S; var P
 var echecs := 0
 var avant := {}   # les compteurs notés (noter())
 var garde := {}   # ce que le test garde d'une image à l'autre
-const RODE := 1
-const SIGNAL := 4
-const BOND := 5
-const FUITE := 7
-const DORT := 10
 
 func _initialize():
 	change_scene_to_file("res://scenes/main.tscn")
@@ -32,7 +26,6 @@ func suivante():
 
 func zone(): return current_scene._zone
 func heros(): return get_first_node_in_group("heros")
-func mitis(): return get_first_node_in_group("mitis")
 func jour(): T.secondes = 30.0
 func nuit(): T.secondes = R.val("temps", "jour_s") + R.val("temps", "crepuscule_s") + R.val("temps", "nuit_s") / 2.0
 func poser(p: Vector2) -> void:
@@ -76,7 +69,6 @@ func _process(_d) -> bool:
 		verifier("deux canaux : Effets et Ambiance", AudioServer.get_bus_index("Effets") > 0 and AudioServer.get_bus_index("Ambiance") > 0)
 		verifier("l'ambiance est active en jeu", S.ambiance_active)
 		jour()
-		mitis().global_position = Vector2(5000, 5000)   # loin : pas d'instinct ni de bruits pendant le test
 		suivante()
 	if f < 6:
 		return false
@@ -172,65 +164,15 @@ func _process(_d) -> bool:
 			if dt == 11:
 				verifier("feu éteint : silence", not garde.feu._crepitement.playing)
 				suivante()
-		4:   # 3. Mitis : souffle, cri, fuite, frôlement
-			var m = mitis()
+		4:   # 3. (les sons de Mitis, retirée le 2026-12-14) : on descend dans la Gueule.
 			if dt == 1:
-				nuit()
-				noter()
-				m._aller(SIGNAL); m._aller(BOND); m._aller(FUITE)
-				verifier("signal → souffle, bond → cri, fuite → fuite", depuis("mitis_souffle") == 1 and depuis("mitis_cri") == 1 and depuis("mitis_fuite") == 1)
-				var plante = get_first_node_in_group("frissonnants")
-				garde["plante"] = plante
-				poser(plante.global_position + Vector2(0, 40))   # 2,5 cases
-				m.visible = true; m.modulate.a = 1.0
-				m._aller(RODE)
-				m._voix.stop()
-				# Sa logique en pause : elle ne repère pas le héros (sinon elle passerait au signal) ; le test la fait
-				# bouger dans le buisson et appelle lui-même ses bruits, à chaque image.
-				m.process_mode = Node.PROCESS_MODE_DISABLED
-				noter()
-			if dt >= 3 and dt < 120:
-				# elle se faufile dans le buisson (on la tient là, en mouvement)
-				m.global_position = garde.plante.global_position + Vector2(sin(f * 0.2) * 4.0, 0)
-				m._bruits(heros(), 1.0 / 60.0)
-			if dt == 120:
-				var n := depuis("mitis_frolement")
-				print("3. Mitis dans un buisson, héros à 2,5 cases, 2 s : %d frôlements" % n)
-				verifier("elle bouge dans un buisson près du héros : frôlements", n >= 1 and n <= 4)
-				poser(garde.plante.global_position + Vector2(0, 120))   # 7,5 cases
-				noter()
-			if dt > 120 and dt < 240:
-				m.global_position = garde.plante.global_position + Vector2(sin(f * 0.2) * 4.0, 0)
-				m._bruits(heros(), 1.0 / 60.0)
-			if dt == 240:
-				verifier("héros loin (7,5 cases) : pas de frôlement", depuis("mitis_frolement") == 0)
-				# elle bondit hors du buisson, le héros tout près : son cri n'est pas coupé par un frôlement
-				poser(garde.plante.global_position + Vector2(0, 40))
-				m._aller(BOND)
-				noter()
-			if dt > 240 and dt < 272:
-				m.global_position = garde.plante.global_position + Vector2(sin(f * 0.2) * 4.0, 0)
-				m._bruits(heros(), 1.0 / 60.0)
-			if dt == 272:
-				verifier("pendant le bond : pas de frôlement par-dessus le cri", depuis("mitis_frolement") == 0 and m._voix.stream == S._sons.mitis_cri[0])
-				m.global_position = Vector2(5000, 5000)
-				m.process_mode = Node.PROCESS_MODE_INHERIT
-				m._aller(RODE)
-				jour()
-			if dt == 275:
 				current_scene._changer_zone("gueule", "entree")
 				suivante()
 		5:   # 4. la Gueule, le jour
 			if dt == 120:
-				var m = mitis()
-				print("4. Gueule : poids grotte %.2f jour %.2f ; Mitis état %d" % [S.poids_ambiance("grotte"), S.poids_ambiance("jour"), m.etat])
+				print("4. Gueule : poids grotte %.2f jour %.2f" % [S.poids_ambiance("grotte"), S.poids_ambiance("jour")])
 				verifier("sous terre : l'ambiance de grotte, seule", S.poids_ambiance("grotte") > 0.95 and S.poids_ambiance("jour") < 0.05)
 				verifier("sur le sol de la grotte : pierre (%s)" % heros().surface_sous(), heros().surface_sous() == "pierre")
-				verifier("elle dort : on l'entend respirer", m.etat == DORT and m._sommeil.playing)
-				verifier("sa respiration s'entend jusqu'à 5 cases", absf(m._sommeil.max_distance - 80.0) < 0.1)
-				m._aller(RODE)
-				m._bruits(heros(), 0.0)   # (tout de suite : dans sa couche, le jour, elle se rendort vite)
-				verifier("réveillée : plus de respiration", not m._sommeil.playing)
 				print("FIN : " + ("tout est bon" if echecs == 0 else str(echecs) + " échec(s)"))
 				quit(1 if echecs else 0)
 	return false

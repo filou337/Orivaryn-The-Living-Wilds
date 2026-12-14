@@ -212,7 +212,6 @@ func construire() -> void:
 	depose = {}
 	etape += 1
 	_montrer()
-	zone.cabane_changee()
 	Sons.jouer("bois")
 	Impact.trembler(1.0, 0.2)
 	var textes := {SOL: "Le sol est posé", 2: "La charpente est montée", MURS: "Les murs sont montés",

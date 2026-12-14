@@ -1,5 +1,7 @@
 # Fiche : arc et flèches (armes et chasse, 2e partie)
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : système + objets
 **Statut** : validée (2026-12-07)
 **Étape** : V1 (2026-12-07)

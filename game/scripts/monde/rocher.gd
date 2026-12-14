@@ -148,14 +148,12 @@ func recevoir_frappe() -> bool:
 	return false
 
 
-## Un coup : il tremble, des éclats sautent ; le bruit (Mitis, oiseaux) comme la hache.
+## Un coup : il tremble, des éclats sautent ; le bruit (les oiseaux s'envolent) comme la hache.
 func _coup(couleur: Color) -> void:
 	_secousse = 0.25
 	for i in 4:
 		_eclats_vol.append({"pos": Vector2(randf_range(-4, 4), -6), "age": 0.0, "couleur": couleur if i < 2 else Color("8A8378"),
 			"vitesse": Vector2(randf_range(-30, 30), randf_range(-40, -15))})
-	var heros := get_tree().get_first_node_in_group("heros") as Node2D
-	get_tree().call_group("mitis", "entendre_coup", heros.global_position if heros else global_position)
 	for groupe in get_tree().get_nodes_in_group("oiseaux_poses"):
 		if groupe.global_position.distance_to(global_position) < _r("oiseaux_cases") * 16.0:
 			groupe._s_envoler(global_position)

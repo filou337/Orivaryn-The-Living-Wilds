@@ -1,5 +1,7 @@
 # Fiche : menu Paramètres
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : système / interface · **Statut** : validée (2026-12-06) · **Étape** : P
 
 ## En une phrase

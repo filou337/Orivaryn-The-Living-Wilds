@@ -1,15 +1,12 @@
 extends SceneTree
-## Teste la récolte progressive, les branches des arbres, et l'appel de Mitis le soir.
+## Teste la récolte progressive et les branches des arbres.
 var f := 0
-var h; var e; var m
+var h; var e
 var etape := 0
 var t0 := 0
 var caillou
 var arbre
-var coup := Vector2.ZERO
-var dmin := 1e9
 var bruits := []
-var noms := ["CACHEE", "RODE", "APPROCHE", "CHERCHE", "SIGNAL", "BOND", "TOUCHEE", "FUITE", "ABSENTE"]
 
 func _initialize():
 	change_scene_to_file("res://scenes/main.tscn")
@@ -37,7 +34,7 @@ func _process(_d) -> bool:
 	f += 1
 	var dt := f - t0
 	if f == 5:
-		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); m = get_first_node_in_group("mitis")
+		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur")
 		e.faim = 100.0; e.soif = 100.0; e.instinct = 0.0
 		for r in get_nodes_in_group("recoltables"):
 			if r.source == "caillou" and r.disponible: caillou = r; break
@@ -103,39 +100,7 @@ func _process(_d) -> bool:
 			else:
 				print("5. branches dans le sac = ", nb("branche"))
 				suivante()
-	# 6. Le jour : un coup sur un arbre ne programme pas d'appel. 7. La nuit : oui, puis elle y va.
-	if etape == 7 and dt == 10:
-		print("6. le jour : appel prévu = ", m._appel_reste > 0.0, " (false attendu)")
-		var t = root.get_node("Temps"); t.secondes = t.secondes + 200
-		suivante()
-	if etape == 8 and dt == 30:
-		# Un arbre près du héros ; Mitis placée à 10-13 cases, du même côté de la rivière, sur un endroit praticable.
-		var plus_proche = null
-		for a in get_nodes_in_group("frappables"):
-			if a.get_script().resource_path.ends_with("arbre.gd") and a.global_position.x < 26 * 16 and a.global_position.y > 3 * 16 \
-					and (plus_proche == null or a.global_position.distance_to(h.global_position) < plus_proche.global_position.distance_to(h.global_position)):
-				plus_proche = a
-		arbre = plus_proche
-		devant(arbre.global_position, "haut")
-		for essai in 200:
-			var p = arbre.global_position + Vector2.from_angle(randf() * TAU) * randf_range(10.5, 12.5) * 16
-			if p.x > 16 and p.x < 27 * 16 and p.y > 16 and h.zone.est_praticable(p):
-				m.global_position = p; m.cachette = p; break
-		m.etat = 1; m._minuteur = 5.0
-		print("   nuit = ", root.get_node("Temps").facteur_nuit, "  Mitis à ", snapped(arbre.global_position.distance_to(m.global_position) / 16.0, 0.1), " cases de l'arbre (état ", noms[m.etat], ")")
-		suivante()
-	if etape == 9:
-		if dt == 5: Input.action_press("frapper")
-		if dt == 7: Input.action_release("frapper")
-		if dt == 40:
-			print("7. la nuit : appel dans ", snapped(m._appel_reste, 0.1), " s (10 à 20)  état ", noms[m.etat])
-			m._appel_reste = 0.3   # on avance le temps
-			coup = h.global_position
-			h.position += Vector2(0, 5 * 16)   # le héros s'éloigne (pour qu'elle aille au point du coup, pas vers lui)
-		if dt > 40: dmin = min(dmin, m.global_position.distance_to(coup))
-		if dt == 70:
-			print("   après le délai : état ", noms[m.etat], "  elle va vers le coup = ", m._cible.distance_to(coup) < 2.0, "  à ", snapped(m.global_position.distance_to(coup) / 16.0, 0.1), " cases")
-		if dt == 900:
-			print("   15 s plus tard : au plus près à ", snapped(dmin / 16.0, 0.1), " cases du coup (0 = arrivée) ; état ", noms[m.etat])
-			quit()
+	# (6 et 7, l'appel de Mitis après un coup le soir, retirés le 2026-12-14.)
+	if etape == 7:
+		quit()
 	return false

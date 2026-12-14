@@ -1,5 +1,7 @@
 # Fiche : les sons (lot 1)
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : système · **Statut** : validée (2026-12-14) · **Étape** : D
 
 ## En une phrase

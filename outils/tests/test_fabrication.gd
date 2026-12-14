@@ -61,7 +61,7 @@ func _process(_d) -> bool:
 			Input.parse_input_event(k)
 		if dt == 20: capture("onglet_fabriquer"); print("2. onglet ", inv.onglet, "  choisie ", inv._choisie, "  peut ", inv.veut_action())
 		appui("action", 22, 24, dt)
-		if dt == 30: print("   sac fermé ", not inv.ouvert, "  fabrique ", not h._fabrication.is_empty(), "  bruit de récolte ", h.ramasse_en_cours())
+		if dt == 30: print("   sac fermé ", not inv.ouvert, "  fabrique ", not h._fabrication.is_empty())
 		if dt == 110: capture("fabrique_torche")
 		if dt == 220:
 			print("   après 3,6 s : ", compte(), "  main gauche ", e.mains.gauche)

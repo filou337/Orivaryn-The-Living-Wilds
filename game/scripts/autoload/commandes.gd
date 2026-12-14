@@ -46,7 +46,6 @@ func _ready() -> void:
 	_ajouter("onglet", [KEY_R])  # dans le sac : onglet « Sac » ↔ « Fabriquer » (fiche docs/fiches/fabrication.md)
 	_ajouter("accelerer_temps", [KEY_T])  # outil de test
 	_ajouter("effacer_sauvegarde", [KEY_F9])  # outil de test : nouvelle partie
-	_ajouter("mitis_fantome", [KEY_F8])  # outil de test : fait venir Mitis près du héros
 
 
 ## Remet toutes les touches par défaut.

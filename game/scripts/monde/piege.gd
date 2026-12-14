@@ -178,7 +178,7 @@ func _declencher_l_assommoir() -> void:
 			return
 
 
-## Fosse, mâchoires armées : la bête qui passe dessus est prise (Mitis et les moutons, jamais).
+## Fosse, mâchoires armées : la bête qui passe dessus est prise (les moutons, jamais).
 func _prendre_une_bete() -> void:
 	for n in get_tree().get_nodes_in_group("frappables"):
 		var bonne: bool = n is Loup or n is Cerf or n is Ours or (n is Lapin and id == "machoires")

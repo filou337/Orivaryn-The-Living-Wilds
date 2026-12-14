@@ -3,8 +3,8 @@ extends Node
 ##
 ## - Sons.jouer("bois") joue un son court de la famille « bois » : une variante au hasard, une hauteur un peu
 ##   différente à chaque fois (pour ne pas lasser).
-## - Les sons placés DANS le monde (le feu qui crépite, Mitis) : on les entend plus fort en s'approchant. Le feu et
-##   Mitis ont leur propre lecteur « 2D » (Sons.lecteur_2d), et Sons.jouer_ici(lecteur, "mitis_cri") y joue un son.
+## - Les sons placés DANS le monde (le feu qui crépite) : on les entend plus fort en s'approchant. Le feu a son
+##   propre lecteur « 2D » (Sons.lecteur_2d), et Sons.jouer_ici(lecteur, nom) y joue un son.
 ## - Les ambiances (forêt de jour, de nuit, grotte) tournent en boucle et se fondent l'une dans l'autre.
 ##
 ## Deux « canaux » (bus audio de Godot) : « Effets » et « Ambiance ». Leur volume vient des Paramètres
@@ -22,8 +22,6 @@ const FAMILLES := {
 	"pas_herbe": ["pas/footstep_grass", 5, "pas_db"], "pas_terre": ["pas/footstep_carpet", 5, "pas_db"],
 	"pas_pierre": ["pas/footstep_concrete", 5, "pas_db"], "pas_eau": ["pas/pas_eau", 3, "pas_db"],
 	"coeur": ["coeur", 0, "coeur_db"],
-	"mitis_frolement": ["mitis/frolement", 3, "mitis_frolement_db"], "mitis_souffle": ["mitis/souffle", 0, "mitis_db"],
-	"mitis_cri": ["mitis/cri", 0, "mitis_db"], "mitis_fuite": ["mitis/fuite", 0, "mitis_db"],
 }
 const AMBIANCES := ["jour", "nuit", "grotte"]
 const LECTEURS := 6   # combien de sons courts peuvent se jouer en même temps
@@ -93,7 +91,7 @@ func jouer(famille: String, db_en_plus := 0.0) -> void:
 
 
 ## Un lecteur placé dans le monde (à ajouter comme enfant d'un nœud) : on l'entend jusqu'à portee_cases, de plus en
-## plus fort en s'approchant. nom_boucle : un son en boucle (« feu », « mitis/sommeil »), ou "" pour des sons courts.
+## plus fort en s'approchant. nom_boucle : un son en boucle (« feu »), ou "" pour des sons courts.
 func lecteur_2d(portee_cases: float, nom_boucle := "") -> AudioStreamPlayer2D:
 	var lecteur := AudioStreamPlayer2D.new()
 	lecteur.bus = "Effets"

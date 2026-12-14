@@ -1,5 +1,7 @@
 # Fiche : cerf et biche
 
+> 2026-12-14 : Mitis a été retirée du jeu ; tout ce qui la concerne dans cette fiche ne s'applique plus.
+
 **Type** : animal paisible · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Liée à : docs/fiches/lapin.md (même base), indices_mitis.md. Suivront : loup, ours (chacun sa fiche).
 

@@ -1,11 +1,11 @@
 class_name Traces
 extends Node2D
-## Les empreintes de Mitis sur la terre des chemins (fiche docs/fiches/indices_mitis.md).
+## Les empreintes des animaux : sabots du cerf, pattes de l'ours (fiches docs/fiches/cerf.md et ours.md).
 ## Un seul nœud pour toute la zone, posé au-dessus du sol et sous tout le reste (voir zone.gd).
 ## Chaque empreinte pâlit et disparaît en 1 jour de jeu ; au plus traces_max à la fois. Pas sauvegardées.
 
 const COULEUR := Color("2A2019")   # brun presque encre : plus sombre que les taches du chemin
-## Le dessin d'une empreinte selon le sens de la marche : « x » = un pixel ; 3 griffes devant, le coussinet derrière.
+## Le dessin d'une empreinte selon le sens de la marche : « x » = un pixel.
 ## Les sabots du cerf (fiche docs/fiches/cerf.md) : deux demi-lunes côte à côte, sans griffes.
 const SABOTS := {
 	"haut": ["x.x", "x.x", "x.x"],
@@ -20,12 +20,6 @@ const OURS := {
 	"gauche": [".x...", "x.xx.", "..xxx", "x.xxx", "..xxx", "x.xx.", ".x..."],
 	"droite": ["...x.", ".xx.x", "xxx..", "xxx.x", "xxx..", ".xx.x", "...x."],
 }
-const MOTIFS := {
-	"haut": ["x.x.x", ".....", ".xxx.", ".xxx."],
-	"bas": [".xxx.", ".xxx.", ".....", "x.x.x"],
-	"droite": ["...x", "xx..", "xx.x", "xx..", "...x"],
-	"gauche": ["x...", "..xx", "x.xx", "..xx", "x..."],
-}
 
 var _traces: Array[Dictionary] = []   # { "pos": coin haut-gauche (pixels entiers), "sens", "nee": Temps.total }
 var _redessin := 0.0
@@ -35,8 +29,8 @@ func _ready() -> void:
 	add_to_group("traces")
 
 
-## Une empreinte centrée sur `point`, tournée dans le sens de `direction` ; sorte : « mitis », « sabot » ou « ours ».
-func ajouter(point: Vector2, direction: Vector2, sorte := "mitis") -> void:
+## Une empreinte centrée sur `point`, tournée dans le sens de `direction` ; sorte : « sabot » ou « ours ».
+func ajouter(point: Vector2, direction: Vector2, sorte := "sabot") -> void:
 	var sens := ("droite" if direction.x > 0 else "gauche") if absf(direction.x) >= absf(direction.y) \
 		else ("bas" if direction.y > 0 else "haut")
 	var motif: Array = _motifs(sorte)[sens]
@@ -67,7 +61,7 @@ func _draw() -> void:
 		# Nettes pendant la première moitié du jour, puis elles pâlissent jusqu'à disparaître.
 		var age: float = (Temps.total - trace.nee) / duree
 		var opacite: float = 0.9 * clampf((1.0 - age) / 0.5, 0.0, 1.0)
-		var motif: Array = _motifs(trace.get("sorte", "mitis"))[trace.sens]
+		var motif: Array = _motifs(trace.get("sorte", "sabot"))[trace.sens]
 		for y in motif.size():
 			for x in motif[y].length():
 				if motif[y][x] == "x":
@@ -75,4 +69,4 @@ func _draw() -> void:
 
 
 func _motifs(sorte: String) -> Dictionary:
-	return {"sabot": SABOTS, "ours": OURS}.get(sorte, MOTIFS)
+	return OURS if sorte == "ours" else SABOTS

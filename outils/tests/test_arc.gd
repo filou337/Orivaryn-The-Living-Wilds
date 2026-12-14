@@ -1,8 +1,8 @@
 extends SceneTree
 ## L'arc : deux mains, pas de flèche, tir bandé à fond sur un cerf calme (surprise : mort), tir trop tôt sur
-## un mouton, flèche plantée devant un arbre et ramassée, ours, Mitis hors signal, visée la nuit, sauvegarde.
+## un mouton, flèche plantée devant un arbre et ramassée, ours, visée la nuit, sauvegarde.
 var f := 0
-var h; var e; var z; var T; var R; var m; var harde; var troupeau; var ours
+var h; var e; var z; var T; var R; var harde; var troupeau; var ours
 var etape := 0
 var t0 := 0
 var pos_tir
@@ -41,7 +41,7 @@ func _process(_d) -> bool:
 	var dt := f - t0
 	if f == 5:
 		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); z = h.zone; T = root.get_node("Temps"); R = root.get_node("Reglages")
-		m = get_first_node_in_group("mitis"); harde = get_first_node_in_group("hardes"); troupeau = get_first_node_in_group("troupeaux"); ours = get_first_node_in_group("ours")
+		harde = get_first_node_in_group("hardes"); troupeau = get_first_node_in_group("troupeaux"); ours = get_first_node_in_group("ours")
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "moyen"
 		T.secondes = 300.0
 		vider()
@@ -59,8 +59,6 @@ func _process(_d) -> bool:
 		print("   arc tenu : ", e.arc_tenu())
 		suivante(); return false
 	if f < 5: return false
-	if m:
-		m.global_position = Vector2(600, 40); m.visible = false
 	e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max
 	# 1. Sans flèche : message.
 	if etape == 1:
@@ -134,7 +132,7 @@ func _process(_d) -> bool:
 		if dt == 110:
 			print("   ramassée : flèches ", e.quantite("fleche"), "  plantées ", get_nodes_in_group("fleches").size(), "  messages ", h._messages.map(func(x): return x.texte))
 			suivante(); return false
-	# 5. Ours qui mange, Mitis hors signal, visée de nuit, arc de chasseur silencieux.
+	# 5. Ours qui mange, visée de nuit, arc de chasseur silencieux.
 	if etape == 5:
 		if dt == 1:
 			ours.etat = 0; ours.vie = 30.0; ours._montrer(true)
@@ -142,8 +140,7 @@ func _process(_d) -> bool:
 			root.add_child(fl); fl.global_position = ours.global_position
 			fl._toucher(ours)
 			print("5. ours touché par surprise : vie ", ours.vie, " (24)  état ", ours.NOMS[ours.etat])
-			m.visible = true
-			print("   Mitis cachée touchable ? ", load("res://scripts/heros/fleche.gd").peut_toucher(m), "   lapin ", get_nodes_in_group("frappables").filter(func(x): return est(x, "lapin.gd")).size())
+			print("   lapin ", get_nodes_in_group("frappables").filter(func(x): return est(x, "lapin.gd")).size())
 			T.secondes = 900.0
 		if dt == 3:
 			var loin = troupeau.membres[0]

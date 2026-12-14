@@ -1,13 +1,13 @@
 extends SceneTree
 ## La cabane (fiche docs/fiches/cabane.md) : poser le plan, déposer, construire à la hache ; un feu sur le plancher
 ## (plus long, et il empêche les murs) ; les murs bloquent ; entrer, à l'abri des bêtes ; le coffre ; dormir ;
-## la cheminée (feu, fumée) ; Mitis qui gratte aux murs (pas avec le feu) ; sortir ; réapparaître à la porte, y
+## la cheminée (feu, fumée) ; sortir ; réapparaître à la porte, y
 ## compris après une mort dedans ; sauvegarde ; démonter à la pioche.
 var f := 0
-var h; var e; var z; var T; var R; var m; var meute; var panneau
+var h; var e; var z; var T; var R; var meute; var panneau
 var etape := 0
 var t0 := 0
-var c; var cab; var feu; var gratte_vu := false; var proche_min := INF
+var c; var cab; var feu
 func _initialize():
 	change_scene_to_file("res://scenes/main.tscn")
 func suivante():
@@ -26,13 +26,11 @@ func _process(_d) -> bool:
 	var dt := f - t0
 	if f == 5:
 		h = get_first_node_in_group("heros"); e = root.get_node("EtatJoueur"); z = h.zone; T = root.get_node("Temps"); R = root.get_node("Reglages")
-		m = get_first_node_in_group("mitis"); meute = get_first_node_in_group("meutes"); panneau = get_first_node_in_group("panneau_cabane")
+		meute = get_first_node_in_group("meutes"); panneau = get_first_node_in_group("panneau_cabane")
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "moyen"
 		T.secondes = 300.0
 		vider(); tenir("")
 		suivante(); return false
-	if etape != 8 and m:
-		m.global_position = Vector2(600, 40); m.visible = false
 	if etape != 10:
 		e.faim = maxf(e.faim, 50.0); e.soif = maxf(e.soif, 50.0)
 	# 1. Le plan : fabriqué ? posé devant le héros (3 × 3 cases libres).
@@ -89,12 +87,6 @@ func _process(_d) -> bool:
 		if dt == 3:
 			cab.construire()
 			print("   murs sans le feu : étape ", cab.etape, " (3)  bloque ", cab.bloque(), "  praticable ", z.est_praticable(cab.centre()))
-			var avant = cab.position + Vector2(0, 30); var derriere = cab.position + Vector2(0, -70)
-			var chemin = z.chemin_mitis(avant, derriere)
-			var traverse = false
-			for pt in chemin:
-				if cab.couvre(z.case_de(pt)): traverse = true
-			print("   chemin de Mitis : ", chemin.size(), " points, traverse la cabane : ", traverse)
 			# Le héros ne passe pas à travers : il marche vers le haut, depuis devant.
 			h.position = cab.position + Vector2(-8, 12); h.velocity = Vector2.ZERO
 			Input.action_press("haut")
@@ -112,7 +104,7 @@ func _process(_d) -> bool:
 		if dt == 5: Input.action_release("action")
 		if dt == 10:
 			print("4. dedans ", h.dans_cabane(), "  sprites visibles ", h._sprite_jour.visible, "  panneau ", panneau.ouvert, "  boutons ", panneau._boutons())
-			print("   Mitis peut attaquer ", m._peut_attaquer(h), "  l'entend ", m._entend(h), "  la meute : à l'abri ", meute._a_l_abri(h))
+			print("   la meute : à l'abri ", meute._a_l_abri(h))
 			# Le bouton choisi n'a pas été pressé par l'appui qui a fait entrer.
 			print("   toujours dedans (l'appui d'entrée ne compte pas) ", h.dans_cabane())
 			suivante(); return false
@@ -180,33 +172,13 @@ func _process(_d) -> bool:
 			print("   torche allumée ", e.mains.droite.get("allumee"))
 			tenir("")
 			suivante(); return false
-	# 8. La nuit, Mitis vient gratter aux murs ; pas quand le feu brûle.
+	# 8. (retirée le 2026-12-14 : c'était Mitis qui grattait aux murs la nuit) On éteint la cheminée pour la suite.
 	if etape == 8:
-		if dt == 1:
-			T.secondes = R.val("temps", "jour_s") + R.val("temps", "crepuscule_s") + 30.0
-			R.donnees["cabane"]["mitis_chance"] = 1.0
-			m._nuit_cabane = false; m._visite_reste = 0.0
-			m.visible = true; m.modulate.a = 1.0
-			m.global_position = cab.position + Vector2(0, 7 * 16)
-			m.etat = 1   # RODE
-			print("8. avec le feu : Mitis ne vient pas")
-		if dt < 300 and (m._visite_reste > 0.0 or m._gratte): gratte_vu = true
-		if dt == 300:
-			print("   visite ou grattement avec le feu : ", gratte_vu, " (false attendu)")
-			cab.feu_allume = false
-			m._nuit_cabane = false
-			gratte_vu = false; proche_min = INF
-		if dt > 300 and dt < 900:
-			proche_min = minf(proche_min, m.global_position.distance_to(cab.centre()))
-			if m._gratte: gratte_vu = true
-		if dt == 900:
-			print("   sans le feu : au plus près ", int(proche_min), " px (< 56)  elle gratte ", gratte_vu, "  coincée dans les murs ", cab.couvre(z.case_de(m.global_position)))
-			print("   instinct ", snapped(e.instinct, 0.01), "  le héros dedans ", h.dans_cabane())
-			suivante(); return false
+		cab.feu_allume = false
+		suivante(); return false
 	# 9. Sortir : devant la porte, visible.
 	if etape == 9:
 		if dt == 1:
-			m.global_position = Vector2(600, 40)
 			panneau._appuyer("Sortir")
 		if dt == 5:
 			print("9. dehors ", not h.dans_cabane(), "  visible ", h._sprite_jour.visible, "  à la porte ", h.position.distance_to(cab.porte()) < 1.0, "  panneau ", panneau.ouvert)

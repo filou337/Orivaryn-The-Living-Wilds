@@ -1,5 +1,7 @@
 # Fiche : l'instinct
 
+> **Fiche à refaire (2026-12-14)** : Mitis est retirée. L'instinct est gardé pour les animaux dangereux (loup, ours) : nouvelle fiche à écrire avec le porteur. En attendant, la jauge, le voile, le cœur et le « ! » existent dans le code, mais rien ne fait monter l'instinct.
+
 **Type** : système · **Statut** : validée (2026-12-07) · **Étape** : D (2026-12-07)
 Lié à : docs/fiches/mitis.md
 

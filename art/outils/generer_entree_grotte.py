@@ -39,7 +39,7 @@ def dans_ouverture(x, y):
 
 def dessiner():
     image = R.dessiner("entree", (LARGEUR, HAUTEUR), 22.5, 17.5, 9, 5, False, 21)
-    # Pas de lichen sable : deux points clairs près de l'ouverture ressembleraient aux yeux de Mitis.
+    # Pas de lichen sable : deux points clairs près de l'ouverture ressembleraient à des yeux.
     for x in range(LARGEUR):
         for y in range(HAUTEUR):
             if image.getpixel((x, y)) == R.SABLE:
