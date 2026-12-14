@@ -34,6 +34,7 @@ var _confirmer := 0.0              # > 0 : « Nouvelle partie » touché une foi
 
 
 func _ready() -> void:
+	Sons.ambiance_active = true   # forêt, nuit ou grotte en fond (fiche docs/fiches/sons.md)
 	EtatJoueur.en_jeu = false   # faim et soif ne bougent pas pendant le menu
 	var zone := Zone.new()
 	zone.decor = true
@@ -186,3 +187,4 @@ func _dessiner_lucioles(zone: Rect2) -> void:
 ## En quittant la scène (ou le jeu) : on attend les dessins du sol encore en cours (voir CacheSol).
 func _exit_tree() -> void:
 	CacheSol.attendre_tout()
+	Sons.ambiance_active = false

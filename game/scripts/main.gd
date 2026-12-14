@@ -22,6 +22,7 @@ var _place_reprise = null  # la place du héros lue dans une reprise (sinon null
 
 
 func _ready() -> void:
+	Sons.ambiance_active = true   # forêt, nuit ou grotte en fond (fiche docs/fiches/sons.md)
 	EtatJoueur.en_jeu = true
 	_zone = _creer_zone(_lire_partie(), null)
 	for nom in Zone.ZONES:
@@ -190,3 +191,4 @@ func _process(_delta: float) -> void:
 ## En quittant la scène (ou le jeu) : on attend les dessins du sol encore en cours (voir CacheSol).
 func _exit_tree() -> void:
 	CacheSol.attendre_tout()
+	Sons.ambiance_active = false

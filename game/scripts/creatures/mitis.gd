@@ -76,6 +76,11 @@ var _derniere_pos := Vector2.INF  # pour mesurer la distance parcourue (empreint
 var _distance_trace := 0.0
 var _cote_trace := 1.0            # patte gauche / patte droite : les empreintes alternent de côté
 var _prochain_frisson := 0.0
+# Ses sons (fiche docs/fiches/sons.md) : souffle, cri, fuite, frôlement ; et sa respiration quand elle dort.
+var _voix: AudioStreamPlayer2D
+var _sommeil: AudioStreamPlayer2D
+var _prochain_frolement := 0.0
+var _pos_bruits := Vector2.INF   # sa place à l'image d'avant (bouge-t-elle ?)
 var _prochain_clin := 3.0
 var _clin_reste := 0.0            # > 0 : yeux fermés (clignement)
 var _regard := "cote"
@@ -98,6 +103,10 @@ func _ready() -> void:
 	_oiseau = OiseauMitis.new()
 	_oiseau.mitis = self
 	add_child(_oiseau)   # ajouté après : dessiné par-dessus elle
+	_voix = Sons.lecteur_2d(Reglages.val("sons", "mitis_portee_cases"))
+	add_child(_voix)
+	_sommeil = Sons.lecteur_2d(Reglages.val("sons", "mitis_sommeil_cases"), "mitis/sommeil")
+	add_child(_sommeil)
 	_reprendre()
 
 
@@ -206,6 +215,7 @@ func _process(delta: float) -> void:
 			_repoussee = true
 			_aller(Etat.RECULE)
 	_laisser_indices(heros, delta)
+	_bruits(heros, delta)
 	if _visiter_cabane(heros, delta):
 		en_signal = false
 		_mettre_a_jour_sprites()
@@ -371,6 +381,29 @@ func _feu_qui_eclaire(point: Vector2) -> Node2D:
 		if feu.protege(point):
 			return feu
 	return null
+
+
+## Ses bruits de fond : la respiration lente quand elle dort ; un frôlement très faible quand elle bouge dans un
+## buisson ou des herbes hautes, le héros à mitis_frolement_cases ou moins (jour et nuit).
+func _bruits(heros: Heros, delta: float) -> void:
+	var dort := etat == Etat.DORT and visible
+	if dort and not _sommeil.playing:
+		_sommeil.volume_db = Reglages.val("sons", "mitis_sommeil_db")
+		_sommeil.play(randf() * 9.0)
+	elif not dort and _sommeil.playing:
+		_sommeil.stop()
+	var bouge := _pos_bruits != Vector2.INF and global_position.distance_to(_pos_bruits) > 0.01
+	_pos_bruits = global_position
+	_prochain_frolement -= delta
+	if not bouge or _prochain_frolement > 0.0 or not visible or heros == null or etat in [Etat.CACHEE, Etat.DORT, Etat.AILLEURS, Etat.ABSENTE]:
+		return
+	if global_position.distance_to(heros.global_position) > Reglages.val("sons", "mitis_frolement_cases") * CASE:
+		return
+	for plante in get_tree().get_nodes_in_group("frissonnants"):
+		if plante.global_position.distance_to(global_position) < 10.0:
+			Sons.jouer_ici(_voix, "mitis_frolement")
+			_prochain_frolement = randf_range(Reglages.val("sons", "mitis_frolement_pause_min_s"), Reglages.val("sons", "mitis_frolement_pause_max_s"))
+			return
 
 
 ## Les indices de sa présence : empreintes sur les chemins, buissons qui tremblent la nuit, yeux qui clignent.
@@ -631,13 +664,16 @@ func _aller(nouvel_etat: Etat) -> void:
 			_minuteur = _r("recherche_s")
 		Etat.SIGNAL:
 			_minuteur = _r("signal_s")
+			Sons.jouer_ici(_voix, "mitis_souffle")
 		Etat.BOND:
 			_minuteur = _r("bond_s")
 			_a_touche = false
+			Sons.jouer_ici(_voix, "mitis_cri")
 		Etat.TOUCHEE:
 			_minuteur = DUREE_TOUCHEE
 		Etat.FUITE:
 			_minuteur = DUREE_FUITE
+			Sons.jouer_ici(_voix, "mitis_fuite")
 		Etat.RECULE:
 			_minuteur = randf_range(_r("recul_min_s"), _r("recul_max_s"))
 		Etat.AILLEURS:

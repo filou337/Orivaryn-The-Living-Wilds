@@ -26,6 +26,8 @@ tactiles, affichage, vibrations et nouvelle partie.
 | Taille de l'interface | Normale / Grande | Normale | les paramètres |
 | Horloge | Oui / Non | Oui | les paramètres |
 | Vibrations | Oui / Non (préparé : rien ne vibre encore, l'instinct s'en servira) | Oui | les paramètres |
+| Volume des effets | 100 / 75 / 50 / 25 / Coupé (pas, chocs, feu, cœur, Mitis) | 100 | les paramètres |
+| Volume de l'ambiance | 100 / 75 / 50 / 25 / Coupé (forêt, grotte ; plus tard la musique) — ajouté le 2026-12-14, fiche sons.md | 100 | les paramètres |
 | **Menu principal** | toucher deux fois (« Sûr ? Toucher encore ») ; ne sauvegarde pas (fiche menu_principal.md) | — | — |
 | **Reprendre** | ferme la fenêtre | — | — |
 

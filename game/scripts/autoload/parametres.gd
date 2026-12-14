@@ -18,6 +18,7 @@ const CHOIX := {
 	"horloge": [true, false],
 	"vibrations": [true, false],
 	"volume_effets": ["100", "75", "50", "25", "0"],   # en %, gardé en texte
+	"volume_ambiance": ["100", "75", "50", "25", "0"], # en % : ambiances (et plus tard la musique)
 	"tremblement": [true, false],
 }
 

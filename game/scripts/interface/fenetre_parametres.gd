@@ -11,7 +11,7 @@ const PAPIER := Color("F9F6EF")
 const SABLE := Color("E3CD8B")
 const ABRICOT := Color("F0BE86")
 const LARGEUR := 170
-const LIGNE := 11       # hauteur d'une ligne
+const LIGNE := 10       # hauteur d'une ligne (10 : les 15 lignes tiennent dans les 180 pixels de haut)
 const MARGE := 6
 const HAUT_TITRE := 14
 
@@ -27,6 +27,7 @@ const LIGNES := [
 	{"cle": "horloge", "nom": "Horloge"},
 	{"cle": "vibrations", "nom": "Vibrations"},
 	{"cle": "volume_effets", "nom": "Volume des effets"},
+	{"cle": "volume_ambiance", "nom": "Volume de l'ambiance"},
 	{"cle": "tremblement", "nom": "Tremblement écran"},
 	{"cle": "touches", "nom": "Touches", "bouton": true, "pc": true},
 	{"cle": "menu_principal", "nom": "Menu principal", "bouton": true, "jeu": true},

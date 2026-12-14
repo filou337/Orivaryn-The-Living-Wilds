@@ -90,7 +90,8 @@ func _battre(delta: float) -> void:
 		_prochain_battement = lerpf(_r("battement_lent_s"), _r("battement_rapide_s"), t)
 		_battement = 1.0
 		Parametres.vibrer(40)
-		# Le son du battement viendra ici quand on aura une source libre (CC0 / CC-BY).
+		# Le son : de plus en plus fort avec l'instinct (fiche docs/fiches/sons.md).
+		Sons.jouer("coeur", lerpf(Reglages.val("sons", "coeur_faible_db") - Reglages.val("sons", "coeur_db"), 0.0, t))
 
 
 ## Le voile : des bandes sombres le long des 4 bords, plus larges du côté de Mitis.

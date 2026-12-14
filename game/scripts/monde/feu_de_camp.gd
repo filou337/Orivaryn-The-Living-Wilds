@@ -31,6 +31,7 @@ var _lumiere: PointLight2D
 var _temps := 0.0
 var _particules: Array[Dictionary] = []   # étincelles (feu allumé) ou fumée (feu éteint) : { pos, age, vie }
 var _prochaine_particule := 0.0
+var _crepitement: AudioStreamPlayer2D   # le feu qui crépite (fiche docs/fiches/sons.md)
 
 
 func _ready() -> void:
@@ -51,6 +52,8 @@ func _ready() -> void:
 	_lumiere.color = ABRICOT
 	_lumiere.position = Vector2(0, -6)
 	add_child(_lumiere)
+	_crepitement = Sons.lecteur_2d(Reglages.val("sons", "feu_portee_cases"), "feu")
+	add_child(_crepitement)
 	var forme := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = Vector2(14, 6)
@@ -75,7 +78,18 @@ func _process(delta: float) -> void:
 	_lumiere.texture_scale = portee() * 2.0 / 64.0
 	_lumiere.energy = Temps.obscurite() * (0.9 + 0.1 * sin(_temps * 9.0))
 	_animer_particules(delta)
+	_crepiter()
 	queue_redraw()
+
+
+## Allumé : il crépite (moins fort quand il faiblit) ; éteint : silence.
+func _crepiter() -> void:
+	if not allume:
+		_crepitement.stop()
+		return
+	_crepitement.volume_db = Reglages.val("sons", "feu_db") + (Reglages.val("sons", "feu_faible_db") if _faiblit() else 0.0)
+	if not _crepitement.playing:
+		_crepitement.play(randf() * 7.0)   # chaque feu à un moment différent de la boucle
 
 
 ## Rayon (en pixels) de la lumière, du soin et de la protection : 0 si le feu est éteint.

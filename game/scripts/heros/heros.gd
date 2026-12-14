@@ -58,6 +58,7 @@ var _eau: Node2D                       # dessine l'eau sur ses pieds et les écl
 var _poussiere: Node2D                 # dessine les bouffées de poussière de la course, derrière le héros
 var _bouffees: Array[Dictionary] = []  # { "pos": position dans le monde, "age": secondes, "sens": ±1 }
 var _derniere_image := -1              # pour savoir quand la course passe à une nouvelle image
+var _image_pas := -1                   # dernière image où un pied a touché le sol (bruit de pas)
 # Dash (fiche docs/fiches/dash.md, réglages : section "dash" de reglages.json)
 var _dash_reste := 0.0                 # temps restant du dash en cours (0 : pas de dash)
 var _dash_direction := Vector2.ZERO
@@ -904,6 +905,40 @@ func _animer(entree: Vector2, bouge: bool, court: bool) -> void:
 		var arriere := -velocity.normalized() * 3.0
 		_bouffees.append({"pos": global_position + arriere, "age": 0.0, "sens": 1.0 if image == 0 else -1.0})
 	_derniere_image = image if nom.begins_with("course_") else -1
+	_bruit_de_pas(bouge, court)
+
+
+## Un bruit de pas chaque fois qu'un pied touche le sol : la 1re image de l'animation et celle du milieu
+## (la marche de face a 4 images, de profil 6, la course 6). Fiche docs/fiches/sons.md
+## Pas pendant la roulade, perché dans un arbre-refuge, ni dans la cabane.
+func _bruit_de_pas(bouge: bool, court: bool) -> void:
+	if not bouge or _roulade_reste > 0.0 or _refuge_etape != "" or _cabane != null:
+		_image_pas = -1
+		return
+	var image := _sprite_jour.frame
+	var nombre := _sprite_jour.sprite_frames.get_frame_count(_sprite_jour.animation)
+	if image != _image_pas and image % (nombre / 2) == 0:
+		Sons.jouer("pas_" + surface_sous(), Reglages.val("sons", "pas_course_db") if court else 0.0)
+	_image_pas = image
+
+
+## Le sol sous les pieds, pour le bruit des pas : "pierre" (grotte), "eau" (gué), "terre" (chemin ou berge),
+## sinon "herbe". Les berges ne sont pas une lettre de la carte (le sol les peint tout seul) : une case d'eau
+## juste à côté suffit.
+func surface_sous() -> String:
+	if zone == null:
+		return "herbe"
+	if zone.sous_terre():
+		return "pierre"
+	if dans_gue:
+		return "eau"
+	if zone.lettre(global_position) == ":":
+		return "terre"
+	for dx in [-1, 0, 1]:
+		for dy in [-1, 0, 1]:
+			if zone.lettre(global_position + Vector2(dx, dy) * 16.0) in Sol.EAUX:
+				return "terre"
+	return "herbe"
 
 
 ## Dash : appui sur la touche EN COURANT (Courir maintenu + déplacement), recharge finie,
