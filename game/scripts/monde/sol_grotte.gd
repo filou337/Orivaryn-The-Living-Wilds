@@ -28,8 +28,32 @@ var _carte: Array[String]
 var _entree := Vector2i(-100, -100)
 
 
-func construire(carte: Array[String]) -> void:
+## Montre le sol de cette zone, morceau par morceau (images gardées par CacheSol : dessinées une seule fois).
+func construire(nom_zone: String, carte: Array[String]) -> void:
+	var images := CacheSol.images(nom_zone, carte)
+	var i := 0
+	for my in range(0, carte.size(), MORCEAU):
+		for mx in range(0, carte[0].length(), MORCEAU):
+			var morceau := Sprite2D.new()
+			morceau.texture = ImageTexture.create_from_image(images[i])
+			morceau.centered = false
+			morceau.position = Vector2(mx * CASE, my * CASE)
+			add_child(morceau)
+			i += 1
+
+
+## Dessine les images des morceaux (de gauche à droite, puis de haut en bas). Peut tourner en arrière-plan
+## (voir CacheSol) : elle ne touche qu'à un SolGrotte de travail, jamais ajouté à la scène.
+static func dessiner(carte: Array[String]) -> Array[Image]:
+	var travail := SolGrotte.new()
+	var images := travail._composer(carte)
+	travail.free()
+	return images
+
+
+func _composer(carte: Array[String]) -> Array[Image]:
 	_carte = carte
+	var images: Array[Image] = []
 	var largeur := carte[0].length()
 	for y in carte.size():
 		var x := carte[y].find("E")
@@ -46,11 +70,8 @@ func construire(carte: Array[String]) -> void:
 						for px in CASE:
 							var p := Vector2i((mx + x) * CASE + px, (my + y) * CASE + py)
 							image.set_pixel(x * CASE + px, y * CASE + py, _couleur(mx + x, my + y, px, py, p))
-			var morceau := Sprite2D.new()
-			morceau.texture = ImageTexture.create_from_image(image)
-			morceau.centered = false
-			morceau.position = Vector2(mx * CASE, my * CASE)
-			add_child(morceau)
+			images.append(image)
+	return images
 
 
 func _couleur(x: int, y: int, px: int, py: int, p: Vector2i) -> Color:

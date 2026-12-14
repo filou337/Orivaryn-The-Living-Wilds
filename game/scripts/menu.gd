@@ -38,6 +38,8 @@ func _ready() -> void:
 	var zone := Zone.new()
 	zone.decor = true
 	add_child(zone)
+	for nom in Zone.ZONES:
+		CacheSol.preparer(nom)   # pendant qu'on regarde le menu, le sol des zones se dessine en arrière-plan
 	_lumiere = CanvasModulate.new()
 	_lumiere.add_to_group("lumiere_monde")
 	add_child(_lumiere)
@@ -53,6 +55,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	CacheSol.ranger()
 	var couleur := Color.WHITE.lerp(Principal.TEINTE_NUIT, Temps.facteur_nuit)
 	_lumiere.color = couleur.lerp(couleur * Principal.TEINTE_CHAUDE, Temps.chaleur * 0.7)
 	_confirmer = maxf(_confirmer - delta, 0.0)
@@ -178,3 +181,8 @@ func _dessiner_lucioles(zone: Rect2) -> void:
 		var point := Vector2(x, y).round()
 		_interface.draw_rect(Rect2(point - Vector2(1, 1), Vector2(3, 3)), Color(LUMIERE, 0.25 * eclat * force))   # halo
 		_interface.draw_rect(Rect2(point, Vector2.ONE), Color(SABLE.lerp(LUMIERE, 0.5), eclat * force))
+
+
+## En quittant la scène (ou le jeu) : on attend les dessins du sol encore en cours (voir CacheSol).
+func _exit_tree() -> void:
+	CacheSol.attendre_tout()

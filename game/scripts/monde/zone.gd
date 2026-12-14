@@ -60,11 +60,11 @@ func _ready() -> void:
 		Temps.sous_terre = sous_terre()
 	if sous_terre():
 		var sol_grotte := SolGrotte.new()
-		sol_grotte.construire(carte)
+		sol_grotte.construire(nom, carte)
 		add_child(sol_grotte)
 	else:
 		var sol := Sol.new()
-		sol.construire(carte)
+		sol.construire(nom, carte)
 		add_child(sol)
 		var riviere := Riviere.new()
 		riviere.zone = self
@@ -722,11 +722,18 @@ func _preparer_chemins() -> void:
 
 
 func _lire_carte() -> void:
-	var texte := FileAccess.get_file_as_string(ZONES[nom].carte)
+	carte = lire_carte(nom)
+
+
+## Les lignes de la carte d'une zone (fichier texte de game/data/), sans les commentaires.
+static func lire_carte(nom_zone: String) -> Array[String]:
+	var lignes: Array[String] = []
+	var texte := FileAccess.get_file_as_string(ZONES[nom_zone].carte)
 	for ligne in texte.split("\n"):
 		# Commentaire : « # » suivi d'une espace (les lignes de roche de la grotte, elles, commencent par « # »).
 		if ligne.strip_edges() != "" and not ligne.begins_with("# "):
-			carte.append(ligne.strip_edges())
+			lignes.append(ligne.strip_edges())
+	return lignes
 
 
 ## Un arbre ; « coupable » : la hache peut l'abattre (pas ceux du bord de la carte). Fiche docs/fiches/hache.md

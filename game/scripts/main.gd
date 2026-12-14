@@ -24,6 +24,8 @@ var _place_reprise = null  # la place du héros lue dans une reprise (sinon null
 func _ready() -> void:
 	EtatJoueur.en_jeu = true
 	_zone = _creer_zone(_lire_partie(), null)
+	for nom in Zone.ZONES:
+		CacheSol.preparer(nom)   # le sol des autres zones se dessine en arrière-plan : passages sans attente
 	# CanvasModulate teinte tout le monde (mais pas l'interface, qui est sur un autre calque).
 	_lumiere = CanvasModulate.new()
 	_lumiere.add_to_group("lumiere_monde")   # Mitis s'en sert pour que ses yeux brillent la nuit
@@ -176,9 +178,15 @@ func _basculer_fantome() -> void:
 
 
 func _process(_delta: float) -> void:
+	CacheSol.ranger()
 	if Temps.sous_terre:
 		_lumiere.color = TEINTE_GROTTE
 		return
 	var couleur := Color.WHITE.lerp(TEINTE_NUIT, Temps.facteur_nuit)
 	couleur = couleur.lerp(couleur * TEINTE_CHAUDE, Temps.chaleur * 0.7)
 	_lumiere.color = couleur
+
+
+## En quittant la scène (ou le jeu) : on attend les dessins du sol encore en cours (voir CacheSol).
+func _exit_tree() -> void:
+	CacheSol.attendre_tout()

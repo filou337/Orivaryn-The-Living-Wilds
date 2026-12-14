@@ -30,7 +30,22 @@ var _densite: Array = []  # densité d'arbres de chaque case, de 0 (clairière) 
 var _textures := {}       # nom → Image
 
 
-func construire(carte: Array[String]) -> void:
+## Montre le sol de cette zone (images gardées par CacheSol : dessinées une seule fois).
+func construire(nom_zone: String, carte: Array[String]) -> void:
+	texture = ImageTexture.create_from_image(CacheSol.images(nom_zone, carte)[0])
+	centered = false
+
+
+## Dessine l'image du sol (une seule image pour toute la zone). Peut tourner en arrière-plan (voir CacheSol) :
+## elle ne touche qu'à un Sol de travail, jamais ajouté à la scène.
+static func dessiner(carte: Array[String]) -> Array[Image]:
+	var travail := Sol.new()
+	var image := travail._composer(carte)
+	travail.free()
+	return [image]
+
+
+func _composer(carte: Array[String]) -> Image:
 	_carte = carte
 	for nom in ["herbe_1", "herbe_2", "herbe_3", "herbe_4", "sous_bois_1", "sous_bois_2", "sous_bois_3",
 			"terre_1", "terre_2", "terre_3", "touffe_1", "touffe_2", "fleur_mauve", "fleur_sable",
@@ -51,8 +66,7 @@ func construire(carte: Array[String]) -> void:
 	for y in carte.size():
 		for x in largeur:
 			_poser_details(image, x, y)
-	texture = ImageTexture.create_from_image(image)
-	centered = false
+	return image
 
 
 ## Nombre d'arbres dans les 5 × 5 cases autour → densité de 0 à 1.
