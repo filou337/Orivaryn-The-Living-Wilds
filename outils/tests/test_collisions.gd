@@ -1,0 +1,43 @@
+extends SceneTree
+## Teste que la carte des animaux (Zone.est_praticable) et les collisions du décor disent la même chose :
+## sur chaque case « libre » de la Lisière, les pieds du héros (10 × 5) posés au milieu, puis en bas de la case,
+## ne touchent aucun décor solide.
+## (Le contraire n'est pas exigé : le héros peut se tenir sur la case d'un arbre, seul le tronc bloque.)
+var f := 0
+
+func _initialize():
+	change_scene_to_file("res://scenes/main.tscn")
+
+func _process(_d) -> bool:
+	f += 1
+	if f < 10:
+		return false
+	var h = get_first_node_in_group("heros")
+	var z = h.zone
+	var forme := RectangleShape2D.new()
+	forme.size = Vector2(10, 5)
+	var requete := PhysicsShapeQueryParameters2D.new()
+	requete.shape = forme
+	var espace = z.get_world_2d().direct_space_state
+	var fautes := []
+	for y in z.carte.size():
+		for x in z.largeur():
+			var centre := Vector2(x * 16 + 8, y * 16 + 8)
+			if not z.est_praticable(centre):
+				continue
+			var bloque := ""
+			for pieds in [centre, centre + Vector2(0, 6)]:
+				requete.transform = Transform2D(0.0, pieds - Vector2(0, 2.5))
+				for trouve in espace.intersect_shape(requete):
+					var c = trouve.collider
+					var nom: String = "mur" if c.get_script() == null else c.get_script().get_global_name()
+					if c is StaticBody2D and not nom in ["Cerf", "Ours"]:   # le décor ; pas les bêtes ni le héros
+						bloque = nom
+			if bloque != "":
+				fautes.append("%d,%d (%s)" % [x, y, bloque])
+	if fautes.is_empty():
+		print("OK collisions : carte et décor d'accord")
+	else:
+		push_error("SCRIPT ERROR: cases libres pour la carte mais bloquées : " + ", ".join(fautes))
+	quit()
+	return true

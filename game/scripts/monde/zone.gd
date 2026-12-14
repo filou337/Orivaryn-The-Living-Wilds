@@ -466,8 +466,15 @@ func lettre(position_px: Vector2) -> String:
 
 ## Un animal peut-il aller là ? (ni eau, ni gué, ni arbre, ni rocher, ni bûche, ni bord)
 func est_praticable(position_px: Vector2) -> bool:
-	if lettre(position_px - Vector2(CASE, 0)) in ["=", "&"]:
-		return false  # moitié droite d'une bûche
+	var gauche := position_px - Vector2(CASE, 0)
+	if lettre(gauche) in ["=", "&"] or lettre(gauche) == "G" and not _liberees.has(case_de(gauche)):
+		return false  # moitié droite d'une bûche ou d'un gros rocher pas encore cassé
+	var case := case_de(position_px)
+	if case.y == 1 and not sous_terre():
+		return false  # la rangée du haut : les troncs des arbres du bord y sont plantés
+	if not sous_terre() and _case_entree.x >= 0 and case != _case_entree and \
+			absi(case.x - _case_entree.x) <= 1 and case.y - _case_entree.y in [-1, 0]:
+		return false  # l'amas rocheux de l'entrée de la Gueule (3 × 2 cases, l'ouverture en bas au milieu)
 	if _poses.has(case_de(position_px)):
 		return false  # un établi ou un feu posé par le joueur
 	if is_instance_valid(cabane) and cabane.bloque() and cabane.couvre(case_de(position_px)):
@@ -621,6 +628,9 @@ func liberer(case: Vector2i) -> void:
 	_liberees[case] = true
 	if _chemins:
 		_chemins.set_point_solid(case, false)
+		var droite := case + Vector2i(1, 0)   # la moitié droite d'un gros rocher se libère avec lui
+		if _chemins.is_in_boundsv(droite):
+			_chemins.set_point_solid(droite, not praticable_mitis(pied_de(droite) - Vector2(0, 6)))
 
 
 ## Une marque au sol (« trou », « tas_terre ») qui s'en va après ce nombre de jours.

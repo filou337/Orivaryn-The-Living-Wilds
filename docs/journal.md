@@ -145,3 +145,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-14 : beta-test n°1 (cartes complètes, planches d'animation, sonde des collisions, suivi des animaux, relecture) : rapport docs/beta_test/2026-12-14.md ; idées du porteur (creuser, nager, grand monde, grottes) dans plus-tard.md.
 - 2026-12-14 : sac, le clic choisit et le survol entoure (bug de Fabriquer, beta-test n°1 point 1) ; les tests partent d'une partie neuve ; test_sac_clic (b883e42).
 - 2026-12-14 : cliquer ou toucher un objet à portée = Action dessus (fiche clic_objets.md validée ; « Trop loin » ; beta-test n°1 point 2) ; test_clic_objets (06c3be3).
+- 2026-12-14 : collisions, la carte des animaux suit le décor (moitié droite du gros rocher, amas de l'entrée de la Gueule, rangée du haut ; beta-test n°1 point 3) ; test_collisions, test_outils vérifie le gros rocher cassé.

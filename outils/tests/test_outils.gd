@@ -66,6 +66,10 @@ func _process(_d) -> bool:
 		coups(8, dt)
 		if dt == 380:
 			print("2. gros : cassé ", gros.casse, "  ", compte())
+			# ses 2 cases du bas (la lettre G et sa voisine de droite) redeviennent praticables
+			for dx in [-8, 8]:
+				if gros.casse and not z.est_praticable(gros.position + Vector2(dx, -4)):
+					push_error("SCRIPT ERROR: gros rocher cassé, case pas libérée (décalage %d)" % dx)
 			suivante(); return false
 	# 3. Silex : pioche → rien ; pic → 1 par coup, 3 au plus ; se reforme en 2 jours.
 	if etape == 3:
