@@ -17,3 +17,6 @@ Thumbs.db
 
 # Python
 __pycache__/
+
+# graphify (graphe du projet, propre à chaque machine)
+graphify-out/

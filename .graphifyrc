@@ -1,0 +1,2 @@
+# graphify ne connaît pas GDScript : les scripts du jeu (.gd) sont lus comme du texte (extraction par le modèle).
+language.gd=.txt

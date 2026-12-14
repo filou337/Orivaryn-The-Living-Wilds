@@ -1,0 +1,6 @@
+# Images et sons : pas dans le graphe (un passage du modèle par fichier, pour rien d'utile).
+*.png
+*.gif
+*.ogg
+*.wav
+*.aseprite

@@ -10,6 +10,10 @@ Cadrage complet : `docs/etude/Orivaryn_etude_faisabilite_v0.4.pdf`, `docs/vision
 - Répondre et commenter **en français**.
 - **Expliquer** chaque morceau de code ajouté, simplement : le porteur doit pouvoir le comprendre et le modifier.
 - Code **simple** avant tout : pas d'abstraction prématurée, pas de plugin sans raison.
+- **Mode ponytail** à chaque session (skill `ponytail`, niveau full) : le plus petit changement qui résout tout le
+  problème (réutiliser l'existant, rien « pour plus tard ») ; finir chaque réponse en une ou deux lignes sur ce qui a
+  été laissé de côté ou pas vérifié, et les risques. Il ne passe jamais avant les règles de ce fichier (fiche validée,
+  explications, tests).
 - Une tâche par session (voir `docs/kanban.md`). Toute idée hors périmètre va dans `docs/plus-tard.md`.
 - Après une session utile, ajouter une ligne dans `docs/journal.md` et cocher `docs/checklist.txt` (date, commit, compteurs).
 - **Rien n'est créé sans fiche validée.** Avant de dessiner ou de coder un personnage, une créature, un animal,
@@ -65,3 +69,18 @@ outils/tests/   tests automatiques (scripts Godot) : outils/tests/lancer_tests.s
 ## Licences
 
 Toute ressource externe : uniquement CC0, CC-BY ou OFL, notée dans `audio/CREDITS.md` **au moment de l'ajout**.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- Orivaryn : graphify ne connaît pas GDScript (`.graphifyrc` lui fait lire les `.gd` comme du texte, `.graphifyignore`
+  écarte images et sons). `graphify update .` ne met donc à jour que les outils Python ; pour les `.gd` et les fiches,
+  c'est `/graphify . --update` (passe par le modèle, coûte des tokens) : seulement quand le porteur le demande.
+  Le graphe peut donc être en retard sur le code : en cas de doute, le code fait foi.
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
