@@ -15,7 +15,7 @@ Une seule tâche par session, choisie la veille.
 **Semaine 1**
 - [ ] Retoucher les bases du héros (face, dos) dans LibreSprite
 - [ ] Réécrire `docs/vision.md` avec tes mots
-- [ ] Vérifier le nom « Clairsève » (INPI, EUIPO, Steam, itch.io)
+- [ ] Vérifier le nom « Clairsève » : web, Steam, itch.io faits (rien trouvé) ; reste les registres de marques à la main (INPI, TMview, EUIPO)
 - [ ] Suivre un tutoriel Godot de base avec Claude
 
 **Semaine 2**

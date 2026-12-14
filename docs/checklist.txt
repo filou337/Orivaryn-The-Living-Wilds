@@ -202,6 +202,8 @@ RÉSUMÉ
   [ ] Retoucher les bases du héros (face, dos) dans LibreSprite
   [ ] Réécrire docs/vision.md avec tes mots
   [ ] Vérifier le nom « Clairsève » (INPI, EUIPO, Steam, itch.io) : aucun jeu trouvé sur le web le 2026-12-14
+        Web, Steam, itch.io : rien de ce nom (2026-12-14, 2e recherche). Registres de marques : à faire à la main dans
+        un navigateur (data.inpi.fr, tmdn.org/tmview, euipo.europa.eu/eSearch ; chercher « clairseve », classes 9 et 41).
   [ ] Suivre un tutoriel Godot de base avec Claude
   [ ] Installer l'APK (builds/android/clairseve_debug.apk) sur ton téléphone, tester le tactile
   [ ] Vérifier la sauvegarde sur téléphone (feu, fermer l'appli, rouvrir ; un appel ou une autre appli pendant le jeu)
