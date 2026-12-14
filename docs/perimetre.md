@@ -17,7 +17,7 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 - Vue de dessus **en 3/4** (comme Eastward), héros en 4 directions.
 - Un biome : **forêt de lisière, ruines anciennes et grottes**.
 - Cycle jour/nuit ; les cheveux du héros changent de couleur (encre le jour, brun kraft la nuit).
-- Vie, faim, soif + instinct (gardé pour les animaux dangereux : fiche à faire).
+- Vie, faim, soif + instinct (gardé pour les loups et l'ours qui menacent : docs/fiches/instinct.md).
 - **Plus de créature cachée** (décidé le 2026-12-14 : Mitis est retirée). Le jeu repose sur la survie,
   l'exploration, une intrigue écrite avec soin, peut-être des énigmes, les jeux d'ombre et de lumière, le contact
   avec la nature (sons des animaux, des végétaux, du temps qu'il fait) et des épreuves. Intrigue, épreuves et
