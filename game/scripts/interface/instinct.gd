@@ -54,6 +54,8 @@ func _calculer(delta: float) -> void:
 	var plus_proche := INF
 	var signal_en_cours := false
 	for mitis in get_tree().get_nodes_in_group("mitis"):
+		if mitis.etat == Mitis.Etat.AILLEURS:
+			continue   # elle est dans l'autre zone (la Gueule le jour, dehors la nuit)
 		var distance: float = heros.global_position.distance_to(mitis.global_position)
 		if mitis.en_signal:
 			signal_en_cours = true

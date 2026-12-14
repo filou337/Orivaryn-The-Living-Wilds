@@ -464,7 +464,7 @@ func _rayon_feu(heros: Heros) -> float:
 
 func _mitis_la_plus_proche() -> Node2D:
 	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if mitis.etat != Mitis.Etat.ABSENTE and mitis.global_position.distance_to(global_position) < _r("mitis_cases") * CASE:
+		if mitis.presente() and mitis.global_position.distance_to(global_position) < _r("mitis_cases") * CASE:
 			return mitis
 	return null
 
@@ -475,7 +475,7 @@ func _mitis_proche() -> bool:
 
 func _mitis_proche_du_coin() -> bool:
 	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if mitis.etat != Mitis.Etat.ABSENTE and mitis.global_position.distance_to(_coin) < _r("mitis_cases") * CASE:
+		if mitis.presente() and mitis.global_position.distance_to(_coin) < _r("mitis_cases") * CASE:
 			return true
 	return false
 

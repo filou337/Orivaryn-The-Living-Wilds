@@ -233,7 +233,38 @@ def poses_face_dos():
     return p
 
 
-ANIMATIONS = ("tapie", "rode", "signal", "bond", "touchee")
+# ---------------------------------------------------------------- Mitis endormie (fiche docs/fiches/gueule.md)
+def endormie(souffle=0):
+    """Couchée, roulée en boule, yeux fermés (case 32 × 24) : le corps rond, la queue enroulée devant, la tête
+    posée sur les pattes avant, à droite ; les pointes du dos couchées. souffle : 0 ou 1 (le dos se soulève
+    d'un pixel). La même image sert pour les trois directions (on la voit d'en haut, roulée)."""
+    c = Calque()
+    oy = Calque()
+    cy = 18.0 - souffle * 0.5
+    # La queue : elle fait le tour par-devant, sous le corps, et finit vers la tête.
+    for i in range(16):
+        t = i / 15
+        c.point(6 + t * 16, 21.2 - math.sin(t * math.pi) * 0.8, ECORCE)
+    # Le corps, rond et aplati ; le dos éclairé.
+    c.ellipse(14.5, cy, 8.5, 3.6 + souffle * 0.4, ECORCE, haut=TAUPE)
+    # La mousse et les petites feuilles sur le dos.
+    for x, dy, couleur in ((9, -2.6, MOUSSE), (12, -3.4, TENDRE), (15, -3.6, MOUSSE), (18, -3.2, TENDRE)):
+        c.point(x, cy + dy, couleur)
+    # Les pointes du dos, couchées vers l'arrière (un pixel au-dessus du dos, décalé).
+    for x in (8, 10, 12, 14, 16, 18):
+        c.point(x - 0.5, cy - 3.6 - souffle * 0.4 - (0.5 if 11 <= x <= 16 else 0), NUIT)
+    # Une patte avant repliée, griffes couleur os, sous la tête.
+    c.trait(20, 20.5, 24, 20.5, ECORCE, 1)
+    c.point(25, 20.5, OS)
+    # La tête posée à droite, la crinière en boule, le museau sur la patte ; pas d'yeux (fermés).
+    c.ellipse(23.5, 18.2, 3.3, 2.6, NUIT, haut=PROFOND)
+    for dx in (-1.5, 0, 1.5):
+        c.point(23.5 + dx, 21, NUIT)
+    c.point(26.8, 19.5, ECORCE)
+    return c.image(), oy
+
+
+ANIMATIONS = ("tapie", "rode", "signal", "bond", "touchee", "dort")
 
 
 def toutes_les_images():
@@ -241,6 +272,10 @@ def toutes_les_images():
     resultat = {}
     pp, pf = poses_profil(), poses_face_dos()
     for nom in ANIMATIONS:
+        if nom == "dort":
+            for direction in ("cote", "bas", "haut"):
+                resultat[(nom, direction)] = [endormie(0), endormie(1)]
+            continue
         resultat[(nom, "cote")] = [profil(**pose) for pose in pp[nom]]
         resultat[(nom, "bas")] = [face_dos(False, **pose) for pose in pf[nom]]
         resultat[(nom, "haut")] = [face_dos(True, **pose) for pose in pf[nom]]
@@ -315,24 +350,24 @@ def main():
             shutil.copy(os.path.join(SORTIE, nom), os.path.join(JEU, nom))
     # Aperçu : 3 colonnes de directions (côté, face, dos), une ligne par animation, puis l'oiseau et la nuit.
     largeur_bloc = (L + 1) * 4 + 6
-    apercu = Image.new("RGBA", (largeur_bloc * 3, (HT + 2) * 7), H("5D7052"))
+    apercu = Image.new("RGBA", (largeur_bloc * 3, (HT + 2) * 8), H("5D7052"))
     for b, direction in enumerate(("cote", "bas", "haut")):
         for y, nom in enumerate(ANIMATIONS):
             for x, (c, yx) in enumerate(toutes[(nom, direction)]):
                 apercu.alpha_composite(fusion(c, yx), (b * largeur_bloc + x * (L + 1), y * (HT + 2)))
     for x, p in enumerate(oiseaux):
-        apercu.alpha_composite(fusion(*oiseaux[p]), (x * 12 + 2, 5 * (HT + 2) + 4))
+        apercu.alpha_composite(fusion(*oiseaux[p]), (x * 12 + 2, 6 * (HT + 2) + 4))
     for b, direction in enumerate(("cote", "bas", "haut")):
         scene = fusion(*toutes[("rode", direction)][0])
         perche = fusion(*oiseaux["perche"])
         scene.alpha_composite(perche, (10, 2) if direction == "cote" else (12, 2))
-        apercu.alpha_composite(scene, (b * largeur_bloc + 70, 5 * (HT + 2)))
+        apercu.alpha_composite(scene, (b * largeur_bloc + 70, 6 * (HT + 2)))
         heros = Image.open(os.path.join(RACINE, "art", "export", "personnages", "heros", "jour", "heros_repos_bas.png")).convert("RGBA")
-        apercu.alpha_composite(heros, (b * largeur_bloc + 104, 5 * (HT + 2) + 5))
+        apercu.alpha_composite(heros, (b * largeur_bloc + 104, 6 * (HT + 2) + 5))
     nuit = Image.new("RGBA", (largeur_bloc * 3, HT + 2), H("233026"))
     for b, direction in enumerate(("cote", "bas", "haut")):
         nuit.alpha_composite(fusion(*toutes[("tapie", direction)][0]), (b * largeur_bloc, 1))
-    apercu.alpha_composite(nuit, (0, 6 * (HT + 2)))
+    apercu.alpha_composite(nuit, (0, 7 * (HT + 2)))
     apercu.resize((apercu.width * 5, apercu.height * 5), Image.NEAREST).save(os.path.join(SORTIE, "apercu_mitis.png"))
 
 

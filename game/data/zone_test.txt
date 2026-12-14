@@ -13,7 +13,7 @@
 #   W  tanière d'une meute de loups (2 ou 3, fiche docs/fiches/loup.md)
 #   U  coin d'un ours brun (fiche docs/fiches/ours.md)
 #   m  muret de l'ancien enclos (bloque)    Y  troupeau de moutons, dans l'enclos (fiche docs/fiches/mouton.md)
-#   M  cachette de Mitis (la créature cachée)
+#   (Mitis n'a plus de cachette dehors : la nuit, elle rôde autour de l'entrée E de la Gueule ; le jour, elle dort dans la Gueule)
 #   A  arbre-refuge (on y grimpe pour échapper à Mitis)
 #   E  entrée de la Gueule (la case de l'ouverture ; l'amas rocheux prend aussi la case de gauche,
 #      celle de droite et les 3 du dessus : laisser ces 5 cases en herbe « . »). Fiche docs/fiches/passage_grotte.md
@@ -27,7 +27,7 @@ T..t.....hh..........X.....T..n~~..P...P
 T...c.....t.....O....=.......r~~~r.R...P
 T....T........G...R........P.r~~~......P
 T.........F.@......b..........~o~S.....P
-T..R.....c..............p...Tr~~~...u.MP
+T..R.....c..............p...Tr~~~...u..P
 T......t......u..L..A....X....r~~~p....P
 T........A..B...c......b.O....s~~~..P..P
 T..L..:::::::::::::::::::::::::ggg::::.P

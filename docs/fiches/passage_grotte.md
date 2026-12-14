@@ -43,10 +43,6 @@ avec tout ce qu'il porte ; il ressort de la même façon, en marchant vers la lu
 - Une ancienne sauvegarde (une seule zone) se relit comme « la surface ».
 
 ## Mitis et les deux zones
-> En attendant l'étape 4 de gueule.md (Mitis dans la Gueule), elle garde une cachette de surface provisoire,
-> au sud-est de l'entrée (`M`, à 4 cases de l'arrivée : hors de portée d'écoute quand on sort en marchant ;
-> loin des loups et du foyer du sud-est).
-
 - **Une seule Mitis** pour la Lisière et la Gueule.
 - **Le jour** : elle est dans la Gueule (fiche gueule.md). Il n'y a plus de Mitis à la surface le jour.
 - **Au crépuscule**, elle sort ; **à l'aube**, elle rentre. Si le héros est dans la grotte à ce moment-là, elle

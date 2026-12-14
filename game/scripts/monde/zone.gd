@@ -166,6 +166,10 @@ func _ready() -> void:
 				"O":
 					points_oiseaux.append(pied)
 				"M":
+					# La couche de Mitis, au fond de la Gueule : elle y dort le jour (fiche docs/fiches/gueule.md).
+					var couche := CoucheMitis.new()
+					couche.position = pied - Vector2(0, 2)
+					_sol.add_child(couche)
 					var mitis := Mitis.new()
 					mitis.zone = self
 					_placer(mitis, pied)
@@ -199,6 +203,12 @@ func _ready() -> void:
 		var groupe := GroupeOiseaux.new()
 		groupe.zone = self
 		_monde.add_child(groupe)
+	if not sous_terre() and _case_entree.x >= 0:
+		# Dehors, Mitis n'a plus de cachette : la nuit, elle rôde autour de l'entrée de la Gueule
+		# (fiche docs/fiches/passage_grotte.md). Elle part de la case devant l'ouverture.
+		var mitis := Mitis.new()
+		mitis.zone = self
+		_placer(mitis, point_d_arrivee())
 	if depart == Vector2(taille() / 2) and _case_entree.x >= 0:
 		depart = point_d_arrivee()   # pas de « @ » (la grotte) : on part de devant l'entrée
 

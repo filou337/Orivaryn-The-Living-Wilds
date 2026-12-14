@@ -99,11 +99,18 @@ func _passer(vers: String) -> void:
 	if _en_passage or not EtatJoueur.en_vie:
 		return
 	_en_passage = true
+	# La nuit, si Mitis le poursuit tout près de l'ouverture, elle le suivra (fiche docs/fiches/passage_grotte.md).
+	var mitis := get_tree().get_first_node_in_group("mitis") as Mitis
+	var suivi := mitis != null and mitis.suit_le_heros()
 	_zone.process_mode = Node.PROCESS_MODE_DISABLED
 	var fondu := create_tween()
 	fondu.tween_property(_voile, "color:a", 1.0, FONDU_PASSAGE_S)
 	fondu.tween_callback(func():
 		_changer_zone(vers, "entree")
+		if suivi:
+			var la_suivante := get_tree().get_first_node_in_group("mitis") as Mitis
+			if la_suivante:
+				la_suivante.arriver_derriere()   # elle arrive par l'ouverture, 2 à 3 s après lui
 		_zone.process_mode = Node.PROCESS_MODE_DISABLED)
 	fondu.tween_property(_voile, "color:a", 0.0, FONDU_PASSAGE_S)
 	fondu.tween_callback(func():

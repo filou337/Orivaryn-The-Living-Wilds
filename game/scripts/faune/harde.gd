@@ -308,6 +308,6 @@ func _centre() -> Vector2:
 func _mitis_proche() -> Node2D:
 	for mitis in get_tree().get_nodes_in_group("mitis"):
 		# Même tapie et invisible pour le joueur, ils la sentent (sauf si elle est partie loin).
-		if mitis.etat != Mitis.Etat.ABSENTE and _distance(mitis.global_position) < _r("mitis_cases") * 16.0:
+		if mitis.presente() and _distance(mitis.global_position) < _r("mitis_cases") * 16.0:
 			return mitis
 	return null

@@ -511,6 +511,6 @@ func _centre_meute() -> Vector2:
 
 func _mitis_proche() -> bool:
 	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if mitis.etat != Mitis.Etat.ABSENTE and _distance(mitis.global_position) < _r("mitis_cases") * 16.0:
+		if mitis.presente() and _distance(mitis.global_position) < _r("mitis_cases") * 16.0:
 			return true
 	return false

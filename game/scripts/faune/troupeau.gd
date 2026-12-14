@@ -271,7 +271,7 @@ func _predateur_proche() -> bool:
 				and ours.global_position.distance_to(centre) < portee:
 			return true
 	for mitis in get_tree().get_nodes_in_group("mitis"):
-		if mitis.etat != Mitis.Etat.ABSENTE and mitis.global_position.distance_to(centre) < portee:
+		if mitis.presente() and mitis.global_position.distance_to(centre) < portee:
 			return true
 	return false
 

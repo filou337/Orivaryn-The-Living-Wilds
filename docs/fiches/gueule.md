@@ -95,3 +95,8 @@ Aucune.
 - 2026-12-14 (étape 3) : le luisant rend toujours malade et ne nourrit pas, cru ou grillé (2 luisants → 1 luisant
   grillé, toujours toxique) ; 2 pieds-pâles grillés → 1 « champignons grillés », comme à la surface ; on en cueille
   2 par touffe ; l'eau d'un bassin est propre, bue directement ou mise en gourde (la gourde compte comme bouillie).
+- 2026-12-14 (étape 4) : en traversant la grotte au crépuscule ou à l'aube, si elle entend le héros, elle le chasse
+  (comme la nuit), puis reprend sa route ; la nuit, si elle a suivi le héros dans la grotte et perd sa trace, elle
+  ressort rôder dehors ; elle suit le héros qui ressort de la grotte la nuit seulement (même règle : 6 cases, 2 à 3 s
+  après lui) : le jour, sortir de la grotte la sème ; pendant qu'elle dort, son oiseau dort aussi (seul le bruit la
+  réveille).

@@ -1,11 +1,20 @@
 class_name Mitis
 extends Node2D
-## Mitis, la créature cachée (version simple). Fiches : docs/fiches/mitis.md, mitis_apparence.md, mitis_chiffres.md
+## Mitis, la créature cachée (version simple). Fiches : docs/fiches/mitis.md, mitis_apparence.md, mitis_chiffres.md,
+## et pour les deux zones : gueule.md et passage_grotte.md.
 ## Réglages : sections "mitis" de reglages.json, "degats_mitis" de difficulte.json.
 ##
+## Une seule Mitis pour la Lisière et la Gueule : chaque zone a son nœud Mitis, mais elle n'est « là » que dans une
+## zone à la fois. Le jour, sa place est dans la Gueule (elle dort dans sa couche, au fond) ; la nuit, dehors (elle
+## rôde autour de l'entrée de la Gueule, qui lui sert de cachette). Au crépuscule elle sort, à l'aube elle rentre :
+## si le héros est là, il la voit traverser. La nuit, si elle le poursuit quand il passe l'ouverture, elle le suit.
+##
 ## Machine à états (un seul état à la fois) :
-##   CACHEE   le jour : tapie dans sa cachette ; elle peut quand même bondir si on s'approche en faisant du bruit
-##   RODE     la nuit : marche lentement autour de sa cachette, en écoutant
+##   CACHEE   tapie à sa place (n'est plus utilisé par le jeu lui-même ; gardé pour les outils de test)
+##   DORT     le jour, dans sa couche de la Gueule ; un bruit vif (courir, dasher, frapper, récolter) la réveille
+##   AILLEURS elle est dans l'autre zone : invisible ici, sans effet ; elle arrive par l'ouverture le moment venu
+##   RODE     elle marche en écoutant : la nuit dehors, autour de l'entrée ; sinon, elle va à sa place
+##            (sa couche le jour, l'ouverture pour changer de zone)
 ##   APPROCHE elle a entendu le héros : elle va en silence là où elle l'a entendu
 ##   CHERCHE  elle est arrivée, n'entend plus rien : elle attend un peu, puis repart rôder (perd la trace)
 ##   SIGNAL   le héros est tout près : 0,5 s de signal (pointes dressées, yeux), l'instinct est au maximum
@@ -21,14 +30,14 @@ extends Node2D
 ## (elle cherche, puis repart rôder) et ignore le héros pendant renonce_s.
 ## Le groupe "mitis" et les variables `repere` / `en_signal` sont lus par l'instinct (instinct.gd).
 
-enum Etat { CACHEE, RODE, APPROCHE, CHERCHE, SIGNAL, BOND, TOUCHEE, FUITE, ABSENTE, RECULE }
+enum Etat { CACHEE, RODE, APPROCHE, CHERCHE, SIGNAL, BOND, TOUCHEE, FUITE, ABSENTE, RECULE, DORT, AILLEURS }
 
 const ENCRE := Color("2A2620")
 ## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
 const matiere := "mitis"
 const CASE := 16.0
 ## Animations : nom → durée d'une image (s). "fuit" n'a pas d'images à elle : c'est "rode", joué 3 fois plus vite.
-const ANIMATIONS := {"tapie": 0.5, "rode": 0.18, "signal": 0.12, "bond": 0.12, "touchee": 0.3}
+const ANIMATIONS := {"tapie": 0.5, "rode": 0.18, "signal": 0.12, "bond": 0.12, "touchee": 0.3, "dort": 0.9}
 const VITESSE_ANIM_FUITE := 3.0
 const RAYON_RODE := 8.0 * CASE     # elle rôde à moins de 8 cases de sa cachette
 const DUREE_FUITE := 1.5
@@ -39,7 +48,7 @@ var zone: Zone
 var etat := Etat.CACHEE
 var repere := false       # elle sait où est le héros (elle l'entend en ce moment)
 var en_signal := false    # elle va bondir
-var cachette := Vector2.ZERO
+var cachette := Vector2.ZERO     # dehors : devant l'entrée de la Gueule ; dans la Gueule : sa couche
 var test_reste := 0.0     # > 0 : outil de test F8, elle se comporte comme la nuit pendant ce temps
 
 var _minuteur := 0.0
@@ -74,6 +83,8 @@ var _corps: AnimatedSprite2D
 var _yeux: AnimatedSprite2D       # les yeux, à part : ils brillent la nuit (voir _process)
 var _oiseau: OiseauMitis          # perché sur son dos (son rôle dépend de la difficulté)
 var rayon_frappe := 14.0           # son corps est large : le coup l'atteint un peu plus loin
+var _arrivee_reste := 0.0          # > 0 : elle a suivi le héros, elle arrive par l'ouverture dans ce temps-là
+var _a_placer := false             # créée la nuit dehors : on la met loin du héros dès qu'il est là
 
 
 func _ready() -> void:
@@ -87,7 +98,7 @@ func _ready() -> void:
 	_oiseau = OiseauMitis.new()
 	_oiseau.mitis = self
 	add_child(_oiseau)   # ajouté après : dessiné par-dessus elle
-	_aller(Etat.CACHEE)
+	_reprendre()
 
 
 func _r(cle: String) -> float:
@@ -98,13 +109,76 @@ func _est_nuit() -> bool:
 	return Temps.facteur_nuit > 0.5 or test_reste > 0.0
 
 
+## Sa place est-elle dans cette zone, à cette heure ? Le jour dans la Gueule, la nuit dehors.
+func _sa_place_est_ici() -> bool:
+	return zone.sous_terre() != _est_nuit()
+
+
+## L'ouverture de la Gueule (dans cette zone) : c'est par là qu'elle arrive et qu'elle s'en va.
+func _entree() -> Vector2:
+	return zone.pied_de(zone._case_entree) if zone._case_entree.x >= 0 else cachette
+
+
+## Est-elle vraiment là, dans cette zone ? (Pas partie après une attaque, pas dans l'autre zone.)
+## Les bêtes qui la sentent s'en servent.
+func presente() -> bool:
+	return not etat in [Etat.ABSENTE, Etat.AILLEURS]
+
+
+## Elle reprend sa place selon l'heure : dans l'autre zone, dans sa couche (endormie), ou dehors à rôder.
+func _reprendre() -> void:
+	visible = true
+	modulate.a = 1.0
+	if not _sa_place_est_ici():
+		_aller(Etat.AILLEURS)
+	elif zone.sous_terre():
+		global_position = cachette
+		_aller(Etat.DORT)
+	else:
+		global_position = cachette
+		_a_placer = true   # (la nuit dehors : on la placera loin du héros, au premier instant)
+		_aller(Etat.RODE)
+
+
+## Elle arrive dans cette zone par l'ouverture.
+func _apparaitre() -> void:
+	global_position = _entree()
+	visible = true
+	modulate.a = 1.0
+	_chemin = PackedVector2Array()
+
+
+## Le héros passe l'ouverture (appelé par main.gd juste avant le changement de zone) : le suit-elle ?
+## La nuit seulement, si elle le poursuit et qu'elle est à moins de suivre_cases de l'ouverture.
+func suit_le_heros() -> bool:
+	return _est_nuit() and visible and _poursuite_reste > 0.0 \
+		and etat in [Etat.APPROCHE, Etat.CHERCHE, Etat.RECULE] \
+		and global_position.distance_to(_entree()) < _r("suivre_cases") * CASE
+
+
+## Dans la nouvelle zone : elle arrive par l'ouverture, 2 à 3 s après le héros, et reprend la poursuite.
+func arriver_derriere() -> void:
+	_a_placer = false
+	_aller(Etat.AILLEURS)
+	_arrivee_reste = randf_range(_r("suivre_delai_min_s"), _r("suivre_delai_max_s"))
+
+
+## Endormie : un bruit vif qu'elle entend la réveille (courir, dasher, frapper, casser, récolter) ; marcher
+## doucement permet de passer. Son oiseau dort aussi : seul le bruit compte.
+func _reveillee_par(heros: Heros) -> bool:
+	return (heros.geste_vif() or heros.ramasse_en_cours()) and _entend(heros)
+
+
 func _process(delta: float) -> void:
 	_minuteur -= delta
 	test_reste = maxf(test_reste - delta, 0.0)
 	var heros := get_tree().get_first_node_in_group("heros") as Heros
 	var vivant := heros != null and EtatJoueur.en_vie
 	# Elle repère le héros si elle l'entend, ou si son oiseau le voit (facile, difficile).
-	repere = vivant and (_entend(heros) or _oiseau.voit_heros)
+	repere = vivant and (_entend(heros) or _oiseau.voit_heros) and not etat in [Etat.DORT, Etat.AILLEURS]
+	if _a_placer and heros:
+		_a_placer = false
+		_placer_loin_de(heros)
 	_renonce_reste = maxf(_renonce_reste - delta, 0.0)
 	# Un coup sur un arbre entendu le soir : le moment venu, si elle n'est pas déjà occupée, elle va voir.
 	if _appel_reste > 0.0:
@@ -154,15 +228,37 @@ func _process(delta: float) -> void:
 				_aller(Etat.RODE)
 			elif repere and _peut_attaquer(heros):
 				_commencer_signal(heros)
-		Etat.RODE:
-			if not _est_nuit():
-				_cible = cachette
-				if _marcher(_r("vitesse_rode"), delta):
-					_aller(Etat.CACHEE)
-			elif repere and _renonce_reste <= 0.0:
+		Etat.DORT:
+			_jouer("dort")
+			if not _sa_place_est_ici():
+				_aller(Etat.RODE)   # le soir : elle se lève et va à l'ouverture
+			elif vivant and _reveillee_par(heros):
 				_poursuivre(heros.global_position)
+		Etat.AILLEURS:
+			if _arrivee_reste > 0.0:
+				_arrivee_reste -= delta   # elle suit le héros : elle arrive dans un instant
+				if _arrivee_reste <= 0.0:
+					_apparaitre()
+					_renonce_reste = 0.0
+					_aller(Etat.RODE)
+					if heros:
+						_poursuivre(heros.global_position)
+			elif _sa_place_est_ici():
+				_apparaitre()   # crépuscule (dehors) ou aube (dans la Gueule) : elle arrive par l'ouverture
+				_aller(Etat.RODE)
+		Etat.RODE:
+			if repere and _renonce_reste <= 0.0:
+				_poursuivre(heros.global_position)
+			elif not _sa_place_est_ici():
+				_cible = _entree()   # elle va à l'ouverture, et passe dans l'autre zone
+				if _marcher(_r("vitesse_rode"), delta):
+					_aller(Etat.AILLEURS)
+			elif zone.sous_terre():
+				_cible = cachette   # le jour, dans la Gueule : elle retourne dormir dans sa couche
+				if _marcher(_r("vitesse_rode"), delta):
+					_aller(Etat.DORT)
 			elif _marcher(_r("vitesse_rode"), delta) or _minuteur <= 0.0:
-				_choisir_promenade()
+				_choisir_promenade()   # la nuit dehors : elle rôde autour de l'entrée
 		Etat.APPROCHE:
 			if repere:
 				_cible = heros.global_position   # elle suit le bruit
@@ -216,10 +312,7 @@ func _process(delta: float) -> void:
 			if _minuteur <= 0.0:
 				var loin := heros == null or heros.global_position.distance_to(cachette) > 6 * CASE
 				if loin:
-					global_position = cachette
-					visible = true
-					modulate.a = 1.0
-					_aller(Etat.CACHEE)
+					_reprendre()
 				else:
 					_minuteur = 5.0   # le héros est près de sa cachette : elle attend encore
 	en_signal = etat == Etat.SIGNAL
@@ -451,6 +544,18 @@ func _marcher(vitesse: float, delta: float) -> bool:
 	return false
 
 
+## Créée la nuit dehors (le héros arrive ou relance la partie) : elle est déjà quelque part en train de rôder,
+## pas sur lui. On prend un point à moins de 12 cases de l'entrée et à plus de 8 cases du héros (le héros qui sort
+## de la Gueule est juste devant l'entrée) ; de là, elle revient rôder autour de l'entrée.
+func _placer_loin_de(heros: Heros) -> void:
+	for essai in 40:
+		var point := cachette + Vector2.from_angle(randf() * TAU) * randf_range(8.5, 12.0) * CASE
+		if zone.est_praticable(point) and point.distance_to(heros.global_position) > 8 * CASE:
+			global_position = point
+			break
+	_choisir_promenade()
+
+
 func _choisir_promenade() -> void:
 	for essai in 8:
 		var point := cachette + Vector2.from_angle(randf() * TAU) * randf_range(2.0, RAYON_RODE / CASE) * CASE
@@ -527,6 +632,11 @@ func _aller(nouvel_etat: Etat) -> void:
 			_minuteur = DUREE_FUITE
 		Etat.RECULE:
 			_minuteur = randf_range(_r("recul_min_s"), _r("recul_max_s"))
+		Etat.AILLEURS:
+			visible = false
+			_poursuite_reste = 0.0
+			_repoussee = false
+			_oiseau.etat = OiseauMitis.Etat.PERCHE
 		Etat.ABSENTE:
 			visible = false
 			_poursuite_reste = 0.0   # l'attaque a mis fin à la poursuite

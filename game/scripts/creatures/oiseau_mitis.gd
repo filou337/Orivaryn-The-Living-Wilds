@@ -37,7 +37,8 @@ func _process(delta: float) -> void:
 	_minuteur -= delta
 	_recharge = maxf(_recharge - delta, 0.0)
 	var heros := get_tree().get_first_node_in_group("heros") as Heros
-	var vivant := heros != null and EtatJoueur.en_vie and mitis.visible
+	var vivant := heros != null and EtatJoueur.en_vie and mitis.visible and mitis.etat != Mitis.Etat.DORT   # il dort avec elle
+	_yeux.visible = mitis.etat != Mitis.Etat.DORT
 	voit_heros = vivant and Reglages.difficulte("oiseau_voit") > 0.0 and _voit(heros)
 	match etat:
 		Etat.PERCHE:
@@ -122,6 +123,8 @@ func _dans_la_lumiere(point: Vector2) -> bool:
 ## Sur le dos de Mitis : plus bas quand elle est tapie ; un peu en arrière de ses épaules de profil.
 func _perchoir() -> Vector2:
 	var tapie := mitis.etat in [Mitis.Etat.CACHEE, Mitis.Etat.CHERCHE]
+	if mitis.etat == Mitis.Etat.DORT:
+		return mitis.global_position + Vector2(-1, -8)   # posé sur son dos roulé, endormi
 	var x := 0.0
 	if mitis.regard() == "cote":
 		x = 2.0 if mitis.vers_la_gauche() else -2.0
