@@ -144,3 +144,4 @@ sur toute la région ; elle préparerait la vue de côté des falaises (1.1).
 - 2026-12-14 : outils : graphify (graphe du projet dans graphify-out/, non versionné ; .gd lus comme texte, images et sons écartés ; section et crochets dans CLAUDE.md et .claude/settings.json) ; mode ponytail inscrit dans CLAUDE.md.
 - 2026-12-14 : beta-test n°1 (cartes complètes, planches d'animation, sonde des collisions, suivi des animaux, relecture) : rapport docs/beta_test/2026-12-14.md ; idées du porteur (creuser, nager, grand monde, grottes) dans plus-tard.md.
 - 2026-12-14 : sac, le clic choisit et le survol entoure (bug de Fabriquer, beta-test n°1 point 1) ; les tests partent d'une partie neuve ; test_sac_clic (b883e42).
+- 2026-12-14 : cliquer ou toucher un objet à portée = Action dessus (fiche clic_objets.md validée ; « Trop loin » ; beta-test n°1 point 2) ; test_clic_objets (06c3be3).

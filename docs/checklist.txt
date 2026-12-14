@@ -16,7 +16,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 2 en partie
-  PARTIE 2 — DÉMO itch.io ......... 40 / 71 faits, 12 en partie
+  PARTIE 2 — DÉMO itch.io ......... 41 / 72 faits, 12 en partie
   PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -212,7 +212,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                40 / 71 faits, 12 en partie
+  PARTIE 2 — DÉMO itch.io                                                41 / 72 faits, 12 en partie
   1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension.
@@ -302,6 +302,8 @@ RÉSUMÉ
   [x] Fenêtre de fabrication (onglet « Fabriquer » du sac) · 2026-12-07 · 0cd4e73
         2026-12-14 : le clic choisit la recette, le survol ne fait que l'entourer (le bouton fabriquait la dernière survolée).
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
+  [x] Cliquer ou toucher un objet à portée = Action dessus · 2026-12-14 · 06c3be3
+        [x] fiche (clic_objets.md)  — dessin  [x] jeu  [x] test
   [ ] Écran de mort (à la place du fondu noir provisoire), écran de chargement
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Police libre (licence OFL) à la place de la police maison 3 × 5 (décidé le 2026-12-07)
