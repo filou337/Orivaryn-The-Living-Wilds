@@ -119,6 +119,11 @@ func _entree() -> Vector2:
 	return zone.pied_de(zone._case_entree) if zone._case_entree.x >= 0 else cachette
 
 
+## Est-elle en route vers sa couche (le jour, dans la Gueule) ou vers l'ouverture (pour changer de zone) ?
+func _rentre() -> bool:
+	return etat == Etat.RODE and (not _sa_place_est_ici() or zone.sous_terre())
+
+
 ## Est-elle vraiment là, dans cette zone ? (Pas partie après une attaque, pas dans l'autre zone.)
 ## Les bêtes qui la sentent s'en servent.
 func presente() -> bool:
@@ -129,6 +134,7 @@ func presente() -> bool:
 func _reprendre() -> void:
 	visible = true
 	modulate.a = 1.0
+	_chemin = PackedVector2Array()
 	if not _sa_place_est_ici():
 		_aller(Etat.AILLEURS)
 	elif zone.sous_terre():
@@ -191,7 +197,8 @@ func _process(delta: float) -> void:
 		if _poursuite_reste <= 0.0 and etat in [Etat.APPROCHE, Etat.CHERCHE, Etat.RECULE]:
 			_renoncer()
 	# Elle entre dans la lumière d'un feu : elle recule quelques secondes (une seule fois par poursuite).
-	if etat in [Etat.RODE, Etat.APPROCHE, Etat.CHERCHE] and not _repoussee:
+	# Sauf quand elle rentre à sa couche ou change de zone : le feu protège le héros, pas la porte (gueule.md).
+	if etat in [Etat.RODE, Etat.APPROCHE, Etat.CHERCHE] and not _repoussee and not _rentre():
 		var feu := _feu_qui_eclaire(global_position)
 		if feu:
 			_feu_point = feu.global_position
@@ -552,6 +559,7 @@ func _placer_loin_de(heros: Heros) -> void:
 		var point := cachette + Vector2.from_angle(randf() * TAU) * randf_range(8.5, 12.0) * CASE
 		if zone.est_praticable(point) and point.distance_to(heros.global_position) > 8 * CASE:
 			global_position = point
+			_chemin = PackedVector2Array()
 			break
 	_choisir_promenade()
 

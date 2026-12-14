@@ -100,3 +100,6 @@ Aucune.
   ressort rôder dehors ; elle suit le héros qui ressort de la grotte la nuit seulement (même règle : 6 cases, 2 à 3 s
   après lui) : le jour, sortir de la grotte la sème ; pendant qu'elle dort, son oiseau dort aussi (seul le bruit la
   réveille).
+- 2026-12-14 (étape 4) : un feu qui éclaire l'ouverture ou la couche ne l'empêche pas de rentrer ou de changer de
+  zone : elle passe quand même (le feu protège le héros, pas la porte) ; pendant une poursuite, il la fait reculer
+  comme avant.

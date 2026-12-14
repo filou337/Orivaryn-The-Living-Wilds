@@ -5,7 +5,7 @@ extends SceneTree
 ## marcher près d'elle ne la réveille pas, frapper si ; si elle ne trouve rien, elle retourne dormir. Au crépuscule
 ## elle sort par l'ouverture ; à l'aube elle arrive par l'ouverture. La nuit, elle suit le héros qui passe
 ## l'ouverture si elle le poursuit tout près, pas si elle est loin ; le jour, elle ne le suit pas dehors ; la nuit,
-## dans la Gueule, quand elle perd sa trace, elle ressort. Capture : gueule_mitis_dort.
+## dans la Gueule, quand elle perd sa trace, elle ressort ; un feu dans l'entrée ne l'empêche pas de sortir. Capture : gueule_mitis_dort.
 var f := 0
 var t0 := 0
 var etape := 0
@@ -166,6 +166,22 @@ func _process(_d) -> bool:
 			current_scene._passer("lisiere")
 		if dt == 75 + 250 + 260:
 			verifier("dehors, le jour : pas de Mitis", zone().nom == "lisiere" and mitis().etat == AILLEURS)
+			suivante()
+	# 5. Un feu allumé juste dans l'entrée de la Gueule, au crépuscule : elle doit quand même sortir.
+	elif etape == 5:
+		if dt == 1:
+			current_scene._changer_zone("gueule", "entree")
+		if dt == 5:
+			var z = zone()
+			var case: Vector2i = z._case_entree + Vector2i(1, -2)
+			var feu = z.poser("feu_de_camp", case)
+			feu.allume = true; feu.combustible = 300.0; feu._mettre_a_jour_aspect()
+			poser(z.pied_de(Vector2i(24, 26)))
+			var m = mitis()
+			m.global_position = entree() + Vector2(0, -6 * 16); m._chemin = PackedVector2Array()
+			nuit()
+		if dt == 5 + 1500:
+			verifier("un feu dans l'entrée : elle sort quand même", mitis().etat == AILLEURS)
 			print("FIN : " + ("tout est bon" if echecs == 0 else str(echecs) + " échec(s)"))
 			quit(1 if echecs else 0)
 	return false
