@@ -133,19 +133,10 @@ func _aller(page: String, choisi: int) -> void:
 
 func _dessiner() -> void:
 	var ecran := get_viewport_rect().size
-	# Le titre (image dessinée), agrandi ×2, puis « — HUSHWILD — » et les lucioles.
+	# Le titre (image dessinée « CLAIRSÈVE »), agrandi ×2, et les lucioles (pas de sous-titre).
 	var taille_titre := TITRE.get_size() * ECHELLE_TITRE
 	var coin_titre := Vector2(roundf((ecran.x - taille_titre.x) / 2.0), HAUT_TITRE)
 	_interface.draw_texture_rect(TITRE, Rect2(coin_titre, taille_titre), false)
-	var sous_titre := "Hushwild"
-	var x_sous := roundf((ecran.x - Texte.largeur(sous_titre)) / 2.0)
-	var y_sous := HAUT_TITRE + taille_titre.y + 1
-	Texte.dessiner(_interface, sous_titre, Vector2(x_sous, y_sous), SABLE)
-	for cote in [-1, 1]:   # un trait de chaque côté : encre (épaisseur) puis sable
-		var debut := Vector2(x_sous - 4, y_sous + 3) if cote == -1 else Vector2(x_sous + Texte.largeur(sous_titre) + 4, y_sous + 3)
-		var bout := debut + Vector2(14 * cote, 0)
-		_interface.draw_line(debut + Vector2(0, 1), bout + Vector2(0, 1), ENCRE, 1.0)
-		_interface.draw_line(debut, bout, SABLE, 1.0)
 	_dessiner_lucioles(Rect2(coin_titre, taille_titre))
 	# Les boutons : papier, contour encre ; celui qui est choisi en abricot.
 	var boutons := _boutons()

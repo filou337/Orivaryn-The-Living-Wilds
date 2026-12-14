@@ -7,7 +7,7 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 | Étape | Contenu | Heures cumulées | Critère de passage |
 |---|---|---|---|
 | **Prototype** | Vue de dessus : déplacement, eau et baies, faim et soif, un feu. Formes simples. | 60–90 h | Boire, manger et survivre une nuit est agréable 5 min pour 3 personnes extérieures. |
-| **Démo itch.io** | 1 zone extérieure + 1 grotte sombre + la créature cachée et l'instinct. Graphismes finaux, sauvegarde, 15–20 min. | ~220–300 h | Les joueurs remarquent et apprécient l'instinct ; la grotte crée de la tension. |
+| **Démo itch.io** | 1 zone extérieure + 1 grotte sombre + le début de l'histoire. Graphismes finaux, sauvegarde, 15–20 min. | ~220–300 h | Les joueurs ont envie de continuer l'histoire ; la grotte et la nuit créent de la tension. |
 | **V1 PC** | 1 biome, 3 zones extérieures, 3 grottes/intérieurs, 10–15 recettes, une fin. 1–2 h de jeu. | ~480–720 h | Jeu complet sans bug bloquant ; 12 testeurs Android identifiés. |
 | **Play Store** | Tactile, interface adaptée, test fermé (12 testeurs × 14 j), publication. | ~550–850 h | Test fermé réussi ; tactile validé sur 3 téléphones. |
 | **Mise à jour 1.1** | Vue de côté : grottes, intérieurs, falaises, sous l'eau, nouveau contrôleur, second tileset. | +120–170 h | — |
@@ -17,10 +17,12 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 - Vue de dessus **en 3/4** (comme Eastward), héros en 4 directions.
 - Un biome : **forêt de lisière, ruines anciennes et grottes**.
 - Cycle jour/nuit ; les cheveux du héros changent de couleur (encre le jour, brun kraft la nuit).
-- Vie, faim, soif + instinct.
-- Créature cachée qui craint la lumière (signature du jeu) : version simple dans la démo (rôder, attaque
-  surprise, fuir la lumière), puis plus fine par étapes. Elle s'appelle **Mitis** (fiche mitis.md).
-  Sanglier ; grizzly après la V1 (animaux dangereux à part, pas la créature).
+- Vie, faim, soif + instinct (gardé pour les animaux dangereux : fiche à faire).
+- **Plus de créature cachée** (décidé le 2026-12-14 : Mitis est retirée). Le jeu repose sur la survie,
+  l'exploration, une intrigue écrite avec soin, peut-être des énigmes, les jeux d'ombre et de lumière, le contact
+  avec la nature (sons des animaux, des végétaux, du temps qu'il fait) et des épreuves. Intrigue, épreuves et
+  énigmes : à définir ensemble, chacune avec sa fiche.
+- Animaux dangereux : loups, ours (déjà en jeu). Frapper, roulade et arbres-refuges restent des parades.
 - 3 zones : la Lisière (+ grotte la Gueule), le Bois-Noir (+ Sanctuaire des Veilleurs),
   le Marais des Brumes (+ grotte les Racines, la fin). Chasse et pêche.
 - Faune paisible (lapins, cerfs, oiseaux…), personnages secondaires (survivant, marchand).
@@ -37,17 +39,12 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 
   Réglages dans `game/data/difficulte.json`.
 
-## La créature cachée (décidé le 2026-12-06)
+## Les parades (décidé le 2026-12-06, gardées sans la créature le 2026-12-14)
 
-- Si le joueur s'approche trop, la créature **surprend** : l'instinct de peur monte au maximum juste avant.
-- Le joueur a trois réponses :
-  1. **Frapper le premier**, avant que la créature n'attaque (combat simple : une seule attaque).
-  2. **Esquiver** l'attaque surprise par une **roulade**.
-  3. **Se mettre hors d'atteinte** : grimper à un arbre, seulement à certains endroits et contre certaines créatures.
-- *Proposition, à valider* : dans la V1, frappe, roulade et arbres-refuges marqués. La **garde (se protéger)**
-  va dans `plus-tard.md`, sauf si la frappe et la roulade ne suffisent pas en test.
+- Face à un animal dangereux, le joueur a trois réponses : **frapper le premier**, **esquiver par une roulade**,
+  **se mettre hors d'atteinte** sur un arbre-refuge. La **garde (se protéger)** reste dans `plus-tard.md`.
 
 ## Hors V1
 
-Construction libre, monde procédural, multijoueur, combats élaborés, plusieurs espèces de créatures,
+Construction libre, monde procédural, multijoueur, combats élaborés, créatures cachées,
 plusieurs biomes, saisons, durabilité des outils, quêtes à dialogues ramifiés, vue de côté.

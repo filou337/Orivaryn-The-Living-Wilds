@@ -1,4 +1,5 @@
-"""Génère le titre du jeu « ORIVARYN » (logo du menu principal) : lettres pixel de 12 px, lierre sur le O et le N.
+"""Génère le titre du jeu « CLAIRSÈVE » (logo du menu principal) : lettres pixel de 12 px, lierre sur le C et le E
+final, l'accent grave dessiné au-dessus du È.
 
 Usage : python3 art/outils/generer_titre.py            (écrit le titre dans le jeu + l'aperçu)
         python3 art/outils/generer_titre.py --apercu   (n'écrit que l'aperçu, pour valider)
@@ -7,7 +8,8 @@ Fiche : docs/fiches/titre.md
 
 Chaque lettre est un petit dessin : « # » = pixel de la lettre, « . » = vide. Pour retoucher une lettre,
 il suffit de changer ses lignes ci-dessous. Le contour encre, l'ombre et le reflet sable sont ajoutés tout seuls.
-Le lierre est décrit pixel par pixel dans LIERRE_O et LIERRE_N (t = tige, f = feuille, l = reflet de feuille).
+Le lierre est décrit pixel par pixel dans LIERRE_O et LIERRE_N (t = tige, f = feuille, l = reflet de feuille) ;
+ils se posent sur la première et la dernière lettre (le C et le E, depuis le nom Clairsève, 2026-12-14).
 """
 import os
 import sys
@@ -23,6 +25,62 @@ ENCRE, PAPIER, SABLE = H("2A2620"), H("F9F6EF"), H("E3CD8B")
 MOUSSE, TENDRE, LUMIERE, PROFOND = H("4A5E3C"), H("7E8F55"), H("A7B067"), H("34472F")
 
 LETTRES = {
+    "C": [
+        "..#######.",
+        ".########.",
+        "###.....##",
+        "##.......#",
+        "##........",
+        "##........",
+        "##........",
+        "##........",
+        "##.......#",
+        "###.....##",
+        ".########.",
+        "..#######.",
+    ],
+    "L": [
+        "####....",
+        ".##.....",
+        ".##.....",
+        ".##.....",
+        ".##.....",
+        ".##.....",
+        ".##.....",
+        ".##.....",
+        ".##.....",
+        ".##.....",
+        ".##...##",
+        "########",
+    ],
+    "S": [
+        ".#######..",
+        "#########.",
+        "##.....##.",
+        "##........",
+        "###.......",
+        ".#######..",
+        "..#######.",
+        ".......###",
+        "........##",
+        ".##.....##",
+        ".#########",
+        "..#######.",
+    ],
+    "E": [
+        "#########",
+        "#########",
+        ".##....##",
+        ".##......",
+        ".##...#..",
+        ".######..",
+        ".######..",
+        ".##...#..",
+        ".##......",
+        ".##....##",
+        "#########",
+        "#########",
+    ],
     "O": [
         "..######..",
         ".########.",
@@ -122,12 +180,14 @@ LETTRES = {
         "####...##.",
     ],
 }
-MOT = "ORIVARYN"
+LETTRES["È"] = LETTRES["E"]   # l'accent est ajouté au-dessus dans dessiner_mot
+ACCENT = [(3, -4), (4, -4), (4, -3), (5, -3), (5, -2), (6, -2)]   # l'accent grave, par rapport au coin de la lettre
+MOT = "CLAIRSÈVE"
 ESPACE = 2          # pixels entre deux lettres
 MARGE = 6           # autour du mot (place pour le lierre, le contour et l'ombre)
 
 # Lierre : chaque dessin est posé avec son coin haut-gauche à (x, y) par rapport au coin de la lettre.
-# Sur le O : la tige passe par-dessus le haut du O, descend le long de son côté gauche et finit sous la lettre.
+# Sur le O (aujourd'hui le C) : la tige passe par-dessus le haut du O, descend le long de son côté gauche et finit sous la lettre.
 LIERRE_O = (-5, -4, [
     "......ffl.......",
     "....tttfftt.....",
@@ -146,7 +206,7 @@ LIERRE_O = (-5, -4, [
     "..lf.tt.........",
     "................",
 ])
-# Sur le N final : une tige s'accroche en haut à droite et descend le long du côté droit, avec des feuilles.
+# Sur le N final (aujourd'hui le E) : une tige s'accroche en haut à droite et descend le long du côté droit, avec des feuilles.
 LIERRE_N = (5, -4, [
     "..ff...",
     "..lftt.",
@@ -180,6 +240,9 @@ def dessiner_mot():
             for dx, p in enumerate(ligne):
                 if p == "#":
                     lettres.add((x + dx, MARGE + dy))
+        if c == "È":
+            for ax, ay in ACCENT:
+                lettres.add((x + ax, MARGE + ay))
         x += len(LETTRES[c][0]) + ESPACE
     image = Image.new("RGBA", (largeur, hauteur))
     voisins = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)]

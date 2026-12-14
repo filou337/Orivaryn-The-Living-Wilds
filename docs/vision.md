@@ -1,32 +1,40 @@
 # Vision
 
-**Titre : Orivaryn — Hushwild.** *Orivaryn* est le nom du monde ; *Hushwild*, « la nature qui se tait »,
-est le moment où la forêt devient silencieuse parce que quelque chose approche.
+**Titre : Clairsève** (décidé le 2026-12-14). *Clair* + *sève* : la lumière et la vie du végétal. Nom inventé ;
+une recherche web n'a trouvé aucun jeu de ce nom (vérification des marques encore à faire, voir la checklist).
 
-*Piste de sens pour Orivaryn, à valider :* dans la langue ancienne des ruines, *ori* = l'orée, *varyn* =
-ceux qui veillent → « l'orée des veilleurs ».
+Le jeu s'appelait *Orivaryn — Hushwild* jusqu'au 2026-12-14 ; il tournait autour d'une créature cachée, Mitis.
+Le porteur a choisi une autre tournure : **plus de créature**, un jeu entièrement tourné vers la survie,
+l'exploration, le récit et la nature.
 
-> Brouillon issu de l'étude de faisabilité v0.4. **À réécrire avec tes propres mots.**
+> Brouillon écrit à partir des mots du porteur (2026-12-14). **À réécrire avec tes propres mots.**
 
-« Orivaryn est une aventure de survie en pixel art. Un petit voyageur encapuchonné explore une région
-sauvage, des plaines aux grottes les plus sombres. Il doit boire, manger et rester en vie, mais surtout
-écouter son instinct : quelque chose rôde, caché, et ne se montre qu'à ceux qui ne font pas attention. »
+« Clairsève est une aventure de survie et d'exploration en pixel art. Un petit voyageur encapuchonné traverse
+une région sauvage, de la lisière aux grottes les plus sombres. Il doit boire, manger, rester en vie, et
+affronter les épreuves que la nature lui oppose. Une histoire se dévoile peu à peu, au fil de
+l'exploration ; la lumière et l'ombre, les bruits des bêtes, des feuilles et du temps
+qu'il fait guident le joueur autant que ses yeux. »
 
 ## Piliers
 
 | Pilier | Concrètement |
 |---|---|
-| Survie lisible | Trois jauges simples (vie, faim, soif), toujours visibles, qui baissent lentement. |
-| Instinct | Les créatures dangereuses sont cachées. On les ressent avant de les voir : bord d'écran qui s'assombrit, battement de cœur, vibration. On se cache, on fuit ou on contourne. |
+| Survie lisible | Vie, faim, soif, toujours visibles, qui baissent lentement. |
+| Exploration | Des lieux à découvrir, des passages à trouver, des grottes à éclairer soi-même. |
+| Récit | Une intrigue écrite avec soin : la qualité de l'écriture compte. Son histoire et sa forme (textes, lieux, objets…) : **à écrire ensemble.** |
+| Ombre et lumière | Jour et nuit, feu, torche, grottes noires, lucioles, reflets de l'eau : la lumière est un outil et une émotion. |
+| Nature vivante | Les sons des animaux, des végétaux, de la pluie et du vent ; une faune qui vit sa vie et réagit au joueur. |
+| Épreuves | Des moments où le héros est mis à l'épreuve. Lesquelles : **à définir ensemble.** |
+| Énigmes, peut-être | Quelques énigmes liées aux lieux et à la lumière. **À décider.** |
+| Instinct | Gardé pour les animaux dangereux (loup, ours) : on les sent avant de les voir. **Fiche à faire.** |
 | Deux regards, plus tard | V1 en vue de dessus. La vue de côté (1.1) apportera la verticalité des grottes. |
-| Tranquille, sauf exception | Le jeu est calme ; les dangers sont rares, d'où leur force. Mourir renvoie au dernier feu de camp avec une petite perte. |
 | Petit mais fini | Un jeu court, complet et soigné plutôt qu'un grand jeu jamais terminé. |
 
 ## Boucle de jeu
 
-Explorer → récolter (eau, baies, bois, pierre) → fabriquer (gourde, torche, outils, feu) →
-descendre dans une grotte sombre, torche à la main → sentir la menace et l'éviter →
-remonter avec une ressource rare qui ouvre une nouvelle zone.
+Explorer → récolter (eau, baies, bois, pierre) → fabriquer (gourde, torche, outils, feu, cabane) →
+s'enfoncer plus loin (une grotte sombre, torche à la main) → surmonter une épreuve, découvrir un morceau de
+l'histoire → ouvrir une nouvelle zone.
 
 ## Inspirations
 

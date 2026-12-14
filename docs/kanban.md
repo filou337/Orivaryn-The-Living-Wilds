@@ -4,10 +4,16 @@ Une seule tâche par session, choisie la veille.
 
 ## À faire
 
+**Nouvelle tournure (2026-12-14)**
+- [x] Nouveau nom : Clairsève ; docs remises à jour
+- [ ] Retirer Mitis, ses indices et sa couche du code
+- [ ] Fiche : l'instinct pour les animaux dangereux (loup, ours)
+- [ ] Fiches à écrire ensemble : l'intrigue, les épreuves, les énigmes (oui ou non)
+
 **Semaine 1**
 - [ ] Retoucher les bases du héros (face, dos) dans LibreSprite
 - [ ] Réécrire `docs/vision.md` avec tes mots
-- [ ] Vérifier le nom « Orivaryn » (INPI, EUIPO, Steam, itch.io)
+- [ ] Vérifier le nom « Clairsève » (INPI, EUIPO, Steam, itch.io)
 - [ ] Suivre un tutoriel Godot de base avec Claude
 
 **Semaine 2**

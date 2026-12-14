@@ -5,13 +5,13 @@
 #   outils/tests/lancer_tests.sh                 tous les tests
 #   outils/tests/lancer_tests.sh test_arc        un seul (ou plusieurs, séparés par des espaces)
 # Les captures d'écran des tests vont dans le dossier de données du jeu, sous-dossier « captures » ;
-# les sorties des tests dans /tmp/orivaryn_tests/.
+# les sorties des tests dans /tmp/clairseve_tests/.
 set -u
 ICI="$(cd "$(dirname "$0")" && pwd)"
 JEU="$ICI/../../game"
-U="$HOME/.local/share/godot/app_userdata/Orivaryn — Hushwild"
+U="$HOME/.local/share/godot/app_userdata/Clairsève"
 COPIE="$(mktemp -d)"
-SORTIES=/tmp/orivaryn_tests
+SORTIES=/tmp/clairseve_tests
 mkdir -p "$SORTIES" "$U/captures"
 for f in sauvegarde.json reprise.json parametres.json; do
 	[ -f "$U/$f" ] && cp "$U/$f" "$COPIE/"

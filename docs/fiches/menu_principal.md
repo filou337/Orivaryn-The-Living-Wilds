@@ -12,7 +12,7 @@ Le premier écran du jeu : la forêt qui vit en fond, le titre, et quatre bouton
   ne bougent pas pendant le menu (l'heure de la partie est reprise de la sauvegarde).
 
 ## Titre (fiche titre.md)
-Le logo dessiné « ORIVARYN » (×2, lierre), « — HUSHWILD — » dessous, des lucioles autour : voir docs/fiches/titre.md.
+Le logo dessiné « CLAIRSÈVE » (×2, lierre), des lucioles autour : voir docs/fiches/titre.md.
 
 ## Boutons (au centre, l'un sous l'autre, grandes zones tactiles)
 | Bouton | Quand | Ce qu'il fait |

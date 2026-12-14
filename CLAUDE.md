@@ -1,9 +1,10 @@
-# Orivaryn — Hushwild · règles pour Claude
+# Clairsève · règles pour Claude
 
 Jeu d'aventure et de survie tranquille en pixel art 16×16, moteur **Godot 4** (GDScript).
 Porteur : une seule personne, 2 à 10 h par semaine. A déjà codé et fait un jeu une fois, sans être développeur :
 Claude écrit l'essentiel du code, le porteur relit, donne son avis et corrige.
-Cadrage complet : `docs/etude/Orivaryn_etude_faisabilite_v0.4.pdf`, `docs/vision.md`, `docs/perimetre.md`.
+Cadrage complet : `docs/vision.md`, `docs/perimetre.md` (l'étude `docs/etude/Orivaryn_etude_faisabilite_v0.4.pdf`
+date de l'ancien jeu, avec la créature : le 2026-12-14, le jeu a pris une autre tournure et un autre nom).
 
 ## Façon de travailler
 
@@ -25,10 +26,11 @@ Cadrage complet : `docs/etude/Orivaryn_etude_faisabilite_v0.4.pdf`, `docs/vision
 
 - **Vue de dessus en 3/4** (style Eastward) : tri par Y (`y_sort_enabled`) pour passer devant/derrière les décors. La vue de côté est prévue pour la mise à jour 1.1 : ne pas l'implémenter,
   mais ne rien faire qui l'empêche.
-- Survie : vie, faim, soif + **instinct** (jauge invisible qui monte près d'une créature cachée ;
-  signaux visuels, sonores, vibration).
-- Une seule espèce de créature cachée (machine à états : rôder, soupçonner, traquer, perdre la trace).
-  Elle surprend si on s'approche trop ; parades : frapper avant elle, roulade, grimper à un arbre-refuge.
+- Survie : vie, faim, soif + **instinct** (gardé pour les animaux dangereux, loup et ours : fiche à faire).
+- **Pas de créature cachée** (Mitis retirée le 2026-12-14). Le jeu repose sur la survie, l'exploration, une
+  intrigue écrite avec soin, peut-être des énigmes, l'ombre et la lumière, la nature (sons des animaux, des
+  végétaux, du temps qu'il fait) et des épreuves : tout cela reste à définir avec le porteur, fiche par fiche.
+- Parades face à un animal dangereux : frapper le premier, roulade, grimper à un arbre-refuge.
 - Mort : retour au dernier feu de camp, malus temporaire qui s'estompe ; objets laissés sur le lieu de la mort,
   selon la difficulté (facile / moyen / difficile, réglages dans `game/data/difficulte.json`).
 - Cycle jour/nuit : les sprites du héros existent en `jour/` (cheveux encre) et `nuit/` (cheveux brun kraft).

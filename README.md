@@ -1,11 +1,12 @@
-# Orivaryn — Hushwild
+# Clairsève
 
-Une aventure de survie tranquille en pixel art. Un petit voyageur explore une région sauvage, des plaines
-aux grottes les plus sombres. Il doit boire, manger et rester en vie, mais surtout écouter son instinct :
-quelque chose rôde, caché, et ne se montre qu'à ceux qui ne font pas attention.
+Une aventure de survie et d'exploration en pixel art. Un petit voyageur traverse une région sauvage, de la
+lisière aux grottes les plus sombres. Il doit boire, manger, rester en vie et affronter les épreuves de la
+nature, pendant qu'une histoire se dévoile. La lumière et l'ombre, les bruits des bêtes, des feuilles et du temps
+qu'il fait le guident autant que ses yeux.
 
 - **Survie douce** : vie, faim et soif qui baissent lentement. On a le temps d'explorer.
-- **Instinct** : on sent la créature avant de la voir. Frapper le premier, rouler pour esquiver, ou grimper à un arbre.
+- **Nature vivante** : une faune qui vit sa vie ; loups et ours à éviter, à fuir ou à affronter.
 - **Récolter et fabriquer** : gourde, torche, outils, feu de camp.
 - **Bientôt** : une mise à jour en vue de côté pour les grottes, les intérieurs, les falaises et le monde sous l'eau.
 

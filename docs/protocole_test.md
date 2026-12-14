@@ -4,7 +4,7 @@ But (critère de passage du prototype, `perimetre.md`) : **boire, manger et surv
 pendant 5 minutes** pour 3 personnes extérieures.
 
 ## Avant la séance
-- **PC** : `builds/linux/orivaryn.sh`. **Téléphone** : copier `builds/android/orivaryn_debug.apk` sur le téléphone,
+- **PC** : `builds/linux/clairseve.sh`. **Téléphone** : copier `builds/android/clairseve_debug.apk` sur le téléphone,
   l'ouvrir, autoriser « installer des applis inconnues » quand Android le demande.
 - Partie neuve pour chaque testeur : au menu principal, **Nouvelle partie** (toucher deux fois s'il y a une sauvegarde), puis la difficulté (ou **F9** au PC, en jeu).
 - Préparer un papier pour noter. Ne pas expliquer le jeu : dire seulement « tu es seul dans la forêt, essaie de survivre ».
