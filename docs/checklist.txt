@@ -17,7 +17,7 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 2 en partie
-  PARTIE 2 — DÉMO itch.io ......... 34 / 64 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io ......... 34 / 66 faits, 11 en partie
   PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
@@ -215,7 +215,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                34 / 64 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io                                                34 / 66 faits, 11 en partie
   1 zone extérieure + 1 grotte sombre + le début de l'histoire.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs ont envie de continuer l'histoire ; la grotte et la nuit créent de la tension.
@@ -430,6 +430,13 @@ RÉSUMÉ
   [x] Stalagmites, flaques, eau souterraine ............................... 2026-12-14 · 8e8c44d
         [x] fiche (gueule.md)  [x] dessin  [x] jeu  [x] test (test_gueule_decor, test_gueule_contenu)
         Stalagmites, flaques, bassins (73c0745) ; l'eau des bassins est propre, bue ou en gourde (8e8c44d).
+
+  LE RÉCIT DE LA DÉMO (cadres : intrigue.md, epreuves_enigmes.md, validés le 2026-12-14)
+
+  [ ] Le premier chapitre (Lisière et Gueule) : le début de l'histoire
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] La première épreuve (fin du premier chapitre) et les premières énigmes
+        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
 --------------------------------------------------------------------------------
   TES TÂCHES — DÉMO

@@ -19,9 +19,9 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 - Cycle jour/nuit ; les cheveux du héros changent de couleur (encre le jour, brun kraft la nuit).
 - Vie, faim, soif + instinct (gardé pour les loups et l'ours qui menacent : docs/fiches/instinct.md).
 - **Plus de créature cachée** (décidé le 2026-12-14 : Mitis est retirée). Le jeu repose sur la survie,
-  l'exploration, une intrigue écrite avec soin, peut-être des énigmes, les jeux d'ombre et de lumière, le contact
-  avec la nature (sons des animaux, des végétaux, du temps qu'il fait) et des épreuves. Intrigue, épreuves et
-  énigmes : à définir ensemble, chacune avec sa fiche.
+  l'exploration, une intrigue écrite avec soin, beaucoup d'énigmes, les jeux d'ombre et de lumière, le contact
+  avec la nature (sons des animaux, des végétaux, du temps qu'il fait) et des épreuves. Cadres validés :
+  docs/fiches/intrigue.md et docs/fiches/epreuves_enigmes.md ; chaque chapitre, épreuve et énigme aura sa fiche.
 - Animaux dangereux : loups, ours (déjà en jeu). Frapper, roulade et arbres-refuges restent des parades.
 - 3 zones : la Lisière (+ grotte la Gueule), le Bois-Noir (+ Sanctuaire des Veilleurs),
   le Marais des Brumes (+ grotte les Racines, la fin). Chasse et pêche.
