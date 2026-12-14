@@ -207,7 +207,7 @@ RÉSUMÉ
   [~] Jouer une partie et noter ce qui ne va pas (vitesses, caméra, distances des animaux)
         Beta-test n°1 par scripts + tes remarques : docs/beta_test/2026-12-14.md. Reste : une partie jouée à la main.
         Corrigé depuis : sac au clic, clic sur les objets, collisions (carte des animaux = décor, test_collisions),
-        muret de l'enclos (fiche muret.md).
+        muret de l'enclos (fiche muret.md), parois de la Gueule (fiche parois_grotte.md).
   [ ] Faire tester 2 ou 3 proches avec docs/protocole_test.md, me rapporter leurs notes
   [ ] Premier GIF (le feu qui s'allume à la tombée de la nuit)
   [ ] CRITÈRE DE PASSAGE : 3 personnes extérieures trouvent agréables 5 minutes de survie

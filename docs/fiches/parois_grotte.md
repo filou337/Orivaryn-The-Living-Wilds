@@ -59,3 +59,13 @@ Aucune.
 - Formes : coins arrondis, dessus visible, blocs au pied, bord irrégulier.
 - Détails : fissures, veines claires, racines, mousse près de l'eau.
 - Carte : retouchée par Claude (piliers et trous d'une case, murs trop fins), avant / après montré.
+
+## Dans le jeu (2026-12-14)
+- Carte retouchée (`game/data/zone_gueule.txt`) : 87 cases changées (puis 3 de plus : un bout de mur d'une case
+  oublié, en 9-11,22, enlevé), avant / après dans
+  `docs/beta_test/2026-12-14/gueule_carte_avant_apres.png`.
+- Dessin : `game/scripts/monde/sol_grotte.gd` calcule la forme de la roche au pixel près (`_roche_px` : coins
+  arrondis de 4 pixels, bord qui ondule de 2), puis la hauteur au-dessus du sol (`_au_dessus`) : face (32 pixels),
+  arête (2 ou 3 lignes), dessus en dalles (`_dessus`). Aperçu validé : `docs/beta_test/2026-12-14/gueule_apres.png`.
+- Le dessin prend environ 2,4 s sur PC (2,0 s avant), en arrière-plan au lancement (`cache_sol.gd`).
+- `test_cache_sol` attend 5 s de vraie durée (il comptait les images, qui défilent bien plus vite en test).

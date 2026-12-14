@@ -5,6 +5,7 @@ extends SceneTree
 var f := 0
 var echecs := 0
 var C
+var debut := 0
 
 func _initialize():
 	change_scene_to_file("res://scenes/main.tscn")
@@ -22,7 +23,10 @@ func _process(_d) -> bool:
 	if f == 3:
 		C = load("res://scripts/monde/cache_sol.gd")
 		verifier("au lancement : le sol des deux zones est gardé ou en cours", C._images.has("lisiere") and C._images.has("gueule"))
-	if f == 300:   # 5 s : le dessin en arrière-plan est fini et rangé
+		debut = Time.get_ticks_msec()
+	# 5 s de vraie durée (les tests tournent plus vite que 60 images par seconde : on ne compte pas les images)
+	if debut > 0 and Time.get_ticks_msec() - debut >= 5000:
+		debut = 0
 		verifier("le dessin en arrière-plan est fini et rangé", C._taches.is_empty() and C._images["gueule"].size() == 24)
 		var t := Time.get_ticks_msec()
 		current_scene._changer_zone("gueule", "entree")

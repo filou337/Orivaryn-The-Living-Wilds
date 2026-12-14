@@ -2,7 +2,7 @@ extends SceneTree
 ## Teste que la carte des animaux (Zone.est_praticable) et les collisions du décor disent la même chose :
 ## sur chaque case « libre » de la Lisière, les pieds du héros (10 × 5) posés au milieu, puis en bas de la case,
 ## ne touchent aucun décor solide.
-## Et le muret choisit le bon morceau selon ses voisins.
+## Et le muret choisit le bon morceau selon ses voisins ; la carte de la Gueule n'a ni pilier ni mur d'une case.
 ## (Le contraire n'est pas exigé : le héros peut se tenir sur la case d'un arbre, seul le tronc bloque.)
 var f := 0
 
@@ -44,6 +44,18 @@ func _process(_d) -> bool:
 		if morceau.piece != cas[4]:
 			fautes.append("muret %s : %s au lieu de %s" % [cas.slice(0, 4), morceau.piece, cas[4]])
 		morceau.free()
+	# La carte de la Gueule (fiche docs/fiches/parois_grotte.md) : ni pilier d'une case, ni mur d'une case d'épaisseur
+	# (sol dessus et dessous), ni trou d'une case dans la roche.
+	var g: Array = load("res://scripts/monde/zone.gd").lire_carte("gueule")
+	var roche := func(x: int, y: int) -> bool:
+		return y < 0 or y >= g.size() or x < 0 or x >= g[y].length() or g[y][x] == "#"
+	for y in g.size():
+		for x in g[y].length():
+			var autour: int = [roche.call(x - 1, y), roche.call(x + 1, y), roche.call(x, y - 1), roche.call(x, y + 1)].count(true)
+			if roche.call(x, y) and (autour == 0 or not roche.call(x, y - 1) and not roche.call(x, y + 1)):
+				fautes.append("Gueule %d,%d : pilier ou mur d'une case" % [x, y])
+			elif g[y][x] == "." and autour >= 3:
+				fautes.append("Gueule %d,%d : trou d'une case" % [x, y])
 	if fautes.is_empty():
 		print("OK collisions : carte et décor d'accord")
 	else:

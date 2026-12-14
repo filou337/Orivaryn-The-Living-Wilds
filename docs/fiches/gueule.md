@@ -32,8 +32,9 @@ de l'eau, de la pierre et des champignons, et où Mitis dort le jour.
 ## Apparence (vue de dessus en 3/4, comme dehors)
 - **Sol** : roche et terre tassée, gris et taupe, petites flaques et graviers ; plus clair et sablonneux près de
   l'entrée.
-- **Parois** : on voit leur **face** (2 cases de haut) au-dessus des galeries, comme les rochers ; dessus noir
-  (encre, bleu nuit). Couleurs : pierre sombre, gris, taupe ; reflets pierre claire du côté de la lumière.
+- **Parois** : on voit leur **face** (2 cases de haut) au-dessus des galeries, comme les rochers. Couleurs : pierre
+  sombre, gris, taupe ; reflets pierre claire du côté de la lumière. Depuis le 2026-12-14 : roche naturelle (dessus en
+  dalles sombres, arête claire, coins arrondis, fissures, veines, racines, mousse près de l'eau), voir `parois_grotte.md`.
 - **Stalagmites** (petites, 1 case ; grandes, 1 × 2 cases) qui bloquent le passage ; on passe devant ou derrière.
 - **Ouverture** vue de l'intérieur : la lumière du jour qui entre en éventail (bleu sombre la nuit).
 - Palette : seulement des couleurs de `orivaryn.gpl` (encre, bleu nuit, pierre sombre, gris, taupe, pierre
