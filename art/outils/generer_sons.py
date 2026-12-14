@@ -199,17 +199,21 @@ def feu():
 
 
 def coeur():
-	"""« Poum-poum » : deux coups sourds (très graves), le second plus faible."""
+	"""« Poum-poum » : deux coups sourds, le second plus faible. Un choc très grave, plus un « toc » dans les
+	médiums (harmoniques et souffle étouffé) : sans lui, un haut-parleur de téléphone ne le rendrait presque pas."""
 	def coup(force):
 		d = 0.16
 		t = temps(d)
 		frequence = 62 * (1.0 + 0.8 * np.exp(-t / 0.02))   # la note tombe vite : un choc, pas une note
-		son = np.sin(2 * np.pi * np.cumsum(frequence) / FREQ) * enveloppe(len(t), 0.004, 0.045)
-		return son * force
+		phase = 2 * np.pi * np.cumsum(frequence) / FREQ
+		env = enveloppe(len(t), 0.004, 0.045)
+		grave = np.sin(phase) + 0.6 * np.sin(2 * phase) + 0.45 * np.sin(3 * phase) + 0.3 * np.sin(4 * phase)
+		toc = passe_bande(hasard.standard_normal(len(t)), 150, 600) * enveloppe(len(t), 0.002, 0.02)
+		return (grave * env + toc * 0.8) * force
 	piste = np.zeros(int(0.45 * FREQ))
 	poser(piste, coup(1.0), 0.0)
 	poser(piste, coup(0.7), 0.17)
-	return normaliser_crete(passe_bas(piste, 300), -1)
+	return normaliser_crete(passe_bas(piste, 1500), -1)
 
 
 def pas_eau():
@@ -324,6 +328,25 @@ def ecrire(nom, signal):
 	print(texte)
 
 
+def apercu(sons):
+	"""Tous les sons à la suite (les boucles : leurs 6 premières secondes), séparés par un silence : pour tout
+	écouter d'un coup (audio/sfx/fabriques/apercu_sons.ogg, comme les apercu_*.png des dessins)."""
+	morceaux = []
+	for nom, signal in sons.items():
+		morceaux.append(signal[:6 * FREQ] if nom in BOUCLES else signal)
+		morceaux.append(np.zeros(int(0.8 * FREQ)))
+	tout = np.concatenate(morceaux)
+	with tempfile.TemporaryDirectory() as dossier:
+		wav = os.path.join(dossier, "son.wav")
+		wavfile.write(wav, FREQ, (tout * 32767).astype(np.int16))
+		sortie = os.path.join(SOURCES, "apercu_sons.ogg")
+		subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "5", sortie], check=True)
+	print("aperçu : " + " · ".join(sons))
+
+
 if __name__ == "__main__":
+	faits = {}
 	for nom, fabrique in SONS.items():
-		ecrire(nom, fabrique())
+		faits[nom] = fabrique()
+		ecrire(nom, faits[nom])
+	apercu(faits)

@@ -4,7 +4,7 @@ extends SceneTree
 ## Ambiance de jour, de nuit (fondu), moitié moins forte en pause, coupée à 0 % ; sol sous les pieds (herbe, chemin,
 ## berge, gué, grotte) ; des pas en marchant, aucun immobile ; le cœur au battement ; le feu crépite allumé, se tait
 ## éteint ; Mitis : souffle, cri, fuite, frôlement dans la végétation près du héros (pas loin de lui) ; dans la
-## Gueule le jour, l'ambiance de grotte et sa respiration quand elle dort.
+## Gueule le jour, l'ambiance de grotte et sa respiration quand elle dort ; pas de frôlement par-dessus son cri.
 var f := 0
 var t0 := 0
 var etape := 0
@@ -184,11 +184,15 @@ func _process(_d) -> bool:
 				poser(plante.global_position + Vector2(0, 40))   # 2,5 cases
 				m.visible = true; m.modulate.a = 1.0
 				m._aller(RODE)
+				m._voix.stop()
+				# Sa logique en pause : elle ne repère pas le héros (sinon elle passerait au signal) ; le test la fait
+				# bouger dans le buisson et appelle lui-même ses bruits, à chaque image.
+				m.process_mode = Node.PROCESS_MODE_DISABLED
 				noter()
 			if dt >= 3 and dt < 120:
 				# elle se faufile dans le buisson (on la tient là, en mouvement)
 				m.global_position = garde.plante.global_position + Vector2(sin(f * 0.2) * 4.0, 0)
-				m.etat = RODE
+				m._bruits(heros(), 1.0 / 60.0)
 			if dt == 120:
 				var n := depuis("mitis_frolement")
 				print("3. Mitis dans un buisson, héros à 2,5 cases, 2 s : %d frôlements" % n)
@@ -197,12 +201,23 @@ func _process(_d) -> bool:
 				noter()
 			if dt > 120 and dt < 240:
 				m.global_position = garde.plante.global_position + Vector2(sin(f * 0.2) * 4.0, 0)
-				m.etat = RODE
+				m._bruits(heros(), 1.0 / 60.0)
 			if dt == 240:
 				verifier("héros loin (7,5 cases) : pas de frôlement", depuis("mitis_frolement") == 0)
+				# elle bondit hors du buisson, le héros tout près : son cri n'est pas coupé par un frôlement
+				poser(garde.plante.global_position + Vector2(0, 40))
+				m._aller(BOND)
+				noter()
+			if dt > 240 and dt < 272:
+				m.global_position = garde.plante.global_position + Vector2(sin(f * 0.2) * 4.0, 0)
+				m._bruits(heros(), 1.0 / 60.0)
+			if dt == 272:
+				verifier("pendant le bond : pas de frôlement par-dessus le cri", depuis("mitis_frolement") == 0 and m._voix.stream == S._sons.mitis_cri[0])
 				m.global_position = Vector2(5000, 5000)
+				m.process_mode = Node.PROCESS_MODE_INHERIT
+				m._aller(RODE)
 				jour()
-			if dt == 243:
+			if dt == 275:
 				current_scene._changer_zone("gueule", "entree")
 				suivante()
 		5:   # 4. la Gueule, le jour

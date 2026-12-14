@@ -395,7 +395,10 @@ func _bruits(heros: Heros, delta: float) -> void:
 	var bouge := _pos_bruits != Vector2.INF and global_position.distance_to(_pos_bruits) > 0.01
 	_pos_bruits = global_position
 	_prochain_frolement -= delta
-	if not bouge or _prochain_frolement > 0.0 or not visible or heros == null or etat in [Etat.CACHEE, Etat.DORT, Etat.AILLEURS, Etat.ABSENTE]:
+	# Seulement avant son signal (elle rôde, approche, cherche, recule) ; jamais par-dessus son souffle, son cri
+	# ou sa fuite (ils passent par le même lecteur).
+	if not bouge or _prochain_frolement > 0.0 or not visible or heros == null or _voix.playing \
+			or not etat in [Etat.RODE, Etat.APPROCHE, Etat.CHERCHE, Etat.RECULE]:
 		return
 	if global_position.distance_to(heros.global_position) > Reglages.val("sons", "mitis_frolement_cases") * CASE:
 		return

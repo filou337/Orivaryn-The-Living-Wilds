@@ -11,7 +11,7 @@ const PAPIER := Color("F9F6EF")
 const SABLE := Color("E3CD8B")
 const ABRICOT := Color("F0BE86")
 const LARGEUR := 170
-const LIGNE := 10       # hauteur d'une ligne (10 : les 15 lignes tiennent dans les 180 pixels de haut)
+const LIGNE := 11       # hauteur d'une ligne (10 si toutes les lignes ne tiennent pas, voir _ligne_h)
 const MARGE := 6
 const HAUT_TITRE := 14
 
@@ -157,14 +157,21 @@ func _centre_engrenage() -> Vector2:
 
 
 func _cadre() -> Rect2:
-	var hauteur := MARGE * 2 + HAUT_TITRE + _lignes().size() * LIGNE
+	var hauteur := MARGE * 2 + HAUT_TITRE + _lignes().size() * _ligne_h()
 	var ecran := get_viewport_rect().size
 	return Rect2(((ecran - Vector2(LARGEUR, hauteur)) / 2).round(), Vector2(LARGEUR, hauteur))
 
 
 func _rect_ligne(index: int) -> Rect2:
 	var cadre := _cadre()
-	return Rect2(cadre.position + Vector2(MARGE, MARGE + HAUT_TITRE + index * LIGNE), Vector2(LARGEUR - MARGE * 2, LIGNE - 1))
+	return Rect2(cadre.position + Vector2(MARGE, MARGE + HAUT_TITRE + index * _ligne_h()), Vector2(LARGEUR - MARGE * 2, _ligne_h() - 1))
+
+
+## Hauteur d'une ligne : 11 pixels, ou 10 quand il y a trop de lignes pour l'écran (sur PC en jeu, il y en a 15).
+## Sur téléphone (moins de lignes), elles gardent 11 pixels : plus faciles à toucher.
+func _ligne_h() -> int:
+	var place := get_viewport_rect().size.y - MARGE * 2 - HAUT_TITRE
+	return clampi(floori(place / _lignes().size()), 10, LIGNE)
 
 
 func _ligne_sous(point: Vector2) -> int:
