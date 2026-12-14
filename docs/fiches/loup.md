@@ -16,7 +16,7 @@ Moins dangereuse que Mitis, qui reste la menace du jeu.
   4 gris (dos sombre en « selle », flancs gris, poitrail et ventre clairs frangés), cuisses épaisses et pieds clairs,
   pattes du côté loin plus sombres, queue touffue au bout foncé ; au grognement, babines retroussées et crocs.
   Œil **abricot** : la nuit, ses **yeux brillent** (2 pixels visibles même dans le noir ; pas quand il dort).
-- Animations : marche (4), course (4 : trot, charge, fuite), assis (1), hurle (2), gronde (2, poils hérissés),
+- Animations : marche (6, fiche cycle_marche.md), course (4 : trot, charge, fuite), assis (1), hurle (2), gronde (2, poils hérissés),
   dort (1). Outil : `art/outils/generer_loup.py`.
 
 ## Où et quand

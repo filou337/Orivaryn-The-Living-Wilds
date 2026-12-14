@@ -5,7 +5,7 @@ Usage : python3 art/outils/generer_loup.py            (écrit les planches)
 Sorties (copiées dans le jeu) :
   art/export/personnages/loup/loup_<animation>.png   cases de 32 × 20, sol en y = 19
   art/export/personnages/loup/apercu_loup.png        aperçu agrandi (jour, et nuit avec les yeux qui brillent)
-Animations : marche (4), course (4 : trot, charge, fuite), assis (1), hurle (2), gronde (2), dort (1), mort (1).
+Animations : marche (6, fiche cycle_marche.md), course (4 : trot, charge, fuite), assis (1), hurle (2), gronde (2), dort (1), mort (1).
 Fiche : docs/fiches/loup.md
 
 La tête est dessinée pixel par pixel (TETES, une lettre = une couleur) ; le corps, les pattes et la queue sont
@@ -87,6 +87,46 @@ def pattes_marche(a, b, c, d):
             ((10, 11), (8.5 + b * 0.5, 15.5), (9.5 + b, 19), False), ((18, 11), (18 + d * 0.5, 15.5), (18 + d, 19), False)]
 
 
+def patte_au_pas(hanche, phase, avant, loin, pas=3.0, leve_max=3.0):
+    """Une patte pendant la marche (fiche docs/fiches/cycle_marche.md). phase de 0 à 1 :
+    de 0 à 0,5 le pied est posé et recule sous le corps (de +pas à −pas) ; de 0,5 à 1 il se lève, se replie
+    et revient vers l'avant. avant : patte avant (le bas se replie vers l'arrière, comme un poignet) ou arrière
+    (le jarret ressort vers l'arrière)."""
+    import math
+    hx, hy = hanche
+    if phase < 0.5:
+        decale, leve = pas - 4 * pas * phase, 0.0
+    else:
+        t = (phase - 0.5) / 0.5
+        decale, leve = -pas + 2 * pas * t, leve_max * math.sin(math.pi * t)
+    pied = (hx - 0.5 + decale - (0.6 * leve if avant else 0.0), 19 - leve)
+    genou = ((hx + pied[0]) / 2 + (0.7 * leve if avant else -0.7 * leve), (hy + pied[1]) / 2 + 0.3)
+    return (hanche, genou, pied, loin)
+
+
+def marche_6():
+    """Les 6 images de la marche : pattes en diagonale (avant gauche avec arrière droite, puis l'inverse),
+    le corps en haut quand les pattes d'appui passent sous lui, la tête qui descend à chaque pose, la queue qui
+    oscille."""
+    import math
+    images = []
+    for i in range(6):
+        ph = i / 6
+        haut = -1 if i in (1, 4) else 0            # le corps monte d'1 pixel
+        tete = 1 if i in (0, 3) else 0             # la tête descend d'1 pixel à chaque pose
+        q = round(math.sin(2 * math.pi * ph))      # la queue oscille d'1 pixel
+        dy = haut
+        pattes = [
+            patte_au_pas((9, 11 + dy), (ph + 0.5) % 1, False, True),    # arrière, côté loin
+            patte_au_pas((17, 11 + dy), ph, True, True),                # avant, côté loin
+            patte_au_pas((10, 11 + dy), ph, False, False),              # arrière, côté proche
+            patte_au_pas((18, 11 + dy), (ph + 0.5) % 1, True, False),   # avant, côté proche
+        ]
+        images.append(pose(corps=(13.5, 9.5 + dy, 6.5, 3.0), tete=(19, 2 + dy + tete),
+                           queue=((7, 8 + dy), (4.5, 11 + dy + q * 0.5), (4, 14 + dy + q)), pattes=pattes))
+    return images
+
+
 def pose(corps=(13.5, 9.5, 6.5, 3.0), tete=(19, 2), sorte="normale", queue=((7, 8), (4.5, 11), (4, 14)),
          pattes=None, herisse=0):
     return dict(corps=corps, tete=tete, sorte=sorte, queue=queue,
@@ -97,8 +137,7 @@ ASSIS_PATTES = [((11, 15), (13, 17), (15, 19), True), ((17, 10), (17, 15), (17.5
                 ((10, 15), (12, 17), (14, 19), False), ((18, 10), (18.5, 15), (19, 19), False)]
 
 POSES = {
-    "marche": [pose(pattes=pattes_marche(-1.5, 1.5, 1.5, -1.5)), pose(corps=(13.5, 9, 6.5, 3.0), tete=(19, 1)),
-               pose(pattes=pattes_marche(1.5, -1.5, -1.5, 1.5)), pose(corps=(13.5, 9, 6.5, 3.0), tete=(19, 1))],
+    "marche": None,   # (rempli juste après : marche_6())
     "course": [
         pose(corps=(13.5, 10.5, 7, 2.8), tete=(20, 4), sorte="course", queue=((7, 9), (3.5, 10), (1, 11)),
              pattes=[((9, 12), (6, 15), (3, 17), True), ((17, 12), (20, 15), (23, 16), True),
@@ -133,6 +172,9 @@ POSES = {
                   pattes=[((8, 16.5), (5, 17.5), (2, 18), True), ((18, 16.5), (22, 17), (26, 17), True),
                           ((9, 17), (6, 18.5), (3, 19), False), ((17, 17.5), (21, 18.5), (25, 19), False)])],
 }
+
+
+POSES["marche"] = marche_6()
 
 
 def trait(a, b, ep=1.0):

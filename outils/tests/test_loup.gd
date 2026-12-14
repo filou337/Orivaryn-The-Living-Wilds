@@ -28,6 +28,12 @@ func _process(_d) -> bool:
 		mt = get_first_node_in_group("meutes")
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "moyen"
 		print("meute : ", mt != null, "  loups ", mt.loups.size())
+		# La marche en 6 images (fiche cycle_marche.md) : une position des yeux par image.
+		var loup = mt.loups[0]
+		var images: int = loup._sprite.sprite_frames.get_frame_count("marche")
+		print("marche : ", images, " images, ", loup.YEUX.marche.size(), " positions des yeux")
+		if images != 6 or loup.YEUX.marche.size() != images:
+			push_error("SCRIPT ERROR (test) : la marche du loup doit avoir 6 images et autant de positions des yeux")
 		suivante(); return false
 	if mt == null: return false
 	e.faim = 100.0; e.soif = 100.0
