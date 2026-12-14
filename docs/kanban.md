@@ -8,7 +8,9 @@ Une seule tâche par session, choisie la veille.
 - [x] Nouveau nom : Clairsève ; docs remises à jour
 - [x] Retirer Mitis, ses indices et sa couche du code (2026-12-14)
 - [x] Fiche : l'instinct pour les animaux dangereux (loup, ours), validée et codée (2026-12-14)
-- [ ] Fiches à écrire ensemble : l'intrigue, les épreuves, les énigmes (oui ou non)
+- [x] Fiche : le cadre de l'intrigue (intrigue.md, validée le 2026-12-14)
+- [ ] Fiches à écrire ensemble : les épreuves, les énigmes (oui ou non)
+- [ ] Plus tard : le point de départ du héros, les ruines, le premier chapitre
 
 **Semaine 1**
 - [ ] Retoucher les bases du héros (face, dos) dans LibreSprite

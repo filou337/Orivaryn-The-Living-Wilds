@@ -21,12 +21,12 @@ qu'il fait guident le joueur autant que ses yeux. »
 |---|---|
 | Survie lisible | Vie, faim, soif, toujours visibles, qui baissent lentement. |
 | Exploration | Des lieux à découvrir, des passages à trouver, des grottes à éclairer soi-même. |
-| Récit | Une intrigue écrite avec soin : la qualité de l'écriture compte. Son histoire et sa forme (textes, lieux, objets…) : **à écrire ensemble.** |
+| Récit | Une intrigue écrite avec soin, lumineuse et chaleureuse : la qualité de l'écriture compte. Textes trouvés, pensées du héros, quelques humains rencontrés, lieux qui racontent ; chapitres liés aux lieux, quelques fins. Cadre : docs/fiches/intrigue.md ; l'histoire elle-même : **à écrire ensemble.** |
 | Ombre et lumière | Jour et nuit, feu, torche, grottes noires, lucioles, reflets de l'eau : la lumière est un outil et une émotion. |
 | Nature vivante | Les sons des animaux, des végétaux, de la pluie et du vent ; une faune qui vit sa vie et réagit au joueur. |
 | Épreuves | Des moments où le héros est mis à l'épreuve. Lesquelles : **à définir ensemble.** |
 | Énigmes, peut-être | Quelques énigmes liées aux lieux et à la lumière. **À décider.** |
-| Instinct | Gardé pour les animaux dangereux (loup, ours) : on les sent avant de les voir. **Fiche à faire.** |
+| Instinct | Gardé pour les animaux dangereux (loup, ours) qui menacent le héros (docs/fiches/instinct.md). |
 | Deux regards, plus tard | V1 en vue de dessus. La vue de côté (1.1) apportera la verticalité des grottes. |
 | Petit mais fini | Un jeu court, complet et soigné plutôt qu'un grand jeu jamais terminé. |
 

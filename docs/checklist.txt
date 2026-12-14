@@ -542,7 +542,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Secrets (coins cachés, objets bonus)
         [ ] fiche  — dessin  [ ] jeu  [ ] test
-  [ ] Histoire des veilleurs : inscriptions dans les ruines, révélation de la fin
+  [ ] L'histoire : chapitres liés aux lieux, quelques fins (cadre validé : intrigue.md, 2026-12-14 ; à écrire)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Placement de toutes les ressources, équilibrage du parcours (1 à 2 h)
         — fiche  — dessin  [ ] jeu  [ ] test
