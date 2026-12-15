@@ -28,9 +28,20 @@ ici, validée à son tour.
 - Les autres animations (assis, hurle, gronde, dort, mort) ne changent pas.
 - Outil : `art/outils/generer_loup.py` (aperçu avant d'écrire les planches).
 
-## L'ours, le mouton, le cerf (plus tard)
-Mêmes règles communes ; leurs particularités (lourdeur de l'ours, petites pattes sous la laine du mouton, pattes
-fines du cerf) se décideront avec chacun.
+## L'ours (validée le 2026-12-15)
+- **Marche** : refaite en 6 images, **lourde et lente** : petits pas, les pattes se lèvent peu (1 à 2 pixels),
+  avec en plus :
+  - **la bosse qui roule** : la bosse des épaules monte d'1 pixel au pas d'une patte avant, puis redescend ;
+  - **la tête basse qui balance** : elle descend d'1 pixel à chaque pas ;
+  - **le ventre qui ballotte** : le bas du ventre descend d'1 pixel juste après chaque pose.
+- Même durée de pas qu'aujourd'hui (0,18 s × 4 images → 0,12 s × 6 images).
+- **Charge** et autres animations (dressé, grogne, patte, mange…) : **gardées telles quelles**.
+- Yeux : rien ne change (ils ne brillent pas la nuit).
+- Outil : `art/outils/generer_ours.py` (aperçu avant d'écrire les planches).
+
+## Le mouton, le cerf (plus tard)
+Mêmes règles communes ; leurs particularités (petites pattes sous la laine du mouton, pattes fines du cerf) se
+décideront avec chacun.
 
 ## Questions ouvertes
-Aucune pour le loup.
+Aucune pour le loup ni pour l'ours.
