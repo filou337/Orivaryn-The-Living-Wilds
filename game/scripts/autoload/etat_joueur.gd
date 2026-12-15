@@ -97,9 +97,7 @@ func _process(delta: float) -> void:
 		-JAUGE_MAX / (_r("soif_jours") * jour) * vitesse * dt)
 	_bruler_torches(dt)
 	_soigner_peu_a_peu(delta)
-	if vie <= 0.0:
-		en_vie = false
-		mort.emit()
+	_verifier_mort()   # (si la vie a été mise à 0 directement, sans modifier_jauges)
 
 
 ## Les torches allumées tenues en main s'usent ; usée jusqu'au bout, une torche disparaît.
@@ -272,6 +270,15 @@ func modifier_jauges(delta_vie := 0.0, delta_faim := 0.0, delta_soif := 0.0) -> 
 	faim = clampf(faim + delta_faim, 0.0, JAUGE_MAX)
 	soif = clampf(soif + delta_soif, 0.0, JAUGE_MAX)
 	jauges_changees.emit()
+	_verifier_mort()
+
+
+## La mort se décide tout de suite, quand la vie tombe à 0 : sinon, à l'image suivante, la vie qui remonte
+## (héros nourri et désaltéré) la faisait repasser au-dessus de 0 et un coup mortel ne tuait pas (beta-test n°2).
+func _verifier_mort() -> void:
+	if vie <= 0.0 and en_vie and en_jeu:
+		en_vie = false
+		mort.emit()
 
 
 ## Combien d'objets de ce type peuvent encore entrer dans le sac.
