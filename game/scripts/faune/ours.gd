@@ -28,7 +28,7 @@ const ENCRE := Color("2A2620")
 ## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
 const matiere := "ours"
 const CASE := 16.0
-const ANIMATIONS := {"marche": 0.18, "charge": 0.09, "dresse": 0.7, "grogne": 0.15, "patte": 0.1, "mange": 0.4,
+const ANIMATIONS := {"marche": 0.12, "charge": 0.09, "dresse": 0.7, "grogne": 0.15, "patte": 0.1, "mange": 0.4,
 	"peche": 0.5, "dort": 1.0}
 
 var zone: Zone

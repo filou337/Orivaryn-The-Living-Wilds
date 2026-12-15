@@ -5,7 +5,7 @@ Usage : python3 art/outils/generer_ours.py            (écrit les planches)
         python3 art/outils/generer_ours.py --apercu   (n'écrit que l'aperçu, pour valider)
 Sorties : art/export/personnages/ours/ours_<animation>.png (cases de 40 × 28, sol en y = 27), copiées dans
 game/assets/sprites/faune/ours/ ; apercu_ours.png et gros_plan_ours.png pour valider.
-Animations : marche (4), charge (4), dresse (2), grogne (2), patte (3), mange (2), peche (2), dort (1), mort (1).
+Animations : marche (6, fiche cycle_marche.md), charge (4), dresse (2), grogne (2), patte (3), mange (2), peche (2), dort (1), mort (1).
 Fiche : docs/fiches/ours.md
 """
 import os
@@ -84,6 +84,44 @@ def quatre(a=0.0, b=0.0, c=0.0, d=0.0, haut=19):
             patte((27, haut), (27.5 + d * 0.5, 23.5), (28 + d, 27), False)]
 
 
+def patte_au_pas(hanche, phase, avant, loin, pas=2.0, leve_max=1.5):
+    """Une patte pendant la marche (fiche docs/fiches/cycle_marche.md, comme le loup). phase de 0 à 1 :
+    de 0 à 0,5 le pied est posé et recule sous le corps ; de 0,5 à 1 il se lève un peu (l'ours est lourd),
+    se replie et revient vers l'avant."""
+    import math
+    hx, hy = hanche
+    if phase < 0.5:
+        decale, leve = pas - 4 * pas * phase, 0.0
+    else:
+        t = (phase - 0.5) / 0.5
+        decale, leve = -pas + 2 * pas * t, leve_max * math.sin(math.pi * t)
+    pied = (hx - 0.5 + decale - (0.6 * leve if avant else 0.0), 27 - leve)
+    genou = ((hx + pied[0]) / 2 + (0.7 * leve if avant else -0.7 * leve), (hy + pied[1]) / 2 + 0.3)
+    return (hanche, genou, pied, loin)
+
+
+def marche_6():
+    """Les 6 images de la marche lourde : pattes en diagonale, le corps en haut quand les pattes d'appui passent
+    sous lui, la bosse qui roule au pas de la patte avant proche, la tête basse qui descend à chaque pose,
+    le ventre qui ballotte juste après."""
+    images = []
+    for i in range(6):
+        ph = i / 6
+        dy = -1 if i in (1, 4) else 0              # le corps monte d'1 pixel
+        bosse = -1 if i in (1, 2) else 0           # la bosse roule (patte avant proche levée)
+        tete = 1 if i in (0, 3) else 0             # la tête descend d'1 pixel à chaque pose
+        ventre = 0.5 if i in (2, 5) else 0.0       # le bas du ventre descend d'1 pixel après la pose
+        pattes = [
+            patte_au_pas((11, 19 + dy), (ph + 0.5) % 1, False, True),   # arrière, côté loin
+            patte_au_pas((25, 19 + dy), ph, True, True),                # avant, côté loin
+            patte_au_pas((13, 19 + dy), ph, False, False),              # arrière, côté proche
+            patte_au_pas((27, 19 + dy), (ph + 0.5) % 1, True, False),   # avant, côté proche
+        ]
+        images.append(pose(corps=(18, 16.5 + dy + ventre, 10, 5.5 + ventre), bosse=(24, 12 + dy + bosse, 5, 3.5),
+                           tete=(27, 10 + dy + tete), pattes=pattes))
+    return images
+
+
 def pose(corps=(18, 16.5, 10, 5.5), bosse=(24, 12, 5, 3.5), tete=(27, 10), sorte="normale", pattes=None,
          dresse=False):
     return dict(corps=corps, bosse=bosse, tete=tete, sorte=sorte, pattes=pattes if pattes is not None else quatre(),
@@ -94,8 +132,7 @@ DRESSE_PATTES = [patte((15, 22), (15, 25), (15.5, 27), True), patte((22, 13), (2
                  patte((18, 22), (18, 25), (19, 27), False), patte((23, 14), (25.5, 17), (26, 19), False)]
 
 POSES = {
-    "marche": [pose(pattes=quatre(-2, 2, 2, -2)), pose(corps=(18, 16, 10, 5.5), bosse=(24, 11.5, 5, 3.5), tete=(27, 10)),
-               pose(pattes=quatre(2, -2, -2, 2)), pose(corps=(18, 16, 10, 5.5), bosse=(24, 11.5, 5, 3.5), tete=(27, 10))],
+    "marche": None,   # (rempli juste après : marche_6())
     "charge": [
         pose(corps=(18, 16.5, 11, 5), bosse=(25, 12, 5, 3.5), tete=(27, 11),
              pattes=[patte((11, 19), (7, 22), (4, 24), True), patte((25, 19), (29, 22), (32, 24), True),
@@ -143,6 +180,9 @@ POSES = {
                   pattes=[patte((8, 25), (5, 26), (2, 26.5), True), patte((22, 25), (28, 25.5), (33, 25.5), True),
                           patte((10, 26), (6, 27), (3, 27), False), patte((23, 26), (29, 27), (35, 27), False)])],
 }
+
+
+POSES["marche"] = marche_6()
 
 
 def trait(a, b, ep=1.0):

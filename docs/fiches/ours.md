@@ -14,7 +14,7 @@ en marchant ; le feu et la torche l'arrêtent ; les coups l'énervent.
 - ≈ 30 × 20 px de profil (case de 40 × 28), plus grand que le héros ; dressé ≈ 28 px. Massif, **bosse sur les
   épaules**, petites oreilles rondes, large museau **caramel** et grosse truffe, pelage **brun kraft** (dessus plus
   clair bois, ventre et pattes du côté loin écorce sombre), **griffes claires**.
-- Animations : marche (4), charge (4), dressé (2 : il regarde, puis renifle le nez levé), grogne (2, gueule ouverte,
+- Animations : marche (6, fiche cycle_marche.md), charge (4), dressé (2 : il regarde, puis renifle le nez levé), grogne (2, gueule ouverte,
   crocs), coup de patte (3), mange (2), pêche (2), dort (1). Outil : `art/outils/generer_ours.py`.
 
 ## Où et quand

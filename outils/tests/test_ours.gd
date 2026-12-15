@@ -42,6 +42,10 @@ func _process(_d) -> bool:
 			for a in get_nodes_in_group("frappables"):
 				if a.get_script() and a.get_script().resource_path.ends_with("arbre.gd") and a._tronc.has_node("griffures"): griffes += 1
 			print("ours : ", o != null, "  arbres griffés ", griffes)
+			# La marche en 6 images (fiche cycle_marche.md).
+			var images: int = o._sprite.sprite_frames.get_frame_count("marche")
+			print("marche : ", images, " images")
+			if images != 6: push_error("SCRIPT ERROR (test) : la marche de l'ours doit avoir 6 images")
 			h.position = o._coin + Vector2(-14 * 16, -6 * 16)
 			o._buisson = o._buisson_plein(); buisson = o._buisson
 			print("   buisson à moins de 5 cases : ", o._buisson != null)
