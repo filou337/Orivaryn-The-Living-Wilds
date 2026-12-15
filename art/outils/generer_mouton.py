@@ -7,7 +7,7 @@ Usage : python3 art/outils/generer_mouton.py            (écrit les planches)
 Sorties :
   game/assets/sprites/faune/mouton/<modele>_<animation>.png   cases de 24 × 18, sol en y = 17
      modèles : brebis, brebis_tondue, belier, belier_tondu, agneau
-     animations : repos (1), broute (2), marche (4), trotte (4), bele (2), couche (1)
+     animations : repos (1), broute (2), marche (6, fiche cycle_marche.md), trotte (4), bele (2), couche (1)
   game/assets/sprites/decors/muret/muret_<piece>.png           18 × 37 (fiche muret.md), pierres_tombees.png
   game/assets/sprites/objets/icones/laine.png                 16 × 16
   (copies dans art/export/…) ; art/export/personnages/mouton/apercu_mouton.png pour valider.
@@ -93,16 +93,49 @@ def pattes(a=0.0, b=0.0, c=0.0, d=0.0, haut=12):
             ((9.5, haut), (9.5 + b, 17), False), ((16.5, haut), (16.5 + d, 17), False)]
 
 
-def pose(corps=(12, 9.5, 6, 3.6), tete=(15, 3), bele=False, jambes=None, couche=False, mort=False):
+def pose(corps=(12, 9.5, 6, 3.6), tete=(15, 3), bele=False, jambes=None, couche=False, mort=False, ventre=0.0,
+         saut=0):
     return dict(corps=corps, tete=tete, bele=bele, pattes=jambes if jambes is not None else pattes(), couche=couche,
-                mort=mort)
+                mort=mort, ventre=ventre, saut=saut)
+
+
+def patte_au_pas(hanche, phase, avant, loin, pas=1.5, leve_max=1.0):
+    """Une patte pendant la marche (fiche docs/fiches/cycle_marche.md) : (hanche, genou, sabot, loin). Petits pas :
+    de 0 à 0,5 le sabot est posé et recule ; de 0,5 à 1 il se lève d'1 pixel, se replie et revient."""
+    import math
+    hx, hy = hanche
+    if phase < 0.5:
+        decale, leve = pas - 4 * pas * phase, 0.0
+    else:
+        t = (phase - 0.5) / 0.5
+        decale, leve = -pas + 2 * pas * t, leve_max * math.sin(math.pi * t)
+    pied = (hx + decale - (0.5 * leve if avant else 0.0), 17 - leve)
+    genou = ((hx + pied[0]) / 2 + (0.7 * leve if avant else -0.7 * leve), (hy + pied[1]) / 2)
+    return (hanche, genou, pied, loin)
+
+
+def marche_6():
+    """Les 6 images de la marche : pattes en diagonale, le corps en haut quand les pattes d'appui passent sous lui,
+    la tête qui descend à chaque pose, la laine qui ballotte juste après (pas les tondus), l'agneau qui sautille."""
+    images = []
+    for i in range(6):
+        ph = i / 6
+        dy = -1 if i in (1, 4) else 0       # le corps monte d'1 pixel
+        tete = 1 if i in (0, 3) else 0      # la tête descend d'1 pixel à chaque pose
+        ventre = 0.5 if i in (2, 5) else 0.0   # le bas de la laine descend d'1 pixel après la pose
+        jambes = [patte_au_pas((8, 12 + dy), ph, False, True),               # arrière, côté loin
+                  patte_au_pas((15, 12 + dy), (ph + 0.5) % 1, True, True),   # avant, côté loin
+                  patte_au_pas((9.5, 12 + dy), (ph + 0.5) % 1, False, False),  # arrière, côté proche
+                  patte_au_pas((16.5, 12 + dy), ph, True, False)]            # avant, côté proche
+        images.append(pose(corps=(12, 9.5 + dy, 6, 3.6), tete=(15, 3 + dy + tete), jambes=jambes, ventre=ventre,
+                           saut=1 if i in (1, 4) else 0))
+    return images
 
 
 POSES = {
     "repos": [pose()],
     "broute": [pose(tete=(16, 9), jambes=pattes(0, 0, 0.5, 0.5)), pose(tete=(16, 10), jambes=pattes(0, 0, 0.5, 0.5))],
-    "marche": [pose(jambes=pattes(-1, 1, 1, -1)), pose(corps=(12, 9, 6, 3.6), tete=(15, 2.6)),
-               pose(jambes=pattes(1, -1, -1, 1)), pose(corps=(12, 9, 6, 3.6), tete=(15, 2.6))],
+    "marche": None,   # (rempli juste après : marche_6())
     "trotte": [pose(corps=(12, 9, 6, 3.4), tete=(15, 3), jambes=pattes(-2, -1, 2, 2.5, 11.5)),
                pose(corps=(12, 8.4, 6, 3.4), tete=(15, 2.4), jambes=pattes(-2.5, -2, 3, 3, 11)),
                pose(corps=(12, 9, 6, 3.4), tete=(15, 3), jambes=pattes(1.5, 2, -1.5, -1, 11.5)),
@@ -114,6 +147,9 @@ POSES = {
                   jambes=[((6, 15), (1.5, 16), True), ((15, 15), (21, 16), True),
                           ((7, 15.5), (2.5, 17), False), ((14, 15.5), (20, 17), False)])],
 }
+
+
+POSES["marche"] = marche_6()
 
 
 def ovale(cx, cy, rx, ry, l=L, ht=HT):
@@ -140,8 +176,17 @@ def petit(p):
     q = dict(p)
     q["corps"] = (12 + (cx - 12) * k, 17 - (17 - cy) * k, rx * k, ry * k)
     q["tete"] = (12 + (p["tete"][0] - 12) * k + 0.5, 17 - (17 - p["tete"][1]) * k - 0.5)
-    q["pattes"] = [((12 + (h[0] - 12) * k, 17 - (17 - h[1]) * k), (12 + (b[0] - 12) * k, 17), loin)
-                   for (h, b, loin) in p["pattes"]]
+    e = lambda pt: (12 + (pt[0] - 12) * k, 17 - (17 - pt[1]) * k)
+    # Patte droite (hanche, sabot) : le sabot reste au sol (comme avant) ; patte qui plie (marche) : tout se réduit.
+    q["pattes"] = [(e(patte[0]), (e(patte[1])[0], 17), patte[2]) if len(patte) == 3
+                   else tuple(e(pt) for pt in patte[:-1]) + (patte[-1],) for patte in p["pattes"]]
+    # L'agneau sautille (cycle_marche.md) : tout le corps monte d'1 pixel de plus au milieu du pas.
+    s = p.get("saut", 0)
+    if s:
+        cx2, cy2, rx2, ry2 = q["corps"]
+        q["corps"] = (cx2, cy2 - s, rx2, ry2)
+        q["tete"] = (q["tete"][0], q["tete"][1] - s)
+        q["pattes"] = [((patte[0][0], patte[0][1] - s),) + patte[1:] for patte in q["pattes"]]
     return q
 
 
@@ -156,10 +201,16 @@ def dessiner(p, modele, tondu):
             if 0 <= pt[0] < L and 0 <= pt[1] < HT:
                 c[pt] = col
 
-    for (h, b, loin) in p["pattes"]:
-        if loin:
-            peindre(trait(h, b, 1.0), face_ombre)
+    def patte(pts, col):   # (hanche, sabot) ou (hanche, genou, sabot) : la marche plie
+        for a, b in zip(pts[:-1], pts[1:]):
+            peindre(trait(a, b, 1.0), col)
+
+    for jambe in p["pattes"]:
+        if jambe[-1]:
+            patte(jambe[:-1], face_ombre)
     cx, cy, rx, ry = p["corps"]
+    if not tondu and p.get("ventre", 0.0):   # la laine qui ballotte : le bas descend, le dos reste
+        cy, ry = cy + p["ventre"], ry + p["ventre"]
     if tondu:
         corps = ovale(cx, cy + 0.3, rx * 0.86, ry * 0.75)
         peindre(corps, CLAIR)
@@ -184,9 +235,10 @@ def dessiner(p, modele, tondu):
             elif alea.random() < 0.05 and y >= bas - 1:
                 peindre({(x, y)}, meche)
         peindre(ovale(cx - rx - 0.3, cy - 0.5, 1.4, 1.4), laine)   # la queue, courte
-    for (h, b, loin) in p["pattes"]:
-        if not loin:
-            peindre(trait(h, b, 1.0), face)
+    for jambe in p["pattes"]:
+        if not jambe[-1]:
+            patte(jambe[:-1], face)
+            b = jambe[-2]
             peindre({(round(b[0]), round(b[1]))}, face_ombre)   # le sabot
     tete_nom = modele + ("_bele" if p["bele"] else "")
     tete = TETES[tete_nom]

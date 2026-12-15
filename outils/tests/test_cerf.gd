@@ -22,6 +22,11 @@ func _process(_d) -> bool:
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "facile"
 		crepuscule()
 		print("harde : ", hd != null, "  membres ", hd.membres.map(func(x): return x.modele))
+		# La marche en 6 images, pour le cerf et la biche (fiche cycle_marche.md).
+		for m in hd.membres:
+			var images: int = m._sprite.sprite_frames.get_frame_count("marche")
+			print("marche du ", m.modele, " : ", images, " images")
+			if images != 6: push_error("SCRIPT ERROR (test) : la marche du cerf doit avoir 6 images")
 		suivante(); return false
 	if hd == null: return false
 	e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max
@@ -59,9 +64,16 @@ func _process(_d) -> bool:
 		if dt == 10:
 			print("3. retour : ", noms[hd.etat], "  visibles ", hd.membres.map(func(x): return x.visible), "  à la maison ", hd.membres[0].position.distance_to(hd._maison) < 1.0)
 			suivante(); return false
-	# 4. (retirée le 2026-12-14 : c'était Mitis qui faisait fuir la harde)
+	# 4. Au calme, au crépuscule, un cerf qui fait quelques pas joue « marche » (il ne glisse plus en « repos »).
 	if etape == 4:
-		suivante(); return false
+		if dt == 2:
+			crepuscule()
+			hd._pas_restants[hd.membres[0]] = [Vector2.RIGHT, 1.0]
+		if dt == 20:
+			var anim: String = hd.membres[0]._sprite.animation
+			print("4. quelques pas au calme : ", noms[hd.etat], "  animation ", anim)
+			if anim != "marche": push_error("SCRIPT ERROR (test) : le cerf qui avance doit jouer « marche »")
+			suivante(); return false
 	# 5. Plein jour : couchés. Empreintes de sabots sur le chemin.
 	if etape == 5:
 		if dt == 2:

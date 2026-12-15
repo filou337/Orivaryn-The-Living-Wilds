@@ -9,7 +9,7 @@ const ENCRE := Color("2A2620")
 ## Sa matière pour le poids des coups (fiche docs/fiches/impact.md, section « impact » de reglages.json).
 const matiere := "mouton"
 const PAPIER := Color("F9F6EF")
-const ANIMATIONS := {"repos": 1.0, "broute": 0.5, "marche": 0.16, "trotte": 0.09, "bele": 0.25, "couche": 1.0}
+const ANIMATIONS := {"repos": 1.0, "broute": 0.5, "marche": 0.107, "trotte": 0.09, "bele": 0.25, "couche": 1.0}
 static var _images := {}   # les SpriteFrames déjà préparées, par nom d'image (« brebis », « belier_tondu »…)
 
 var troupeau: Node2D

@@ -24,6 +24,11 @@ func _process(_d) -> bool:
 		tr = get_first_node_in_group("troupeaux"); mt = get_first_node_in_group("meutes")
 		e.faim = 100.0; e.soif = 100.0; e.vie = e.vie_max; e.difficulte = "moyen"
 		phase("jour")
+		# La marche en 6 images, pour chaque mouton (fiche cycle_marche.md).
+		for m in tr.membres:
+			var images: int = m._sprite.sprite_frames.get_frame_count("marche")
+			print("marche du ", m.modele, " : ", images, " images")
+			if images != 6: push_error("SCRIPT ERROR (test) : la marche du mouton doit avoir 6 images")
 		suivante(); return false
 	if tr == null: return false
 	for o in get_nodes_in_group("ours"): o._ignore = 1000.0

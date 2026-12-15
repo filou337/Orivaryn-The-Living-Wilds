@@ -7,7 +7,7 @@ extends StaticBody2D
 
 const ENCRE := Color("2A2620")
 ## Animations : nom → durée d'une image (secondes).
-const ANIMATIONS := {"repos": 0.6, "broute": 0.35, "alerte": 1.0, "pied": 0.12, "course": 0.09, "couche": 1.0}
+const ANIMATIONS := {"repos": 0.6, "marche": 0.12, "broute": 0.35, "alerte": 1.0, "pied": 0.12, "course": 0.09, "couche": 1.0}
 
 var modele := "cerf"           # « cerf » ou « biche »
 var zone: Zone

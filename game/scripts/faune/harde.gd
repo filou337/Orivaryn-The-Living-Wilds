@@ -275,7 +275,7 @@ func _vivre(delta: float) -> void:
 			pas[1] -= delta
 			if not m.avancer(pas[0], _r("vitesse_marche") * delta) or pas[1] <= 0.0:
 				_pas_restants.erase(m)
-			m.jouer("repos")
+			m.jouer("marche")   # pas lent, 6 images (fiche cycle_marche.md)
 		elif randf() < delta * 0.25:
 			var vers := Vector2.from_angle(randf() * TAU)
 			if m.position.distance_to(_maison) > 40.0:

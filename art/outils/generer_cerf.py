@@ -5,7 +5,7 @@ Usage : python3 art/outils/generer_cerf.py            (écrit les planches)
 Sorties (copiées dans le jeu) :
   art/export/personnages/cerf/<cerf|biche>/<modele>_<animation>.png    cases de 32 × 26, sol en y = 25
   art/export/personnages/cerf/apercu_cerf.png                          aperçu agrandi
-Animations : repos (2), broute (2), alerte (1), pied (2), course (4), couche (1), mort (1).
+Animations : repos (2), marche (6, fiche cycle_marche.md), broute (2), alerte (1), pied (2), course (4), couche (1), mort (1).
 Fiche : docs/fiches/cerf.md
 
 Chaque pose est faite de formes simples (corps ovale, cou, tête, pattes, queue, bois) ; le contour encre est
@@ -35,6 +35,40 @@ def pose(corps=(14, 15, 7.5, 3.6), cou=((20, 13), (23, 8)), tete=(24.5, 7.5), pa
             "museau": museau, "couche": couche, "mort": mort}
 
 
+def patte_au_pas(hanche, phase, avant, pas=2.5, leve_max=3.0):
+    """Une patte pendant la marche (fiche docs/fiches/cycle_marche.md) : (hanche, genou, sabot). phase de 0 à 1 :
+    de 0 à 0,5 le sabot est posé et recule sous le corps ; de 0,5 à 1 il se lève haut (pas fins du cerf), se replie et
+    revient vers l'avant."""
+    hx, hy = hanche
+    if phase < 0.5:
+        decale, leve = pas - 4 * pas * phase, 0.0
+    else:
+        t = (phase - 0.5) / 0.5
+        decale, leve = -pas + 2 * pas * t, leve_max * math.sin(math.pi * t)
+    pied = (hx + decale - (0.6 * leve if avant else 0.0), 25 - leve)
+    genou = ((hx + pied[0]) / 2 + (0.7 * leve if avant else -0.7 * leve), (hy + pied[1]) / 2 + 0.3)
+    return (hanche, genou, pied)
+
+
+def marche_6():
+    """Les 6 images de la marche : pattes en diagonale (avant proche avec arrière loin, puis l'inverse), le corps en
+    haut quand les pattes d'appui passent sous lui, la tête (et les bois) qui descend à chaque pose, la queue qui bat."""
+    images = []
+    for i in range(6):
+        ph = i / 6
+        dy = -1 if i in (1, 4) else 0      # le corps monte d'1 pixel
+        tete = 1 if i in (0, 3) else 0     # la tête descend d'1 pixel à chaque pose
+        q = -1 if i % 3 == 1 else 0        # la queue bat d'1 pixel
+        pattes = [patte_au_pas((9, 17 + dy), ph, False),               # arrière, côté loin
+                  patte_au_pas((11, 17 + dy), (ph + 0.5) % 1, False),  # arrière, côté proche
+                  patte_au_pas((18, 17 + dy), (ph + 0.5) % 1, True),   # avant, côté loin
+                  patte_au_pas((20, 17 + dy), ph, True)]               # avant, côté proche
+        images.append(pose(corps=(14, 15 + dy, 7.5, 3.6), cou=((20, 13 + dy), (23, 8 + dy + tete)),
+                           tete=(24.5, 7.5 + dy + tete), oreille=(23, 5 + dy + tete), queue=(6, 13 + dy + q),
+                           pattes=pattes))
+    return images
+
+
 def bas(cou, tete, dy):
     return ((cou[0][0], cou[0][1]), (cou[1][0] + 1, cou[1][1] + dy)), (tete[0] + 1, tete[1] + dy)
 
@@ -42,6 +76,7 @@ def bas(cou, tete, dy):
 C1, T1 = bas(((20, 13), (23, 8)), (24.5, 7.5), 9)
 POSES = {
     "repos": [pose(), pose(oreille=(22, 5))],
+    "marche": None,   # (rempli juste après : marche_6())
     "broute": [pose(cou=C1, tete=T1, oreille=(23, 14)), pose(cou=C1, tete=(T1[0], T1[1] + 0.6), oreille=(23, 14))],
     "alerte": [pose(cou=((20, 12), (22, 6)), tete=(23, 5), oreille=(22, 2), queue=(6, 12))],
     "pied": [pose(pattes=[((9, 17), (9, 25)), ((11, 17), (11, 25)), ((18, 17), (18, 23)), ((20, 17), (20, 25))]),
@@ -64,6 +99,9 @@ POSES = {
 # Les bois du cerf : des traits partant du haut de la tête (relatifs à la tête).
 BOIS_TRAITS = [((0, -2), (-2, -6)), ((-2, -6), (-4, -8)), ((-2, -6), (-1, -9)), ((-1, -4), (-4, -5)),
                ((1, -2), (2, -6)), ((2, -6), (1, -9)), ((2, -6), (4, -8))]
+
+
+POSES["marche"] = marche_6()
 
 
 def trait(a, b, epaisseur=1.0):
@@ -94,11 +132,13 @@ def dessiner(p, biche):
             if 0 <= pt[0] < L and 0 <= pt[1] < HT:
                 couleurs[pt] = c
     cx, cy = e(p["corps"][:2])
-    for i, (haut, bas_) in enumerate(p["pattes"]):
+    for i, patte in enumerate(p["pattes"]):
         # Les pattes du côté loin (2e et 4e) en kraft, plus sombres : on distingue les quatre.
+        # Une patte : (haut, bas), ou (haut, genou, bas) pour la marche, qui plie.
         loin = i % 2 == 0 and len(p["pattes"]) == 4
-        peindre(trait(e(haut), e(bas_), 1.6 if not biche else 1.2), KRAFT if loin else CARAMEL)
-        b = e(bas_)
+        for a, b in zip(patte[:-1], patte[1:]):
+            peindre(trait(e(a), e(b), 1.6 if not biche else 1.2), KRAFT if loin else CARAMEL)
+        b = e(patte[-1])
         if not p["couche"]:
             peindre({(round(b[0]), round(b[1]))}, ENCRE)   # le sabot
     peindre(ovale(cx, cy, p["corps"][2] * k, p["corps"][3] * k), CARAMEL)
@@ -151,7 +191,7 @@ def main():
                 os.makedirs(dossier, exist_ok=True)
                 planche.save(os.path.join(dossier, f"{modele}_{nom}.png"))
     os.makedirs(SORTIE, exist_ok=True)
-    apercu = Image.new("RGBA", (L * 13 + 28, HT * 2 + 12), H("5D7052"))
+    apercu = Image.new("RGBA", (L * 19 + 32, HT * 2 + 12), H("5D7052"))
     for r, modele in enumerate(("cerf", "biche")):
         x = 2
         for nom in POSES:
