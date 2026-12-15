@@ -6,7 +6,7 @@ func _initialize():
 	change_scene_to_file("res://scenes/main.tscn")
 func _process(_d) -> bool:
 	f += 1
-	if f == 60: root.get_texture().get_image().save_png("/tmp/claude-1000/s/292525446955/scratchpad/beta2/" + nom + "_jeu.png"); Input.action_press("inventaire")
+	if f == 60: root.get_texture().get_image().save_png(OS.get_environment("BETA_SORTIE") + "/" + nom + "_jeu.png"); Input.action_press("inventaire")
 	if f == 62: Input.action_release("inventaire")
-	if f == 80: root.get_texture().get_image().save_png("/tmp/claude-1000/s/292525446955/scratchpad/beta2/" + nom + "_sac.png"); quit(); return true
+	if f == 80: root.get_texture().get_image().save_png(OS.get_environment("BETA_SORTIE") + "/" + nom + "_sac.png"); quit(); return true
 	return false

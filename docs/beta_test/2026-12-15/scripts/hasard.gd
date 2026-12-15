@@ -170,6 +170,10 @@ func _process(_d) -> bool:
 			for a in ["gauche", "droite", "haut", "bas", "action", "frapper", "courir"]: Input.action_release(a)
 			current_scene._zone.sauvegarder_reprise()
 			avant = instantane()
+			# Tout effacer en mémoire (valeurs bizarres exprès) : seul le fichier peut tout remettre.
+			E().reinitialiser(); E().vie = 1.0; E().faim = 1.0; E().soif = 1.0
+			root.get_node("Temps").secondes = 0.0; root.get_node("Temps").total = 0.0
+			load("res://scripts/monde/sauvegarde.gd").zones = {}
 			change_scene_to_file("res://scenes/main.tscn"); f_recharge = f + 30
 			return false
 		quit(); return true
@@ -177,7 +181,7 @@ func _process(_d) -> bool:
 
 func instantane() -> Dictionary:
 	var z = current_scene._zone
-	return {"zone": z.nom, "joueur": E().vers_dict(), "etat_zone": z.etat_zone(), "heros": h().global_position,
+	return {"temps_total": root.get_node("Temps").total, "zone": z.nom, "joueur": E().vers_dict(), "etat_zone": z.etat_zone(), "heros": h().global_position,
 		"temps": root.get_node("Temps").secondes, "nb_animaux": get_nodes_in_group("frappables").size()}
 
 func diff(a, b, chemin: String, sortie: Array):
