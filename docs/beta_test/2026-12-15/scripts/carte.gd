@@ -7,7 +7,7 @@ var cases := []
 var attente := 0
 var images := {}  # nom -> Image recollée
 var actuel := []
-const B := OS.get_environment("BETA_SORTIE") + "/"
+var B := OS.get_environment("BETA_SORTIE") + "/"
 func _initialize():
 	change_scene_to_file("res://scenes/main.tscn")
 	plan = [["gueule", "eclairee"]]

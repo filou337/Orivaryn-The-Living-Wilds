@@ -17,8 +17,8 @@ LÉGENDE
 
 RÉSUMÉ
   PARTIE 1 — PROTOTYPE ............ 64 / 75 faits, 2 en partie
-  PARTIE 2 — DÉMO itch.io ......... 34 / 66 faits, 11 en partie
-  PARTIE 3 — V1 PC ................ 12 / 58 faits, 6 en partie
+  PARTIE 2 — DÉMO itch.io ......... 34 / 65 faits, 10 en partie
+  PARTIE 3 — V1 PC ................ 12 / 56 faits, 6 en partie
   PARTIE 4 — PLAY STORE ........... 0 / 8 faits
   PARTIE 5 — MISE À JOUR 1.1 ...... 0 / 8 faits
 
@@ -218,7 +218,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 2 — DÉMO itch.io                                                34 / 66 faits, 11 en partie
+  PARTIE 2 — DÉMO itch.io                                                34 / 65 faits, 10 en partie
   1 zone extérieure + 1 grotte sombre + le début de l'histoire.
   Graphismes finaux, sauvegarde, 15–20 min de jeu.
   Critère de passage : les joueurs ont envie de continuer l'histoire ; la grotte et la nuit créent de la tension.
@@ -382,9 +382,9 @@ RÉSUMÉ
         [x] fiche (arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [ ] Souche (arbre coupé), jeune pousse, arbre qui repousse
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [~] Herbes hautes comme cachette contre la créature (seulement si elle n'a pas déjà vu le héros)
+  [-] Herbes hautes comme cachette contre la créature (seulement si elle n'a pas déjà vu le héros)
         [x] fiche (sol.md)  [x] dessin  [~] jeu  [ ] test
-        Fait : elles cachent les jambes. Reste : la règle de la créature (elle n'existe pas encore).
+        Retiré le 2026-12-14 avec Mitis. Elles cachent toujours les jambes du héros.
   [~] Buissons, fougères, fleurs, champignons, roseaux au bord de l'eau
         [x] fiche (sol.md, eau.md)  [~] dessin  [~] jeu  [~] test
         Fait : roseaux, fleurs, champignons sur bûche. Reste : fougères, buissons simples.
@@ -409,7 +409,7 @@ RÉSUMÉ
 
   [x] Gourde (transporter de l'eau) · 2026-12-07 · 94285b8
         [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test   (3 gorgées, remplie à la rivière, bouillie au feu)
-  [x] Torche (lumière, éloigne les créatures, s'use) · 2026-12-07 · d411839
+  [x] Torche (lumière, éloigne les loups et l'ours, s'use) · 2026-12-07 · d411839
         [x] fiche (torche.md, fabrication.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu, ou fabriquée à la main)
   [x] Hache (couper le bois) ....................................... 2026-12-07 · 9eeab27
         [x] fiche (hache.md, etabli.md)  [x] dessin  [x] jeu  [x] test (test_hache)
@@ -453,7 +453,7 @@ RÉSUMÉ
 
 
 ################################################################################
-  PARTIE 3 — V1 PC                                                         12 / 58 faits, 6 en partie
+  PARTIE 3 — V1 PC                                                         12 / 56 faits, 6 en partie
   1 biome, 3 zones extérieures, 3 grottes / intérieurs, 10–15 recettes, une fin. 1–2 h de jeu.
   Critère de passage : jeu complet sans bug bloquant ; 12 testeurs Android identifiés.
 ################################################################################
@@ -494,11 +494,11 @@ RÉSUMÉ
   [ ] Équilibrage dans les fichiers de données
         — fiche  — dessin  [ ] jeu  [ ] test
 
-  LA CRÉATURE CACHÉE
+  LA CRÉATURE CACHÉE (retirée le 2026-12-14 : le jeu n'a plus de créature)
 
-  [ ] Version complète : soupçonner, traquer, perdre la trace (mises à jour 1.0.x)
+  [-] Version complète : soupçonner, traquer, perdre la trace (mises à jour 1.0.x)   (retiré le 2026-12-14)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Ne repère pas le héros caché dans les herbes hautes, sauf s'il l'avait déjà vu
+  [-] Ne repère pas le héros caché dans les herbes hautes, sauf s'il l'avait déjà vu   (retiré le 2026-12-14)
         [ ] fiche  — dessin  [ ] jeu  [ ] test
 
   OBJETS FABRIQUÉS
@@ -703,7 +703,6 @@ RÉSUMÉ
   QUESTIONS OUVERTES (à trancher ensemble le moment venu)
 ================================================================================
 
-  (?) La créature cachée : apparence, habitat, ce qu'elle cherche (sa fiche, au début de la démo).
   (?) Objets de progression : clés, offrandes aux ruines ? (V1)
   (?) La garde (se protéger) : dans plus-tard.md, sauf si frappe et roulade ne suffisent pas en test.
   (?) Sous l'eau (1.1) : nager, plonger, respiration ?
@@ -719,7 +718,7 @@ RÉSUMÉ
 
   Vue de dessus en 3/4 (comme Eastward) ; vue de côté en mise à jour 1.1.
   Marche + course · faune paisible et personnages secondaires en V1 · ressources qui repoussent ·
-  herbes hautes = cachette si la créature ne l'a pas vu · champignons toxiques · torche qui s'use ·
+  champignons toxiques · torche qui s'use ·
   dormir au feu de camp · carte et boussole · inventaire qui s'agrandit · météo en V1 · chasse et pêche ·
   sanglier en V1, grizzly après · zones : Lisière → Bois-Noir → Marais des Brumes.
   Zones de rangement de cette checklist : Partout, Surface, Sous-sol, Sous l'eau (1.1). Pas de mine
