@@ -5,6 +5,7 @@ extends Node2D
 ## - HURLE   (crépuscule) : assis devant la tanière, ils hurlent de temps en temps (arcs à l'écran, instinct) ;
 ## - RODE    (nuit) : ils tournent en groupe sur un grand cercle autour de la tanière ;
 ## - SUIT    : le héros est à 8 cases : ils le suivent à 6 cases ; trop près (4 cases) : grognement ou charge ;
+##             après 30 s sans qu'il approche : le plus proche s'avance et gronde (intimidation, voir _intimide) ;
 ## - GRONDE  (facile, moyen) : le plus proche gronde 1,5 s ; le héros toujours près : il charge ;
 ## - CHARGE  : un seul loup fonce et mord (dégâts selon la difficulté), puis RECUL de 3 cases, et 4 s d'attente ;
 ## - ATTEND  : le héros est au feu, tient une torche ou est perché : ils attendent à distance 20 s, puis partent ;
@@ -41,6 +42,8 @@ var _nombre := 0                    # combien de loups au départ (la meute se r
 var _mort_a := -1.0                 # Temps.total du dernier loup tué (-1 : aucun)
 var _a_garder := -1                 # partie reprise : combien de loups vivaient (les autres sont retirés)
 var _pris: Array[Loup] = []         # loups retenus par un piège (fiche docs/fiches/pieges.md) : hors de la meute
+var _suivi_s := 0.0                 # depuis combien de temps la meute suit le héros (SUIT)
+var _intimide := false              # GRONDE est une intimidation : le héros immobile depuis immobile_s
 
 
 func _ready() -> void:
@@ -170,23 +173,45 @@ func _process(delta: float) -> void:
 			for loup in loups:
 				if loup.global_position.distance_to(heros.global_position) < 5 * 16:
 					loup.tourner_vers(heros.global_position.x)
+			_suivi_s += delta
 			if d > _r("repere_cases") * 16 * 1.5:
 				_retour_normal()
+			elif _suivi_s >= _r("immobile_s") and _recharge <= 0.0 and d >= _r("gronde_cases") * 16:
+				# Le héros ne bouge plus (fiche loup.md, « Le héros reste immobile ») : le plus proche s'avance et gronde.
+				etat = Etat.GRONDE
+				_intimide = true
+				_minuteur = _r("gronde_s")
+				_attaquant = _plus_proche(heros.global_position)
 			elif d < _r("gronde_cases") * 16 and _recharge <= 0.0:
 				if EtatJoueur.vie <= Reglages.difficulte("loup_vie_min"):
 					_partir()   # facile : on ne meurt pas des loups
 				elif Reglages.difficulte("loup_previent") > 0.0:
 					etat = Etat.GRONDE
+					_suivi_s = 0.0
 					_minuteur = _r("gronde_s")
 					_attaquant = _plus_proche(heros.global_position)
 				else:
 					_charger(heros)
 		Etat.GRONDE:
+			if _intimide and _attaquant.global_position.distance_to(heros.global_position) > _r("gronde_cases") * 16 + 4:
+				# L'intimidation : il s'avance d'abord jusqu'à 4 cases (le grognement commence en arrivant ; 4 px de
+				# marge : il s'arrête un peu avant le point visé).
+				var face := heros.global_position + (_attaquant.global_position - heros.global_position).normalized() * (_r("gronde_cases") * 16 - 4)
+				_attaquant.aller_vers(face, _r("vitesse_marche"), delta, "marche")
+				_minuteur = _r("gronde_s")
+				return
 			_attaquant.jouer("gronde")
 			_attaquant.tourner_vers(heros.global_position.x)
 			if _a_l_abri(heros):
 				etat = Etat.ATTEND
 				_minuteur = _r("attente_abri_s")
+				_intimide = false
+			elif _intimide and (EtatJoueur.en_course or heros._roulade_reste > 0.0):
+				_intimide = false
+				_charger(heros)   # il fuit : le loup charge
+			elif _intimide and _minuteur <= 0.0:
+				_intimide = false
+				_partir()   # il a tenu bon : la meute repart (comme devant un feu)
 			elif _minuteur <= 0.0:
 				if d < _r("gronde_cases") * 16:
 					_charger(heros)
@@ -363,10 +388,12 @@ func _finir_chasse() -> void:
 func _suivre() -> void:
 	etat = Etat.SUIT
 	_coups = 0
+	_suivi_s = 0.0
 
 
 func _charger(heros: Heros) -> void:
 	etat = Etat.CHARGE
+	_suivi_s = 0.0
 	_attaquant = _plus_proche(heros.global_position)
 	_depart_charge = _attaquant.global_position
 	_minuteur = 2.0

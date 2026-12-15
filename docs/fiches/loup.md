@@ -41,6 +41,18 @@ Moins dangereuse que Mitis, qui reste la menace du jeu.
   des loups en facile.
 - **La roulade** esquive la charge (comme pour Mitis).
 
+### Le héros reste immobile (validé le 2026-12-15 ; beta-test n°2, point 2.3)
+Aujourd'hui la meute le suit sans fin s'il ne bouge plus. Désormais :
+- Après **30 s** de suivi sans que le héros s'approche, **le loup le plus proche s'avance** jusqu'à 4 cases et
+  **gronde** (1,5 s, comme d'habitude) : c'est une intimidation.
+- Si le héros **tient bon** pendant ce grognement (il ne **court** pas, ne fait pas de roulade) : le loup recule et
+  **la meute repart**, comme devant un feu : elle rentre à sa tanière jusqu'au soir suivant (si elle se remettait à
+  rôder, elle le repérerait aussitôt et recommencerait toutes les 30 s).
+- S'il **fuit en courant** : le loup **charge** (comme aujourd'hui).
+- Il peut aussi frapper ou montrer une torche, comme d'habitude. En **difficile** (pas de grognement), l'intimidation
+  est quand même un grognement : c'est le seul moment où le loup prévient.
+- Réglages : `reglages.json`, section « loup » : `immobile_s` 30.
+
 ## Se défendre
 - **Frapper** : **2 coups** (ou **1** avec le bâton taillé ou un outil en main) → le loup **glapit** et **toute la
   meute s'enfuit** jusqu'à la nuit suivante. On ne le tue pas.

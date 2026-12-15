@@ -172,7 +172,7 @@
 		"arbres_griffes": 3
 	},
 	"loup": {
-		"_aide": "Loups (fiche docs/fiches/loup.md). Distances en cases, vitesses en px/s. repere_cases : la meute repère le héros et le suit à suivi_cases. gronde_cases : plus près, grognement (gronde_s) puis charge. recul_cases / recharge_s : après une morsure. morsures_max : la meute repart après. coups_fuite : coups pour la faire fuir (1 avec un outil). distance_feu_cases : ils restent si loin du feu ou de la torche ; attente_abri_s : puis repartent. hurlement_cases : le héros voit le hurlement. cercle_cases : la nuit, leur tour autour de la tanière.",
+		"_aide": "Loups (fiche docs/fiches/loup.md). Distances en cases, vitesses en px/s. repere_cases : la meute repère le héros et le suit à suivi_cases. gronde_cases : plus près, grognement (gronde_s) puis charge. recul_cases / recharge_s : après une morsure. morsures_max : la meute repart après. coups_fuite : coups pour la faire fuir (1 avec un outil). distance_feu_cases : ils restent si loin du feu ou de la torche ; attente_abri_s : puis repartent. hurlement_cases : le héros voit le hurlement. cercle_cases : la nuit, leur tour autour de la tanière. immobile_s : le héros suivi sans approcher depuis si longtemps : un loup s'avance et gronde ; s'il tient bon (sans courir ni rouler), la meute repart.",
 		"repere_cases": 8,
 		"suivi_cases": 6,
 		"gronde_cases": 4,
@@ -187,7 +187,8 @@
 		"distance_feu_cases": 3,
 		"attente_abri_s": 20,
 		"hurlement_cases": 20,
-		"cercle_cases": 10
+		"cercle_cases": 10,
+		"immobile_s": 30
 	},
 	"cerf": {
 		"_aide": "Cerf et biches (fiche docs/fiches/cerf.md). alerte_* : à cette distance (cases) la harde se fige, selon que le héros est immobile, marche ou court. fuite_cases : plus près, elle détale. calme_apres_s : le héros ne s'approche plus depuis si longtemps : elle se calme. pied_s : le cerf tape du pied avant la fuite. vitesse_* : px/s. retour_* : la harde revient après (s). empreinte_tous_les_cases : une empreinte de sabots sur les chemins.",

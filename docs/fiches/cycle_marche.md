@@ -39,9 +39,25 @@ ici, validée à son tour.
 - Yeux : rien ne change (ils ne brillent pas la nuit).
 - Outil : `art/outils/generer_ours.py` (aperçu avant d'écrire les planches).
 
-## Le mouton, le cerf (plus tard)
-Mêmes règles communes ; leurs particularités (petites pattes sous la laine du mouton, pattes fines du cerf) se
-décideront avec chacun.
+## Le cerf et la biche (validée le 2026-12-15)
+- **Nouvelle animation « marche »** (il n'en avait pas : il glissait en jouant « repos », beta-test n°2, point 2.1),
+  6 images, pour le cerf et la biche :
+  - **pas hauts et fins** : pattes fines qui se lèvent de 3 pixels ;
+  - **la tête qui balance** : elle descend d'1 pixel à chaque pas (les bois du cerf suivent) ;
+  - **la queue qui remue** : la petite queue claire bat d'1 pixel.
+- La harde joue « marche » quand elle avance au pas (`harde.gd`), au lieu de « repos ».
+- Durée d'une image : 0,12 s (pas lent, la harde avance à 12 px/s).
+- Les autres animations (repos, broute, alerte, pied, course, couché, mort) ne changent pas.
+
+## Les moutons (validée le 2026-12-15)
+- **Marche** refaite en 6 images pour la brebis, le bélier, l'agneau, tondus ou non :
+  - **petits pas rapides** : pattes courtes qui se lèvent d'1 pixel ;
+  - **la laine qui ballotte** : le bas de la toison descend d'1 pixel juste après chaque pose (pas pour les tondus :
+    leur corps monte et descend seulement) ;
+  - **la tête qui balance** : elle descend d'1 pixel à chaque pas ;
+  - **l'agneau sautille** : tout son corps monte d'1 pixel de plus au milieu du pas.
+- Même durée de pas qu'aujourd'hui (4 images → 6 images plus courtes).
+- Trot et autres animations : gardés tels quels.
 
 ## Questions ouvertes
-Aucune pour le loup ni pour l'ours.
+Aucune pour le loup ni pour l'ours, le cerf ni les moutons.
