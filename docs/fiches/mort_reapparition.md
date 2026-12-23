@@ -10,12 +10,13 @@ sur le lieu de sa mort, à reprendre avant de mourir à nouveau.
 
 ## Réapparition
 - Au **dernier feu** allumé ou nourri (même éteint depuis) ; s'il n'y en a aucun : au **point de départ** (`@`).
-- Jauges : faim et soif pleines, maladie effacée.
+- Jauges : faim et soif à **100** en facile, **50** en moyen, **30** en difficile (`faim_soif_apres_mort`,
+  2026-12-23), maladie effacée.
 
 ## Malus (s'estompe)
 - **Vie maximale réduite**, qui remonte peu à peu jusqu'à 100 sur la durée du malus (`difficulte.json`).
-- Vie max juste après la mort : **70** en facile et moyen, **40** en difficile (`difficulte.json`, `vie_max_apres_mort`).
-- Durée : facile 2 min, moyen 3 min, difficile 6 min (temps réel de jeu, déjà dans `difficulte.json`).
+- Vie max juste après la mort : **70** en facile, **60** en moyen, **40** en difficile (`difficulte.json`, `vie_max_apres_mort`).
+- Durée : facile 2 min, moyen 4 min, difficile 6 min (temps réel de jeu, déjà dans `difficulte.json`).
 - Affichage : la partie « perdue » de la barre de vie est **hachurée**.
 
 ## Objets (selon la difficulté)

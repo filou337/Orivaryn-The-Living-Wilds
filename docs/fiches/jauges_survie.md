@@ -25,7 +25,7 @@ Icône **« malade »** (verte) à côté quand on est malade.
 ## Boire
 - Au bord de l'eau (ou dans le gué), la main apparaît au-dessus de l'eau ; chaque appui sur Action = **une gorgée,
   +30 de soif** (le héros se baisse, message « +30 soif »).
-- Chaque gorgée a un **risque de rendre malade** selon la difficulté : facile 0 %, **moyen 5 %**, difficile 10 %
+- Chaque gorgée a un **risque de rendre malade** selon la difficulté : facile 0 %, **moyen 15 %**, difficile 25 %
   (`difficulte.json`, `risque_eau`). Difficulté utilisée pour l'instant : **moyen** (`reglages.json`).
 - Soif déjà pleine : « Plus soif », rien ne se passe.
 

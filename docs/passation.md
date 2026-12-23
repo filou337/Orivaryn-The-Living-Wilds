@@ -11,7 +11,7 @@ Checklist : prototype 64/75, démo 34/65, V1 12/56.
   menu, tactile.
 - **Manque pour la démo** : l'histoire, la première épreuve, les énigmes, le tutoriel, la Lisière définitive, les
   sons des animaux.
-- **Git** : branche `dev`. Le travail du 2026-12-23 n'est **pas commité** au moment où ceci est écrit.
+- **Git** : branche `dev`. L'analyse du 2026-12-23 est le commit f2e849b ; la difficulté, le suivant.
 
 ## Par où commencer
 1. `CLAUDE.md` : les règles, dont la plus importante : **rien ne se crée sans fiche validée**.
@@ -48,15 +48,15 @@ ni le héros. La vue de côté (1.1) pourra donc le reprendre tel quel. Le trava
 - Une partie neuve commence 2 min avant le soir : réglage d'essai (`heure_depart_s`), à remettre avant la démo.
 
 ## Décisions en attente
-- La fiche des énigmes et les chiffres de difficulté.
+- La fiche des énigmes (rangées dans le kanban, pour plus tard).
 - Le point de départ du héros et l'histoire des ruines : tout le récit en dépend.
 - La fiche `menu_principal.md`, toujours « à valider ».
 - Rochers moyens et silex traversables ; rôle des herbes hautes contre les loups.
 - Le nom « Clairsève » dans les registres de marques.
-- L'audit de sécurité, arrêté après sa première phase : en attente de réponses du porteur.
+- L'audit de sécurité, arrêté après sa première phase : à reprendre. Décidé : les joueurs pourront s'échanger des sauvegardes.
 
 ## Suite conseillée
-1. Relire et commiter le travail du 2026-12-23.
+1. Jouer avec la nouvelle difficulté (moyen et difficile plus durs).
 2. Essayer sur un vrai téléphone : l'établi et les boutons viennent d'être corrigés, vus en capture seulement.
 3. Répondre aux questions de `enigmes_demo.md`, puis coder une seule énigme et la faire essayer.
 4. Le tutoriel discret, avant de faire tester des proches.

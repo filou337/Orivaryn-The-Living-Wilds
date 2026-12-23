@@ -32,7 +32,9 @@ func _process(_d) -> bool:
 	e.sac[0] = {"id": "torche", "quantite": 1, "reste": 42.0, "allumee": false}
 	e.sac[1] = {"id": "gourde", "quantite": 1, "eau": 2, "bouillie": true}
 	e.sac[2] = {"id": "bois", "quantite": 7}
+	e.faim = 5.0; e.soif = 90.0
 	z.mourir()
+	verifier("moyen : faim et soif à 50 après la mort", e.faim == 50.0 and e.soif == 50.0)
 	verifier("mort : le sac est vide", e.quantite("bois") == 0 and e.quantite("torche") == 0)
 	z.sauvegarder()
 	var contenu: Array = S.lire_zone("lisiere").baluchon.contenu

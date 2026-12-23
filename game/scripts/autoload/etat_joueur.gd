@@ -197,7 +197,7 @@ func vider_sac_a_la_mort() -> Array:
 	return laisse
 
 
-## Reapparition au feu : faim et soif pleines, maladie effacee, vie maximale reduite (malus qui s'estompe).
+## Reapparition au feu : faim et soif selon la difficulte, maladie effacee, vie maximale reduite (malus qui s'estompe).
 func reapparaitre() -> void:
 	instinct = 0.0
 	soin_reste = 0.0
@@ -206,8 +206,8 @@ func reapparaitre() -> void:
 	malus_reste = malus_duree
 	vie_max = malus_vie_depart
 	vie = vie_max
-	faim = JAUGE_MAX
-	soif = JAUGE_MAX
+	faim = Reglages.difficulte("faim_soif_apres_mort")   # pas pleines : mourir ne doit pas servir à se nourrir
+	soif = faim
 	malade = 0.0
 	en_vie = true
 	jauges_changees.emit()

@@ -118,7 +118,7 @@ func _process(_d) -> bool:
 			print("   bouton du sac : ", inv._texte_bouton())
 			inv._agir(); inv.ouvert = false
 			print("   bue (risque 100 %, mais bouillie) : malade ", e.malade > 0.0, "  eau ", gourde().get("eau"))
-			R.difficultes["moyen"]["risque_eau"] = 0.05
+			R.difficultes["moyen"]["risque_eau"] = 0.15
 			var d = e.vers_dict(); e.depuis_dict(JSON.parse_string(JSON.stringify(d)))
 			print("   sauvegarde relue : ", gourde(), "  (eau entière ", typeof(gourde().eau) == TYPE_INT or int(gourde().eau) == gourde().eau, ")")
 			suivante(); return false

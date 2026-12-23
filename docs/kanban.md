@@ -12,6 +12,14 @@ Une seule tâche par session, choisie la veille.
 - [x] Fiche : le cadre des épreuves et des énigmes (epreuves_enigmes.md, validée le 2026-12-14)
 - [ ] Plus tard : le point de départ du héros, les ruines, le premier chapitre, sa première épreuve et ses premières énigmes
 
+**Les énigmes de la démo** (fiche `enigmes_demo.md`, à valider ; demandées pour plus tard le 2026-12-23)
+- [ ] Avec le porteur : qui étaient les Veilleurs (les textes des énigmes en dépendent)
+- [ ] Énigme 1 : la fresque qui fuit la lumière (petit)
+- [ ] Énigme 4 : le carnet du veilleur (moyen)
+- [ ] Énigme 2 : les stèles des bêtes (gros)
+- [ ] Énigme 3 : l'eau qui pèse (moyen ; demande la salle ouverte par la 2 et la page de la 4)
+- [ ] L'aide au joueur bloqué, selon la difficulté
+
 **Semaine 1**
 - [ ] Retoucher les bases du héros (face, dos) dans LibreSprite
 - [ ] Réécrire `docs/vision.md` avec tes mots

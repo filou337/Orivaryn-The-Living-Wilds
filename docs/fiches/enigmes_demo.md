@@ -1,6 +1,6 @@
 # Fiche : les énigmes de la démo, et ce qui fait durer le jeu
 
-**Type** : système · **Statut** : **à valider** (proposition du 2026-12-23, rien n'est codé) · **Étape** : D, puis V1
+**Type** : système · **Statut** : **à valider** (proposition du 2026-12-23 ; les énigmes ne sont pas codées, elles attendent dans le kanban) · **Étape** : D, puis V1
 Lié à : epreuves_enigmes.md (cadre validé), intrigue.md, gueule.md
 
 ## En une phrase
@@ -82,7 +82,7 @@ Elles s'enchaînent : la 1 pose la question de la 2, la 2 ouvre la salle de la 3
 | Première pensée du héros | après 2 min près de l'énigme | après 8 min | jamais |
 | Seconde pensée, plus claire | après 5 min | jamais | jamais |
 
-## Une difficulté élevée, même en moyen
+## Une difficulté élevée, même en moyen (validée et en jeu le 2026-12-23)
 | Réglage | Moyen actuel | Moyen proposé | Difficile actuel | Difficile proposé |
 |---|---|---|---|---|
 | Faim et soif après la mort | 100 | **50** | 100 | **30** |
@@ -116,6 +116,6 @@ avec des testeurs.
 1. Ces quatre énigmes te plaisent-elles ? Laquelle coder en premier ? (Je propose la 1 : la moins longue, et elle
    dit vite si le ton plaît.)
 2. La suite est-elle obligatoire pour finir la démo, ou facultative ?
-3. Les chiffres du moyen et du difficile : d'accord ?
+3. (réglé le 2026-12-23) Les chiffres de la difficulté.
 4. Le sac agrandi comme récompense : d'accord ?
-5. Qui étaient les Veilleurs ? Les textes des énigmes en dépendent.
+5. (vu plus tard, avec le porteur) Qui étaient les Veilleurs ? Les textes des énigmes en dépendent.

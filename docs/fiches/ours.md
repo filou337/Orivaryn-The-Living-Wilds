@@ -34,7 +34,7 @@ en marchant ; le feu et la torche l'arrêtent ; les coups l'énervent.
 | Pendant ces 3 s, le héros **s'éloigne en marchant** | Il ne charge pas ; au-delà de 6 cases, il se remet à quatre pattes et retourne à ses affaires |
 | Le héros **court**, **reste**, **avance** ou le **frappe** | **Vraie charge** (130 px/s, 3 s au plus) |
 - Il **prévient dans toutes les difficultés** (dressé, grognement, fausse charge).
-- **Coup de patte** : **25 de vie** (facile 15, difficile 35), le héros est **projeté** de 2 cases, vibration.
+- **Coup de patte** : **35 de vie** (facile 15, difficile 50), le héros est **projeté** de 2 cases, vibration.
   Puis il se retourne et **repart dans son coin** (il ignore le héros 20 s).
 - **La roulade** esquive la charge.
 - **Frapper** ne le fait pas fuir : il **s'énerve** et charge tout de suite (même endormi, il se réveille et charge).

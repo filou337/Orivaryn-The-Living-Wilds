@@ -35,7 +35,7 @@ Moins dangereuse que Mitis, qui reste la menace du jeu.
 | ≤ 4 cases, **facile et moyen** | Un loup **gronde** 1,5 s (pose basse, poils hérissés) : on peut reculer, frapper, montrer une torche |
 | ≤ 4 cases après le grognement, ou **difficile** (sans grognement) | Il **charge** (120 px/s, plus vite que la course) |
 - **Un seul loup charge à la fois**, les autres restent en cercle.
-- **Morsure** : **15 de vie** (facile 10, difficile 20), le héros est un peu projeté, vibration. Puis le loup
+- **Morsure** : **20 de vie** (facile 10, difficile 28), le héros est un peu projeté, vibration. Puis le loup
   **recule de 3 cases** et peut recharger **4 s** plus tard. Après **2 morsures**, la meute repart.
 - **Facile** : les loups ne mordent plus quand il reste **20 de vie** ou moins (ils repartent) : on ne meurt pas
   des loups en facile.
@@ -67,7 +67,7 @@ Aujourd'hui la meute le suit sans fin s'il ne bouge plus. Désormais :
 - `game/data/reglages.json`, section « loup » : repere_cases 8, suivi_cases 6, gronde_cases 4, gronde_s 1.5,
   vitesse_marche 40, vitesse_rode 30, vitesse_charge 120, recul_cases 3, recharge_s 4, morsures_max 2,
   coups_fuite 2, distance_feu_cases 3, attente_abri_s 20, mitis_cases 10, hurlement_cases 20, cercle_cases 10.
-- `game/data/difficulte.json` : degats_loup (10 / 15 / 20), loup_previent (oui / oui / non), loup_vie_min
+- `game/data/difficulte.json` : degats_loup (10 / 20 / 28), loup_previent (oui / oui / non), loup_vie_min
   (20 / 0 / 0).
 - La meute n'est pas sauvegardée (recréée à la tanière).
 
