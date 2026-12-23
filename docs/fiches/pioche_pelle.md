@@ -25,6 +25,12 @@ sautent (gris pour la pierre, une étincelle sur le silex, des mottes pour la te
   silex ici ») et **se reforme en 2 jours** (sauvegardé). L'affleurement reste (il bloque toujours).
 - Le pic ne casse pas les rochers. Bruit fort.
 
+## Sans le bon outil (validé le 2026-12-23)
+- Frapper un rocher sans pioche, ou le silex sans pic : un **choc sourd** (le son de la pierre, plus faible) et
+  « **Il faut une pioche** » ou « **Il faut un pic** ». Le rocher ne bouge pas.
+- Rien de tout cela si le coup a touché quelque chose de plus proche (une bête, un arbre), si l'on tient la pelle (elle creuse), ou
+  quand une bête menace (instinct à partir de 50) : on ne gêne pas un combat.
+
 ## Pelle : arracher une souche
 - Sur une **souche** (ou une pousse) : **3 coups** → elle disparaît (**+1 bois**), un **tas de terre** reste
   1 jour, la case devient **libre**, plus de repousse (sauvegardé). **Bruit moyen** (comme marcher).

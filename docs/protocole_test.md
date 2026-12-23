@@ -18,14 +18,20 @@ Noter ce que le testeur fait **sans qu'on le lui dise** :
    Comment vit-il la nuit (5 min) ? (Au PC, maintenir **T** accélère le temps.)
 5. S'il meurt : retrouve-t-il son baluchon ?
 
+6. Quitte-t-il le chemin ? Vers quoi ? Trouve-t-il l'entrée de la grotte ?
+
+Vers 1, 3 et 5 minutes, demander seulement : « **en un mot, comment tu te sens ?** » (curieux, perdu, ennuyé…). Noter
+l'heure et le lieu : après la partie, on ne se souvient plus que de la fin.
+
 N'aider qu'au bout de 2 minutes de blocage, et noter **où** il était bloqué.
 
-## Après — 5 questions
+## Après — 6 questions
 1. Qu'as-tu le plus aimé ? Le moins ?
 2. Tu avais envie de continuer ? (oui / un peu / non)
 3. Qu'est-ce qui n'était pas clair ?
 4. Le héros allait-il trop vite, trop lentement ? La caméra te gênait-elle ?
 5. (Téléphone) Les boutons sont-ils bien placés, assez grands ? Le texte est-il lisible ?
+6. Qu'est-ce qui t'a donné envie de quitter le chemin ? As-tu été déçu quelque part ?
 
 ## À noter soi-même
 - Temps de démarrage sur le téléphone, saccades éventuelles, bugs (avec ce qui s'est passé juste avant).

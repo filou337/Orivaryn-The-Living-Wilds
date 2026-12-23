@@ -240,6 +240,7 @@ RÉSUMÉ
         [x] fiche (frappe.md)  [x] dessin  [x] jeu  [x] test
   [x] Récolte progressive (tenir Action, penché puis accroupi, cercle) ... 2026-12-07 · fe8b20c
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
+        2026-12-23 : « Reste appuyé » si on lâche trop tôt (test_recolte réparé et renforcé).
   [x] Frapper un arbre : 3 coups → 1 branche ; le soir, le bruit attirait Mitis (retirée) ... 2026-12-07 · fe8b20c
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
   [ ] Couper (hache), casser (pioche)

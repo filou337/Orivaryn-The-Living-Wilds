@@ -12,7 +12,8 @@ et on peut **frapper un arbre** pour en faire tomber une **branche**, au risque 
 ## Récolte progressive
 - **Maintenir Action** (clavier ou bouton main) : un petit **cercle papier se remplit** au-dessus de l'objet.
   Cercle plein → l'objet est ramassé (« +1 pierre »).
-- **Lâcher** la touche ou **bouger** avant la fin : rien n'est ramassé, le cercle se vide.
+- **Lâcher** la touche ou **bouger** avant la fin : rien n'est ramassé, le cercle se vide. Lâchée trop tôt sans bouger :
+  « Reste appuyé » (2026-12-23).
 - Pose : **penché** pendant la première moitié du temps (nouvelle image), puis **accroupi** (la pose actuelle).
   3 directions, jour et nuit.
 - Pendant la récolte, Mitis l'entend comme avant (`alerte_recolte`, 4 cases).

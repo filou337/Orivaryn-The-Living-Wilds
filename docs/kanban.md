@@ -12,6 +12,9 @@ Une seule tâche par session, choisie la veille.
 - [x] Fiche : le cadre des épreuves et des énigmes (epreuves_enigmes.md, validée le 2026-12-14)
 - [ ] Plus tard : le point de départ du héros, les ruines, le premier chapitre, sa première épreuve et ses premières énigmes
 
+**Vers la Gueule** (idée acceptée le 2026-12-23)
+- [ ] La pile de pierres : valider la fiche `pile_pierres.md`, puis dessiner et coder (petit)
+
 **Les énigmes de la démo** (fiche `enigmes_demo.md`, à valider ; demandées pour plus tard le 2026-12-23)
 - [ ] Avec le porteur : qui étaient les Veilleurs (les textes des énigmes en dépendent)
 - [ ] Énigme 1 : la fresque qui fuit la lumière (petit)

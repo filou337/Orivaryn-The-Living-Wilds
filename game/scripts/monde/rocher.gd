@@ -148,6 +148,11 @@ func recevoir_frappe() -> bool:
 	return false
 
 
+## L'outil qu'il faut (message au héros qui le frappe avec autre chose), ou "" s'il est déjà cassé.
+func refus_frappe() -> String:
+	return "" if casse else "Il faut un pic" if sorte == "silex" else "Il faut une pioche"
+
+
 ## Un coup : il tremble, des éclats sautent ; le bruit (les oiseaux s'envolent) comme la hache.
 func _coup(couleur: Color) -> void:
 	_secousse = 0.25

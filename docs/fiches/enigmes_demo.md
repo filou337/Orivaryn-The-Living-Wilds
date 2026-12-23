@@ -14,8 +14,8 @@ le lire. Pour ce projet, c'est le meilleur rapport entre durée et travail : un 
 Cinq règles pour des énigmes dures mais justes :
 1. **Tout indice est dans le monde**, jamais dans un menu ni sur internet.
 2. **Deux indices séparés** au moins : on les rapproche soi-même.
-3. **Essayer au hasard coûte plus cher que réfléchir**, mais ne bloque jamais la partie.
-4. **Une énigme ratée se retente tout de suite** ; ce qu'on a compris reste acquis.
+3. **Réfléchir va plus vite qu'essayer au hasard**, mais se tromper n'est jamais puni.
+4. **Une énigme ratée se retente tout de suite, et l'échec apprend quelque chose** ; ce qu'on a compris reste acquis.
 5. **Une énigme difficile n'est obligatoire que si elle a deux chemins d'indices.** Les plus dures sont facultatives.
 
 ## Les quatre énigmes de la démo
@@ -30,8 +30,9 @@ Elles s'enchaînent : la 1 pose la question de la 2, la 2 ouvre la salle de la 3
   quatre moments de la journée, dans l'ordre de leurs lampes (aube, jour, crépuscule, nuit), et la question :
   **« De loin, quand sont-ils debout ? »**
 - **Pourquoi c'est bien** : tout le jeu dit « la lumière te sauve » ; ici, il faut oser le noir.
-- **Échec** : aucun, on attend. **À créer** (petit) : la fresque (2 états), une règle « torche
-  rangée + lucioles calmes ».
+- **Échec** : aucun, on attend. **Un signe qu'on est sur la voie** : dès que la torche est rangée, un seul des quatre
+  dessins se devine ; les autres viennent avec les lucioles.
+- **À créer** (petit) : la fresque (3 états), une règle « torche rangée + lucioles calmes ».
 
 ### 2. Les stèles des bêtes (observation et mécanisme)
 - **Lieu** : le passage vers la grande salle nord-ouest, aujourd'hui vide, fermé par une porte de pierre.
@@ -49,7 +50,8 @@ Elles s'enchaînent : la 1 pose la question de la 2, la 2 ouvre la salle de la 3
 - **Le piège** : au crépuscule, on entend le loup et on le croit debout. Il faut être allé le voir.
 - **Pourquoi « de loin »** : une harde qu'on approche se lève, même en plein jour.
 - **La lampe brisée** : à l'aube, les loups rentrent ; la réponse serait discutable, on ne la demande donc pas.
-- **Échec** : le levier retombe, les lampes s'éteignent, un souffle éteint la torche. Au hasard : 2 048 réglages.
+- **Échec** (validé le 2026-12-23) : le levier retombe, la torche reste allumée. En facile et moyen, la pierre sonne
+  **autant de fois qu'il y a de stèles justes** (0, 1 ou 2), sans dire lesquelles. En difficile, elle ne dit rien.
 - **À créer** (gros) : 3 stèles, 1 levier, 1 porte, la paroi à resserrer sur la carte (le passage est large
   aujourd'hui), l'état « ouverte » dans la sauvegarde.
 
@@ -67,11 +69,12 @@ Elles s'enchaînent : la 1 pose la question de la 2, la 2 ouvre la salle de la 3
 ### 4. Le carnet du veilleur (textes et observation)
 - **Lieu** : la Lisière. Deux pages : une près de l'enclos, une près de l'arbre-refuge.
 - **Page A** : « Place-toi où ils chantent le soir, et descends droit jusqu'au chemin. »
-- **Page B** : « Du gué, suis le soleil qui se couche. Ce que je cache, tout le monde marche dessus. »
+- **Page B** : « Du gué, tourne le dos aux pins. Ce que je cache, tout le monde marche dessus. »
 - **Solution** : au crépuscule, repérer où les loups s'assoient pour hurler (rien d'autre ne montre leur tanière) ;
   descendre vers le sud jusqu'au chemin qui part du gué vers l'ouest ; creuser à la pelle au croisement.
 - **Ce qu'on trouve** : la dernière page : « Quatre, pas une goutte de plus. »
-- **Échec** : un trou pour rien, et la nuit qui tombe avec la meute toute proche.
+  (« Suis le soleil qui se couche » demandait de savoir où est l'ouest : le jeu ne le montre nulle part.)
+- **Échec** : un trou pour rien. À moins de 2 cases du bon endroit, « La terre a déjà été remuée » au lieu de « Rien ».
 - **À créer** (moyen) : 2 pages, leur affichage, 1 objet enterré. Creuser existe déjà.
 
 **Récompense de la suite** : un sac plus grand (déjà prévu en V1), et la première réponse sur les ruines.
@@ -83,7 +86,7 @@ Elles s'enchaînent : la 1 pose la question de la 2, la 2 ouvre la salle de la 3
 | Seconde pensée, plus claire | après 5 min | jamais | jamais |
 
 ## Une difficulté élevée, même en moyen (validée et en jeu le 2026-12-23)
-| Réglage | Moyen actuel | Moyen proposé | Difficile actuel | Difficile proposé |
+| Réglage | Moyen avant | Moyen en jeu | Difficile avant | Difficile en jeu |
 |---|---|---|---|---|
 | Faim et soif après la mort | 100 | **50** | 100 | **30** |
 | Morsure de loup | 15 | **20** | 20 | **28** |
@@ -119,3 +122,9 @@ avec des testeurs.
 3. (réglé le 2026-12-23) Les chiffres de la difficulté.
 4. Le sac agrandi comme récompense : d'accord ?
 5. (vu plus tard, avec le porteur) Qui étaient les Veilleurs ? Les textes des énigmes en dépendent.
+6. (réglé le 2026-12-23) Les stèles aident après une erreur en facile et moyen, pas en difficile. Au hasard : 2 048
+   réglages sans aide, une quarantaine d'essais patients avec.
+7. (réglé le 2026-12-23) Les quatre signes de la fresque sont l'écriture des Veilleurs dans tout le jeu (intrigue.md).
+
+(Corrigée le 2026-12-23 d'après les articles de `inspi_sci/` : échecs utiles et non punis ; idées liées dans
+`docs/idees_recherche.txt`.)

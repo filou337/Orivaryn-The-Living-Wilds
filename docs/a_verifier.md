@@ -8,6 +8,8 @@ quand c'est réglé. (Les idées nouvelles vont dans `plus-tard.md`, pas ici.)
 - [ ] **Établi au doigt** (corrigé le 2026-12-23) : les recettes tiennent dans l'écran, « Fabriquer » se touche bien.
 - [ ] **Boutons Courir et Élan** : leurs chevrons se voient sur le téléphone.
 - [ ] **Messages** : lisibles la nuit et dans la grotte, deux à la suite ne se recouvrent plus.
+- [ ] **Rocher sans le bon outil** (2026-12-23) : choc sourd et « Il faut une pioche » / « un pic » ; volume du son ?
+- [ ] **« Reste appuyé »** (2026-12-23) : s'affiche si tu lâches Action trop tôt en ramassant ; utile ou agaçant ?
 - [ ] **Difficulté** (2026-12-23) : loups, ours, eau et mort plus durs en moyen et difficile ; agréable ou trop ?
 - [ ] **Coup mortel** : nourri et désaltéré, un coup de l'ours qui met la vie à 0 te tue bien (corrigé le 2026-12-15).
 - [ ] **Loups et héros immobile** : de nuit, reste sur place 30 s devant la meute → le plus proche s'avance et

@@ -15,6 +15,9 @@ Thumbs.db
 *~
 .vscode/
 
+# Articles scientifiques : gardés sur l'ordinateur, pas republiés (droits d'auteur)
+/docs/inspi_sci/*.pdf
+
 # Python
 __pycache__/
 

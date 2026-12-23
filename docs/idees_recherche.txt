@@ -1,0 +1,94 @@
+================================================================================
+  CLAIRSÈVE — IDÉES TIRÉES DES ARTICLES DE docs/inspi_sci/        (2026-12-23)
+  Bon à mettre en place pour la suite. RIEN d'ici n'est codé ni validé :
+  chaque idée retenue aura d'abord sa fiche dans docs/fiches/ (sauf mention ACCEPTÉ, FAIT).
+================================================================================
+
+CE QUE VALENT LES ARTICLES
+  [A] Fernández-Vara et Osterweil, 2010 (mp2010_paper_25.pdf) : comment une énigme fait
+      comprendre quelque chose. Une analyse de créateurs de jeux, sans expérience.
+  [B] Gómez-Maureira et Kniestedt, 2019 : quels jeux rendent curieux. Un sondage de
+      113 personnes ; les recettes proposées sont des hypothèses, disent les auteurs.
+  [C] Gómez-Maureira et autres, 2021 (3474698.pdf, doi 10.1145/3474698) : la suite de [B],
+      testée avec 254 joueurs. La plus solide, mais sur un petit jeu 3D d'environ
+      10 minutes : l'effet en 2D reste à vérifier, ils le disent aussi.
+  [D] Liu et autres, 2026 (doc_sci_pixel_game_agent.pdf) : une IA qui apprend seule à jouer
+      à Slay the Spire et Civilization V en regardant l'écran. « Pixel » veut dire ici
+      « l'image de l'écran », pas « pixel art ». Rien à en tirer pour créer Clairsève.
+
+LES IDÉES, DE LA PLUS UTILE À LA MOINS PRESSÉE        effort : petit / moyen / gros
+
+ 1. UN OBJET INSOLITE QUI MÈNE À LA GUEULE                                        petit
+    Article [C] : 43 à 46 % des joueurs sont allés voir chaque objet « pas à sa place »
+      (des pierres empilées), débutants compris. Les deux bois touffus : 19 à 20 %
+      seulement ; peut-être pris pour le bord de la carte.
+    Chez nous : l'entrée est cachée derrière les pins, en haut à droite. On peut ne
+      jamais la trouver, et c'est le lieu principal de la démo.
+    Idée : au bout du chemin, après le gué, une petite pile de pierres ; une deuxième,
+      visible de la première, à l'entrée. Aucun texte, aucune flèche.
+    ACCEPTÉ le 2026-12-23 : une pile de pierres. Fiche à valider : docs/fiches/pile_pierres.md
+
+ 2. RÉPONDRE À LA CURIOSITÉ DANS LES LIEUX VIDES                         petit à moyen
+    Article [C] : un lieu qui semble intéressant doit récompenser celui qui y va ;
+      beaucoup de joueurs ont regretté de n'y rien trouver.
+    Chez nous : la grande salle nord-ouest de la Gueule et le cul-de-sac du sud-est
+      n'ont que des pierres et des stalagmites.
+    Idée : la salle nord-ouest attend les énigmes 2 et 3. Dans le cul-de-sac, une petite
+      trace de vie : un foyer froid, une marque sur la paroi. Pas forcément un objet.
+    À trancher : que trouve-t-on au fond du cul-de-sac ?
+
+ 3. CE QU'ON NE VOIT QUE D'EN HAUT                                                moyen
+    Article [C] : les points hauts sont les lieux où l'on reste le plus longtemps
+      (4 à 7 % de la partie chacun), même sans rien à y prendre.
+    Chez nous : l'arbre-refuge élargit déjà la vue (1,25 fois), mais il ne sert qu'à fuir.
+    Idée : perché, on remarque une chose illisible d'en bas, par exemple des pierres au
+      sol qui forment un dessin. Le refuge devient aussi un poste d'observation.
+    À trancher : quel dessin, et pour quelle énigme ?
+
+ 4. DÉBUTER PAR UNE QUESTION, PAS PAR UN ORDRE                                    petit
+    Article [C] : un but annoncé au départ réduit fortement l'exploration, tant qu'il
+      n'est pas atteint. Les plus curieux étaient ceux dont le but restait un peu flou.
+    Chez nous : pour le tutoriel discret et le premier chapitre.
+    Idée : une pensée du héros qui intrigue (« Quelqu'un a entretenu ce feu... ») au lieu
+      de « Va à la grotte ». Les gestes utiles s'apprennent au moment où on en a besoin.
+    À trancher : le point de départ du héros (fiche intrigue.md, toujours ouvert).
+
+ 5. LES MÊMES SIGNES PARTOUT                                                      petit
+    Article [A] : dans Myst, ce qu'on comprend dans une énigme sert à la suivante.
+    Idée : les quatre signes aube / jour / crépuscule / nuit de la fresque deviennent
+      l'écriture des Veilleurs, réutilisée dans les autres zones. Le joueur apprend à lire.
+      À décider AVANT de dessiner la fresque.
+    ACCEPTÉ le 2026-12-23 : ces quatre signes, dans tout le jeu (intrigue.md).
+
+ 6. DES VEILLEURS LIÉS ENTRE EUX                                          texte seulement
+    Article [B] : découvrir des personnages et leurs liens rend très curieux (hypothèse,
+      peu de jeux concernés dans le sondage).
+    Idée : deux ou trois Veilleurs qui s'écrivent, se disputent, se manquent, plutôt
+      qu'un peuple anonyme. Le joueur reconstruit leur lien page après page.
+    À trancher : combien, et qu'est-ce qui les a séparés ?
+
+ 7. UNE NUIT OÙ IL SE PASSE QUELQUE CHOSE AU COIN DU FEU                          moyen
+    Article [C] : pendant une attente imposée, le mot le plus cité est « ennui » (24 %),
+      mais c'est aussi là qu'on explore le plus.
+    Idée : au feu, relire les pages trouvées, ou une pensée du héros sur sa journée.
+      Dormir reste possible pour ceux qui veulent passer la nuit.
+    À trancher : à regarder d'abord pendant les essais : s'ennuie-t-on la nuit ?
+
+ 8. LE ROCHER QUI NE RÉPOND PAS                                                   petit
+    Article [A] : chaque action doit dire si elle est utile ou non.
+    Chez nous : frapper un rocher à mains nues ne donne ni message, ni son particulier.
+    Idée : un choc sourd, et « Il faut une pioche » (ou « un pic » pour le silex),
+      seulement si le coup n'a rien touché d'autre, pour ne pas gêner en combat.
+    FAIT le 2026-12-23 : les deux, sauf quand une bête menace (pioche_pelle.md).
+
+DÉJÀ FAIT LE 2026-12-23, GRÂCE À [A]
+  - Lâcher Action trop tôt en récoltant affiche « Reste appuyé » (avant : rien du tout).
+
+À NE PAS FAIRE
+  - Une flèche ou un marqueur de quête : on suit la flèche, on ne regarde plus le monde.
+  - Un minuscule objet à trouver au pixel près : de la patience, pas de la réflexion [A].
+  - Une énigme dont seul son créateur connaît la clé. Test simple : une fois la solution
+    dite, le joueur doit penser « ah oui ! », pas « comment j'aurais pu savoir ? » [A].
+  - Punir l'erreur dans une énigme : on n'ose plus essayer [A].
+  - Un joueur automatique par IA comme dans [D] : cher et hors sujet. Nos tests et les
+    parties au hasard du beta-test n°2 suffisent.

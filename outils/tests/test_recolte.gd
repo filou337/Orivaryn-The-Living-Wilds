@@ -27,6 +27,9 @@ func devant(cible_pos, sens):
 func branches_au_sol():
 	return get_nodes_in_group("recoltables").filter(func(r): return r.source == "branche" and r.disponible)
 
+func conseil_affiche():
+	return h._messages.any(func(m): return m.texte == "Reste appuyé")
+
 func suivante():
 	etape += 1; t0 = f
 
@@ -42,16 +45,21 @@ func _process(_d) -> bool:
 	# 1. Tenir Action 0,2 s puis lâcher : rien.
 	if etape == 1:
 		if dt == 1: devant(caillou.global_position, "haut")
-		if dt == 5: Input.action_press("action")
-		if dt == 10: print("   cible = ", h._cible, "  récolte en cours = ", h._recolte != null)
-		if dt == 17: Input.action_release("action")
-		if dt == 40:
+		if dt == 35: Input.action_press("action")
+		if dt == 40: print("   cible = ", h._cible, "  récolte en cours = ", h._recolte != null)
+		if dt == 40 and h._recolte == null: print("ÉCHEC : la récolte devrait avoir commencé")
+		if dt == 47: Input.action_release("action")
+		if dt == 50 and not conseil_affiche(): print("ÉCHEC : lâché trop tôt, « Reste appuyé » devrait s'afficher")
+		if dt == 70:
 			print("1. lâché à 0,2 s : caillou encore là = ", caillou.disponible, "  pierres = ", nb("pierre"))
 			suivante()
 	# 2. Tenir Action et bouger : rien.
 	if etape == 2:
+		if dt == 1: h._messages.clear()
 		if dt == 5: Input.action_press("action")
 		if dt == 15: Input.action_press("droite")
+		if dt == 18 and h._recolte != null: print("ÉCHEC : bouger devrait annuler la récolte")
+		if dt == 23 and conseil_affiche(): print("ÉCHEC : en bougeant, « Reste appuyé » ne devrait pas s'afficher")
 		if dt == 20: Input.action_release("droite"); Input.action_release("action")
 		if dt == 50:
 			print("2. bougé pendant la récolte : caillou encore là = ", caillou.disponible, "  pierres = ", nb("pierre"))

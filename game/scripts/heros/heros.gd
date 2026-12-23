@@ -503,6 +503,8 @@ func _recolter(delta: float) -> void:
 	velocity = Vector2.ZERO
 	bruit = Bruit.IMMOBILE
 	if not Input.is_action_pressed("action") or Commandes.direction() != Vector2.ZERO or not _recolte.disponible:
+		if Commandes.direction() == Vector2.ZERO and _recolte.disponible:
+			_afficher_message("Reste appuyé", ABRICOT)   # lâché trop tôt : sans ce mot, rien ne dit qu'il faut tenir
 		_annuler_recolte()
 		return
 	_recolte_temps += delta
@@ -1183,6 +1185,8 @@ func viser(sens: Vector2, portee: float) -> Node2D:
 func _toucher() -> void:
 	var portee := EtatJoueur.portee_frappe_cases() * 16.0   # 2 cases avec le bâton taillé
 	var touche := false   # la pelle a frappé une souche
+	var plus_proche := INF   # distance de la chose la plus proche que le coup atteint
+	var refus := ""          # si c'est un rocher sans le bon outil : ce qu'il faut
 	var devant := _direction_regard()
 	for cible in get_tree().get_nodes_in_group("frappables"):
 		var vers: Vector2 = cible.global_position - global_position
@@ -1192,7 +1196,12 @@ func _toucher() -> void:
 		if vers.length() > 12.0 and absf(devant.angle_to(vers)) > deg_to_rad(70):
 			continue
 		var etait_souche: bool = cible is Arbre and cible.etat in ["souche", "pousse"]
-		if cible.recevoir_frappe():
+		var frappe_utile: bool = cible.recevoir_frappe()
+		var refus_ici: String = cible.refus_frappe() if cible is Rocher and not frappe_utile else ""
+		if (frappe_utile or refus_ici != "") and vers.length() < plus_proche:
+			plus_proche = vers.length()
+			refus = refus_ici
+		if frappe_utile:
 			Impact.frappe(cible, global_position)   # recul, arrêt sur image, morceaux, son (fiche impact.md)
 			if etait_souche and EtatJoueur.tient("pelle"):
 				touche = true   # la pelle a servi sur la souche : on ne creuse pas en plus
@@ -1201,6 +1210,11 @@ func _toucher() -> void:
 				_coup_bruyant = true
 	if not touche and EtatJoueur.tient("pelle"):
 		_creuser()
+	# Un rocher, sans le bon outil : choc sourd et message. Pas si le coup a touché quelque chose de plus proche, si la
+	# pelle creuse, ni quand une bête menace (fiche docs/fiches/pioche_pelle.md).
+	elif refus != "" and EtatJoueur.instinct < Reglages.val("instinct", "seuil_alerte"):
+		Sons.jouer("pierre", -8.0)
+		_afficher_message(refus, ABRICOT)
 
 
 ## La pelle, sans souche frappée : on creuse la case devant (même si le coup secoue un arbre voisin) (fiche docs/fiches/pioche_pelle.md). Des mottes sautent.

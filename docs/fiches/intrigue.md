@@ -16,6 +16,7 @@ par chapitre, chacun avec sa fiche.
 | Personnages rencontrés | Des **humains** (quelques personnes isolées). Pas d'esprits ni d'animaux qui parlent pour l'instant. |
 | Structure | **Chapitres liés aux lieux** : chaque zone (lisière, grotte, ruines…) apporte un morceau de l'histoire ; on avance en ouvrant de nouveaux lieux. |
 | Fin | **Quelques fins** (deux ou trois), selon des choix ou ce qu'on a trouvé. Lesquelles et comment : à écrire. |
+| Écriture des Veilleurs (2026-12-23) | **Quatre signes** : aube, jour, crépuscule, nuit. On les apprend sur la fresque de la Gueule, et on les retrouve dans toutes les zones, avec le même sens. À dessiner avec la fresque. |
 | Langue | **Français d'abord**, anglais plus tard (itch.io, Play Store). Tous les textes vivent dans `game/data/` (hors du code), prêts à traduire. |
 
 ## Ce qui reste à décider (avec le porteur, plus tard)

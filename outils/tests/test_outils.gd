@@ -6,6 +6,7 @@ var etape := 0
 var t0 := 0
 var moyen; var gros; var silex; var arbre_s
 var case_sec; var case_eau
+var son_avant := 0
 func est(n, fichier):
 	return n.get_script() != null and n.get_script().resource_path.ends_with(fichier)
 func _initialize():
@@ -22,6 +23,10 @@ func coups(n, dt):
 		if dt == 7 + i * 50: Input.action_release("frapper")
 func outil(id):
 	e.mains = {"gauche": {}, "droite": {"id": id, "quantite": 1}}
+func dit(texte):
+	return h._messages.any(func(m): return m.texte == texte)
+func attendre(ok, quoi):
+	if not ok: print("ÉCHEC : ", quoi)
 func vider():
 	for i in e.sac.size(): e.sac[i] = {}
 func compte():
@@ -53,6 +58,7 @@ func _process(_d) -> bool:
 	if etape == 1:
 		if dt == 1: outil("pioche"); au_pied(moyen)
 		coups(4, dt)
+		if dt == 40: attendre(not dit("Il faut une pioche"), "pioche en main, aucun refus attendu")
 		if dt == 50: print("1. après 1 coup : cassé ", moyen.casse, "  coups ", moyen._coups)
 		if dt == 200:
 			print("   après 4 : cassé ", moyen.casse, "  ", compte(), "  case praticable ", z.est_praticable(moyen.position + Vector2(0, -4)), "  libre pour poser ", z.case_libre(z.case_de(moyen.position + Vector2(0, -4))))
@@ -74,7 +80,14 @@ func _process(_d) -> bool:
 	# 3. Silex : pioche → rien ; pic → 1 par coup, 3 au plus ; se reforme en 2 jours.
 	if etape == 3:
 		if dt == 1: vider(); outil("pioche"); au_pied(silex)
-		coups(1, dt)
+		coups(1, dt - 18)   # la pioche recharge encore après le gros rocher
+		if dt == 1: son_avant = root.get_node("Sons").compteur.get("pierre", 0)
+		if dt == 43:
+			attendre(dit("Il faut un pic"), "pioche sur le silex : « Il faut un pic » attendu")
+			attendre(root.get_node("Sons").compteur.get("pierre", 0) == son_avant + 1, "choc sourd attendu")
+			# Le même coup quand une bête menace : silence.
+			h._messages.clear(); e.instinct = 80.0; h._toucher(); e.instinct = 0.0
+			attendre(not dit("Il faut un pic"), "une bête menace : pas de message")
 		if dt == 45: print("3. pioche sur silex : ", compte()); outil("pic")
 		if dt >= 46:
 			var d := dt - 46
