@@ -11,7 +11,7 @@ Checklist : prototype 64/75, démo 34/65, V1 12/56.
   menu, tactile.
 - **Manque pour la démo** : l'histoire, la première épreuve, les énigmes, le tutoriel, la Lisière définitive, les
   sons des animaux.
-- **Git** : branche `dev`. L'analyse du 2026-12-23 est le commit f2e849b ; la difficulté, le suivant.
+- **Git** : branche `dev`. L'analyse du 2026-12-23 est le commit 5220b00 ; la difficulté, le suivant.
 
 ## Par où commencer
 1. `CLAUDE.md` : les règles, dont la plus importante : **rien ne se crée sans fiche validée**.

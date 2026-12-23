@@ -35,95 +35,95 @@ RÉSUMÉ
 
   HÉROS  (4 directions : bas, haut, côté ; jour = cheveux encre, nuit = cheveux brun kraft)
 
-  [x] Repos (respiration) ...................................... 2026-12-06 · 168d30f
+  [x] Repos (respiration) ...................................... 2026-12-06 · 394e798
         [x] fiche (deplacement_heros.md)  [x] dessin  [x] jeu  [x] test
-  [x] Marche, 8 directions affichées en 4 ...................... 2026-12-06 · 168d30f
+  [x] Marche, 8 directions affichées en 4 ...................... 2026-12-06 · 394e798
         [x] fiche (deplacement_heros.md)  [x] dessin  [x] jeu  [x] test
-  [x] Course (touche Maj / bouton tactile), coûte de la faim et de la soif   2026-12-06 · 168d30f, f5a8b3d
+  [x] Course (touche Maj / bouton tactile), coûte de la faim et de la soif   2026-12-06 · 394e798, 34f1ad2
         [x] fiche (deplacement_heros.md)  [x] dessin  [x] jeu  [x] test
-  [x] Cheveux qui changent avec le jour et la nuit ............. 2026-12-06 · 168d30f
+  [x] Cheveux qui changent avec le jour et la nuit ............. 2026-12-06 · 394e798
         [x] fiche (cycle_jour_nuit.md)  [x] dessin  [x] jeu  [x] test
-  [x] Ramasser (accroupi, 3 directions) ........................ 2026-12-06 · eefc23b
+  [x] Ramasser (accroupi, 3 directions) ........................ 2026-12-06 · c751e7d
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Jambes redessinées : 16 × 18, pantalon kraft, chaussures encre, genoux qui plient   2026-12-06 · 30e4c55
+  [x] Jambes redessinées : 16 × 18, pantalon kraft, chaussures encre, genoux qui plient   2026-12-06 · 8a682c5
         [x] fiche (jambes_heros.md)  [x] dessin  [x] jeu  [x] test
-        Retouche 2026-12-07 · 41a37f7 : de profil, membres qui se détachaient (restes gris, tête) corrigés.
-  [x] Course : vraie animation (6 images, foulées, envol, corps penché, bras) + poussière   2026-12-07 · c8a857d
+        Retouche 2026-12-07 · c9d8373 : de profil, membres qui se détachaient (restes gris, tête) corrigés.
+  [x] Course : vraie animation (6 images, foulées, envol, corps penché, bras) + poussière   2026-12-07 · 1e9fd74
         [x] fiche (course_heros.md)  [x] dessin  [x] jeu  [x] test
-  [x] Pieds dans l'eau et éclaboussures dans le gué ............ 2026-12-06 · 4744bc2
+  [x] Pieds dans l'eau et éclaboussures dans le gué ............ 2026-12-06 · 28537e6
         [x] fiche (eau.md)  [x] dessin  [x] jeu  [x] test
 
   SYSTÈMES (code)
 
-  [x] Déplacement clavier (ZQSD / WASD / flèches) + joystick tactile   2026-12-06 · 168d30f
+  [x] Déplacement clavier (ZQSD / WASD / flèches) + joystick tactile   2026-12-06 · 394e798
         [x] fiche (deplacement_heros.md)  — dessin  [x] jeu  [x] test
-  [x] Collisions, caméra qui suit, tri par Y (passer devant / derrière)   2026-12-06 · 168d30f
+  [x] Collisions, caméra qui suit, tri par Y (passer devant / derrière)   2026-12-06 · 394e798
         [x] fiche (deplacement_heros.md)  — dessin  [x] jeu  [x] test
-  [x] Cycle jour / nuit (jour 13 min, crépuscule 1, nuit 5, aube 1), T pour accélérer   2026-12-06 · 168d30f
+  [x] Cycle jour / nuit (jour 13 min, crépuscule 1, nuit 5, aube 1), T pour accélérer   2026-12-06 · 394e798
         [x] fiche (cycle_jour_nuit.md)  — dessin  [x] jeu  [x] test
-  [x] Partie neuve qui commence 2 min avant le soir (pour les tests)   2026-12-06 · 6dce15c
+  [x] Partie neuve qui commence 2 min avant le soir (pour les tests)   2026-12-06 · 3e5c437
         [x] fiche (cycle_jour_nuit.md)  — dessin  [x] jeu  [x] test
-  [x] Interagir : un seul bouton contextuel (E / Espace / bouton main)   2026-12-06 · eefc23b
+  [x] Interagir : un seul bouton contextuel (E / Espace / bouton main)   2026-12-06 · c751e7d
         [x] fiche (recolte.md)  — dessin  [x] jeu  [x] test
-  [x] Récolte à la main + repousse (cailloux, brindilles, roseaux, herbes hautes, champignons)   2026-12-06 · eefc23b
+  [x] Récolte à la main + repousse (cailloux, brindilles, roseaux, herbes hautes, champignons)   2026-12-06 · c751e7d
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Inventaire : sac de 8 places × 20, le jeu continue pendant qu'il est ouvert   2026-12-06 · eefc23b
+  [x] Inventaire : sac de 8 places × 20, le jeu continue pendant qu'il est ouvert   2026-12-06 · c751e7d
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Jauges vie, faim, soif qui baissent ; affaibli sous 15 % (plus lent, pas de course)   2026-12-06 · f5a8b3d
+  [x] Jauges vie, faim, soif qui baissent ; affaibli sous 15 % (plus lent, pas de course)   2026-12-06 · 34f1ad2
         [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
-  [x] Boire à la rivière (+30 par gorgée, petit risque de maladie) ; manger depuis le sac   2026-12-06 · f5a8b3d
+  [x] Boire à la rivière (+30 par gorgée, petit risque de maladie) ; manger depuis le sac   2026-12-06 · 34f1ad2
         [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
-  [x] Maladie (les jauges baissent plus vite) .................. 2026-12-06 · f5a8b3d
+  [x] Maladie (les jauges baissent plus vite) .................. 2026-12-06 · 34f1ad2
         [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
-  [x] Feu de camp : allumer (3 bois), nourrir (1 bois = ½ jour), lumière, soin × 2   2026-12-06 · 06ff683
+  [x] Feu de camp : allumer (3 bois), nourrir (1 bois = ½ jour), lumière, soin × 2   2026-12-06 · de9b3a0
         [x] fiche (feu_de_camp.md)  [x] dessin  [x] jeu  [x] test
-  [x] Mort et réapparition au dernier feu ...................... 2026-12-06 · 06ff683
+  [x] Mort et réapparition au dernier feu ...................... 2026-12-06 · de9b3a0
         [x] fiche (mort_reapparition.md)  — dessin  [x] jeu  [x] test
-  [x] Mort selon la difficulté : objets gardés / dans un baluchon / perdus   2026-12-06 · 06ff683
+  [x] Mort selon la difficulté : objets gardés / dans un baluchon / perdus   2026-12-06 · de9b3a0
         [x] fiche (mort_reapparition.md)  [x] dessin  [x] jeu  [x] test
-  [x] Malus après la mort : vie max réduite (70 ou 40) qui remonte peu à peu   2026-12-06 · 06ff683
+  [x] Malus après la mort : vie max réduite (70 ou 40) qui remonte peu à peu   2026-12-06 · de9b3a0
         [x] fiche (mort_reapparition.md)  [x] dessin  [x] jeu  [x] test
-  [~] Sauvegarde et chargement ................................. 2026-12-06 · 06ff683
+  [~] Sauvegarde et chargement ................................. 2026-12-06 · de9b3a0
         [x] fiche (mort_reapparition.md)  — dessin  [x] jeu  [x] test
         Fait : au feu, à la mort, reprise automatique au lancement ; reprise sur place quand le téléphone
-        interrompt le jeu (2026-12-13 · 5de7faf). Reste : la vérifier sur téléphone.
-        2026-12-23 · f2e849b : écriture sûre, fichier illisible gardé, état des objets du baluchon (test_sauvegarde_sure).
-  [x] Nouvelle partie (deux touches pour confirmer, F9 au PC) .. 2026-12-06 · 58183f8, 5125295
+        interrompt le jeu (2026-12-13 · ac39216). Reste : la vérifier sur téléphone.
+        2026-12-23 · 5220b00 : écriture sûre, fichier illisible gardé, état des objets du baluchon (test_sauvegarde_sure).
+  [x] Nouvelle partie (deux touches pour confirmer, F9 au PC) .. 2026-12-06 · f57ad84, 9497fe1
         [x] fiche (parametres.md)  — dessin  [x] jeu  [x] test
-  [x] Menu Paramètres (pause, difficulté, gaucher, boutons, plein écran, interface, horloge, vibrations)   2026-12-06 · 5125295
+  [x] Menu Paramètres (pause, difficulté, gaucher, boutons, plein écran, interface, horloge, vibrations)   2026-12-06 · 9497fe1
         [x] fiche (parametres.md)  [x] dessin  [x] jeu  [x] test
 
   INTERFACE
 
-  [x] Jauges en haut à gauche (cœur, pain, goutte), clignotent quand elles sont basses   2026-12-06 · f5a8b3d
+  [x] Jauges en haut à gauche (cœur, pain, goutte), clignotent quand elles sont basses   2026-12-06 · 34f1ad2
         [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
-  [x] Malus visible : fin de la barre de vie hachurée .......... 2026-12-06 · 06ff683
+  [x] Malus visible : fin de la barre de vie hachurée .......... 2026-12-06 · de9b3a0
         [x] fiche (mort_reapparition.md)  [x] dessin  [x] jeu  [x] test
-  [x] Fenêtre du sac (icônes, quantités, nom, bouton Manger) ... 2026-12-06 · eefc23b, f5a8b3d
+  [x] Fenêtre du sac (icônes, quantités, nom, bouton Manger) ... 2026-12-06 · c751e7d, 34f1ad2
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Icône « main » au-dessus de ce qu'on peut prendre / utiliser   2026-12-06 · eefc23b, 58183f8
+  [x] Icône « main » au-dessus de ce qu'on peut prendre / utiliser   2026-12-06 · c751e7d, f57ad84
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Messages qui flottent (« +1 pierre », « Sac plein », « Partie sauvegardée »)   2026-12-06 · eefc23b
+  [x] Messages qui flottent (« +1 pierre », « Sac plein », « Partie sauvegardée »)   2026-12-06 · c751e7d
         [x] fiche (recolte.md)  — dessin  [x] jeu  [x] test
-  [x] Police pixel maison 3 × 5, accents, symboles < > ( ) ..... 2026-12-06 · eefc23b, cc42f5b
+  [x] Police pixel maison 3 × 5, accents, symboles < > ( ) ..... 2026-12-06 · c751e7d, 7d45d4e
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Horloge soleil / lune .................................... 2026-12-06 · 168d30f
+  [x] Horloge soleil / lune .................................... 2026-12-06 · 394e798
         [x] fiche (cycle_jour_nuit.md)  [x] dessin  [x] jeu  [x] test
-  [x] Commandes tactiles : joystick, Courir, Main, Sac ......... 2026-12-06 · 168d30f, eefc23b
+  [x] Commandes tactiles : joystick, Courir, Main, Sac ......... 2026-12-06 · 394e798, c751e7d
         [x] fiche (deplacement_heros.md, recolte.md)  [x] dessin  [x] jeu  [x] test
-        2026-12-23 · f2e849b : chevrons de Courir et Élan visibles ; recettes de l'établi dans l'écran (test_sac_tactile).
-  [x] Écran qui s'assombrit à la mort (provisoire) ............. 2026-12-06 · f5a8b3d
+        2026-12-23 · 5220b00 : chevrons de Courir et Élan visibles ; recettes de l'établi dans l'écran (test_sac_tactile).
+  [x] Écran qui s'assombrit à la mort (provisoire) ............. 2026-12-06 · 34f1ad2
         [x] fiche (jauges_survie.md)  — dessin  [x] jeu  [x] test
 
   PRODUCTION
 
-  [x] Chaîne Android (SDK, Java, keystore de debug) ............ 2026-12-06 · f4ffff5
+  [x] Chaîne Android (SDK, Java, keystore de debug) ............ 2026-12-06 · 175acd2
         — fiche  — dessin  [x] jeu  [x] test
-  [x] Build n°1 PC et Android .................................. 2026-12-06 · 168d30f
+  [x] Build n°1 PC et Android .................................. 2026-12-06 · 394e798
         [x] fiche (build_1.md)  — dessin  [x] jeu  [x] test
-  [x] Build n°2 (survie complète) PC et Android ................ 2026-12-06 · 58183f8 (refait à chaque changement)
+  [x] Build n°2 (survie complète) PC et Android ................ 2026-12-06 · f57ad84 (refait à chaque changement)
         [x] fiche (build_1.md)  — dessin  [x] jeu  [x] test
-  [x] Protocole de test d'une page (docs/protocole_test.md) .... 2026-12-06 · 58183f8
+  [x] Protocole de test d'une page (docs/protocole_test.md) .... 2026-12-06 · f57ad84
         — fiche  — dessin  — jeu  — test
   [x] Identifiant Android com.clairseve.jeu (ex-com.orivaryn.hushwild) 2026-12-14
         — fiche  — dessin  — jeu  — test
@@ -134,65 +134,65 @@ RÉSUMÉ
 
   MONDE
 
-  [x] Zone de test dessinée en texte (game/data/zone_test.txt) : rivière, gué, chemins, arbres, 2 foyers   2026-12-06 · 168d30f … 06ff683
+  [x] Zone de test dessinée en texte (game/data/zone_test.txt) : rivière, gué, chemins, arbres, 2 foyers   2026-12-06 · 394e798 … de9b3a0
         — fiche  — dessin  [x] jeu  [x] test
 
   DÉCORS
 
-  [x] Sol : herbe (4 variantes), sous-bois sombre automatique, terre, chemins aux bords grignotés   2026-12-06 · 8fab881
+  [x] Sol : herbe (4 variantes), sous-bois sombre automatique, terre, chemins aux bords grignotés   2026-12-06 · 6324fe3
         [x] fiche (sol.md)  [x] dessin  [x] jeu  [x] test
-  [x] Petits détails au sol (fleurs mauves, brindilles, cailloux), placés automatiquement   2026-12-06 · 8fab881
+  [x] Petits détails au sol (fleurs mauves, brindilles, cailloux), placés automatiquement   2026-12-06 · 6324fe3
         [x] fiche (sol.md)  [x] dessin  [x] jeu  [x] test
-  [x] Eau : profondeur, courant animé, reflets, berges, gué (plus lent, pas de course)   2026-12-06 · 4744bc2
+  [x] Eau : profondeur, courant animé, reflets, berges, gué (plus lent, pas de course)   2026-12-06 · 28537e6
         [x] fiche (eau.md)  [x] dessin  [x] jeu  [x] test
-  [x] Roseaux, nénuphars, rocher dans l'eau ..................... 2026-12-06 · 4744bc2
+  [x] Roseaux, nénuphars, rocher dans l'eau ..................... 2026-12-06 · 28537e6
         [x] fiche (eau.md)  [x] dessin  [x] jeu  [x] test
-  [x] Rochers : caillou, moyen, gros (cachette, transparent), silex   2026-12-06 · 48cee95
+  [x] Rochers : caillou, moyen, gros (cachette, transparent), silex   2026-12-06 · 68ec287
         [x] fiche (rocher.md)  [x] dessin  [x] jeu  [x] test
-  [x] Bûches (obstacle) et bûche à champignons .................. 2026-12-06 · 8fab881
+  [x] Bûches (obstacle) et bûche à champignons .................. 2026-12-06 · 6324fe3
         [x] fiche (sol.md)  [x] dessin  [x] jeu  [x] test
-  [x] Herbes hautes : bougent au passage, cachent les jambes du héros   2026-12-06 · 8fab881
+  [x] Herbes hautes : bougent au passage, cachent les jambes du héros   2026-12-06 · 6324fe3
         [x] fiche (sol.md)  [x] dessin  [x] jeu  [x] test
-  [x] Brindilles à ramasser au pied des arbres .................. 2026-12-06 · eefc23b
+  [x] Brindilles à ramasser au pied des arbres .................. 2026-12-06 · c751e7d
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Foyer de feu de camp (éteint, allumé, flammes, étincelles, fumée, halo la nuit)   2026-12-06 · 06ff683
+  [x] Foyer de feu de camp (éteint, allumé, flammes, étincelles, fumée, halo la nuit)   2026-12-06 · de9b3a0
         [x] fiche (feu_de_camp.md)  [x] dessin  [x] jeu  [x] test
-  [x] Baluchon laissé à la mort ................................. 2026-12-06 · 06ff683
+  [x] Baluchon laissé à la mort ................................. 2026-12-06 · de9b3a0
         [x] fiche (mort_reapparition.md)  [x] dessin  [x] jeu  [x] test
 
   ARBRES ET VÉGÉTATION
 
-  [x] Chêne (2 tailles) ......................................... 2026-12-06 · 6d43211
+  [x] Chêne (2 tailles) ......................................... 2026-12-06 · c299e2f
         [x] fiche (arbre.md)  [x] dessin  [x] jeu  [x] test
-  [x] Bouleau ................................................... 2026-12-06 · 36a9d6f
+  [x] Bouleau ................................................... 2026-12-06 · b23141e
         [x] fiche (arbre.md)  [x] dessin  [x] jeu  [x] test
-  [x] Pin (forme « sapin ») ..................................... 2026-12-06 · 58655b5
+  [x] Pin (forme « sapin ») ..................................... 2026-12-06 · a747bdf
         [x] fiche (arbre.md)  [x] dessin  [x] jeu  [x] test
-  [x] Saule pleureur au bord de l'eau ........................... 2026-12-06 · 0c6a6b4
+  [x] Saule pleureur au bord de l'eau ........................... 2026-12-06 · ed8ab30
         [x] fiche (arbre.md)  [x] dessin  [x] jeu  [x] test
-  [x] Buisson à baies : plein, vide, repousse en 1 jour ......... 2026-12-06 · f5a8b3d
+  [x] Buisson à baies : plein, vide, repousse en 1 jour ......... 2026-12-06 · 34f1ad2
         [x] fiche (buisson_baies.md)  [x] dessin  [x] jeu  [x] test
 
   FAUNE
 
-  [x] Lapin : 2 pelages (taupe, caramel), repos, broute, alerte, bond ; fuit le héros   2026-12-06 · 168d30f, e74c684
+  [x] Lapin : 2 pelages (taupe, caramel), repos, broute, alerte, bond ; fuit le héros   2026-12-06 · 394e798, 43fc5eb
         [x] fiche (lapin.md)  [x] dessin  [x] jeu  [x] test
-  [x] Oiseau : moineau mâle et femelle, picore, sautille, s'envole ; absent la nuit   2026-12-06 · 168d30f, 6687374
+  [x] Oiseau : moineau mâle et femelle, picore, sautille, s'envole ; absent la nuit   2026-12-06 · 394e798, 499d103
         [x] fiche (oiseau.md)  [x] dessin  [x] jeu  [x] test
 
   RESSOURCES  (sprite dans le monde + icône 16 × 16 + entrée dans game/data/objets.json)
 
-  [x] Eau (rivière) ............................................. 2026-12-06 · f5a8b3d
+  [x] Eau (rivière) ............................................. 2026-12-06 · 34f1ad2
         [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
-  [x] Baies ..................................................... 2026-12-06 · f5a8b3d
+  [x] Baies ..................................................... 2026-12-06 · 34f1ad2
         [x] fiche (buisson_baies.md)  [x] dessin  [x] jeu  [x] test
-  [x] Bois (brindilles) ......................................... 2026-12-06 · eefc23b
+  [x] Bois (brindilles) ......................................... 2026-12-06 · c751e7d
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Pierre (cailloux) ......................................... 2026-12-06 · eefc23b
+  [x] Pierre (cailloux) ......................................... 2026-12-06 · c751e7d
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Fibres (roseaux, herbes hautes) ........................... 2026-12-06 · eefc23b
+  [x] Fibres (roseaux, herbes hautes) ........................... 2026-12-06 · c751e7d
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
-  [x] Champignon (une sorte, comestible) ........................ 2026-12-06 · eefc23b, f5a8b3d
+  [x] Champignon (une sorte, comestible) ........................ 2026-12-06 · c751e7d, 34f1ad2
         [x] fiche (recolte.md)  [x] dessin  [x] jeu  [x] test
 
 --------------------------------------------------------------------------------
@@ -232,21 +232,21 @@ RÉSUMÉ
 
   HÉROS  (chaque animation : 4 directions, jour et nuit)
 
-  [x] Roulade : 2 cases, invulnérable, C en marchant ou à l'arrêt ....... 2026-12-07 · 0b380c0
+  [x] Roulade : 2 cases, invulnérable, C en marchant ou à l'arrêt ....... 2026-12-07 · e3edcb4
         [x] fiche (roulade.md)  [x] dessin  [x] jeu  [x] test
-  [x] Dash : élan de 3 cases (C / bouton >>>), fantômes, traits de vitesse, poussière ... 2026-12-07 · db3b7b4
+  [x] Dash : élan de 3 cases (C / bouton >>>), fantômes, traits de vitesse, poussière ... 2026-12-07 · 6f967aa
         [x] fiche (dash.md)  [x] dessin  [x] jeu  [x] test
-  [x] Frappe (une attaque) ........................................ 2026-12-07 · ab0a791
+  [x] Frappe (une attaque) ........................................ 2026-12-07 · 9496cb3
         [x] fiche (frappe.md)  [x] dessin  [x] jeu  [x] test
-  [x] Récolte progressive (tenir Action, penché puis accroupi, cercle) ... 2026-12-07 · 7534b33
+  [x] Récolte progressive (tenir Action, penché puis accroupi, cercle) ... 2026-12-07 · fe8b20c
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
-  [x] Frapper un arbre : 3 coups → 1 branche ; le soir, le bruit attirait Mitis (retirée) ... 2026-12-07 · 7534b33
+  [x] Frapper un arbre : 3 coups → 1 branche ; le soir, le bruit attirait Mitis (retirée) ... 2026-12-07 · fe8b20c
         [x] fiche (recolte_progressive.md)  [x] dessin  [x] jeu  [x] test
   [ ] Couper (hache), casser (pioche)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Tenir la torche (marche + repos avec torche) ................... 2026-12-07 · d411839
+  [x] Tenir la torche (marche + repos avec torche) ................... 2026-12-07 · 1111843
         [x] fiche (torche.md)  [x] dessin  [x] jeu  [x] test
-  [x] Grimper à l'arbre-refuge, rester perché, redescendre ......... 2026-12-07 · 80cf7ce
+  [x] Grimper à l'arbre-refuge, rester perché, redescendre ......... 2026-12-07 · d197b22
         [x] fiche (arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [ ] Touché (dégât), mort (animation)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -258,95 +258,95 @@ RÉSUMÉ
 
   [x] Fabrication (recettes lues dans game/data/recettes.json)
         [x] fiche (fabrication.md, etabli.md)  [x] dessin  [x] jeu  [x] test
-        Fait : à la main (torche, corde, bâton taillé) le 2026-12-07 · 0cd4e73.
-        Fait : l'établi (poser, démonter, onglet, 12 recettes, outils nécessaires, feu à poser) le 2026-12-07 · 47fee16.
+        Fait : à la main (torche, corde, bâton taillé) le 2026-12-07 · 2a79df6.
+        Fait : l'établi (poser, démonter, onglet, 12 recettes, outils nécessaires, feu à poser) le 2026-12-07 · c057f52.
   [x] Outils : hache, pioche ; récolte selon l'outil
         [x] fiche (etabli.md, hache.md, pioche_pelle.md)  [x] dessin  [x] jeu  [x] test
-        Fait : pioche (rochers), pic (silex), pelle (souches, creuser) le 2026-12-07 · c03bad9.
-        Fait : la hache coupe les arbres (souche, repousse) le 2026-12-07 · 9eeab27. Plus tard : usages du couteau et de la gourde.
-  [x] Lumière : torche, feu, obscurité des grottes ....................... 2026-12-13 · 73c0745
+        Fait : pioche (rochers), pic (silex), pelle (souches, creuser) le 2026-12-07 · 6f44de4.
+        Fait : la hache coupe les arbres (souche, repousse) le 2026-12-07 · aff41ae. Plus tard : usages du couteau et de la gourde.
+  [x] Lumière : torche, feu, obscurité des grottes ....................... 2026-12-13 · bf92241
         [x] fiche (feu_de_camp.md, torche.md, gueule.md)  [x] dessin  [x] jeu  [x] test
-        Fait : halo du feu et de la torche la nuit (torche : d411839) ; obscurité de la Gueule (73c0745).
-  [x] Passage surface ↔ grotte (changement de scène, l'état du joueur suit) .. 2026-12-13 · ba12005
+        Fait : halo du feu et de la torche la nuit (torche : 1111843) ; obscurité de la Gueule (bf92241).
+  [x] Passage surface ↔ grotte (changement de scène, l'état du joueur suit) .. 2026-12-13 · 6d43176
         [x] fiche (passage_grotte.md)  — dessin  [x] jeu  [x] test (test_passage)
         En marchant dans l'ouverture, fondu ; chaque zone garde son état ; sauvegarde v2 (les deux zones) ;
         mort et reprise d'une zone à l'autre.
-  [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · a71eef9
+  [~] Instinct : jauge invisible + signaux (voile, pâleur, « ! », cœur, vibration) — 2026-12-07 · fb616b4
         [x] fiche (instinct.md)  — dessin  [x] jeu  [x] test (test_instinct)
-        Son du battement de cœur fait (2926b33). 2026-12-14 : refait pour les animaux dangereux (loups et ours
+        Son du battement de cœur fait (eb00ba9). 2026-12-14 : refait pour les animaux dangereux (loups et ours
         qui menacent ; à l'abri, plafonné). Reste : l'ambiance qui baisse quand l'instinct monte.
-  [x] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (0b380c0), frappe (ab0a791), arbre (80cf7ce) · 2026-12-07
+  [x] Frappe, roulade, grimper à l'arbre-refuge (le code) — roulade (e3edcb4), frappe (9496cb3), arbre (d197b22) · 2026-12-07
         [x] fiche  — dessin  [x] jeu  [x] test
-  [x] Sauvegarde automatique quand le téléphone interrompt le jeu ...... 2026-12-13 · 5de7faf
+  [x] Sauvegarde automatique quand le téléphone interrompt le jeu ...... 2026-12-13 · ac39216
         [x] fiche (mort_reapparition.md)  — dessin  [x] jeu  [x] test (test_reprise)
         Reprise sur place (user://reprise.json, servie une fois), pause au retour ; aussi en fermant la fenêtre au PC.
-  [x] Menu principal (Continuer / Nouvelle partie / Paramètres / Quitter) . 2026-12-07 · f83bfdd
+  [x] Menu principal (Continuer / Nouvelle partie / Paramètres / Quitter) . 2026-12-07 · 7aed1c3
         [x] fiche (menu_principal.md)  [x] dessin  [x] jeu  [x] test
-  [x] PC : ouvrir les Paramètres avec Entrée ; dedans, Entrée valide la ligne choisie ... 2026-12-07 · 62d11c5
+  [x] PC : ouvrir les Paramètres avec Entrée ; dedans, Entrée valide la ligne choisie ... 2026-12-07 · 96361a3
         [x] fiche (parametres.md)  — dessin  [x] jeu  [x] test
 
-  LA CRÉATURE CACHÉE : MITIS — RETIRÉE le 2026-12-14 · 913bda8 (nouvelle tournure : code, images et sons supprimés)
+  LA CRÉATURE CACHÉE : MITIS — RETIRÉE le 2026-12-14 · 12f5a83 (nouvelle tournure : code, images et sons supprimés)
 
-  [-] Concept : Mitis, bête mystérieuse qui chasse au bruit ......... 2026-12-07 · 73a61dd
+  [-] Concept : Mitis, bête mystérieuse qui chasse au bruit ......... 2026-12-07 · 9365204
         [x] fiche (mitis.md)  [x] dessin (mitis_apparence.md)  — jeu  — test
-  [-] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent · 2026-12-07 · 3362512
+  [-] Indices avant qu'elle se montre : buissons qui bougent, yeux dans le noir, traces, oiseaux qui se taisent · 2026-12-07 · 3f017be
         [x] fiche (indices_mitis.md)  [x] dessin  [x] jeu  [x] test
-  [-] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) ........ 2026-12-07 · 68513c6
+  [-] Animations : tapie, rôde, signal, bond, touchée, fuit (3 directions) ........ 2026-12-07 · 888be1c
         [x] fiche (mitis_apparence.md)  [x] dessin  [x] jeu  [x] test
-  [-] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile) ... 2026-12-07 · a9b6926
+  [-] L'oiseau de Mitis : ses yeux (facile), il pique (moyen), les deux (difficile) ... 2026-12-07 · b872d8d
         [x] fiche (mitis_apparence.md, mitis_chiffres.md)  [x] dessin  [x] jeu  [x] test
-  [-] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière .. 2026-12-07 · 68513c6
+  [-] Version simple : rôder → attaque surprise si on s'approche trop → fuir la lumière .. 2026-12-07 · 888be1c
         [x] fiche (mitis.md, mitis_chiffres.md)  — dessin  [x] jeu  [x] test (F8 fait venir Mitis)
-  [-] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge · 2026-12-07 · 80cf7ce
+  [-] Réactions aux parades : frappée avant l'attaque, esquivée par roulade, bloquée par l'arbre-refuge · 2026-12-07 · d197b22
         [x] fiche (mitis.md, arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [-] Fuit la lumière (torche, feu, lanterne) ; n'entre pas dans le cercle d'un feu allumé
         [x] fiche (mitis_chiffres.md, torche.md)  — dessin  [~] jeu (feu et torche faits ; lanterne plus tard)  [x] test
-  [-] Sons : bruissements, souffle, cri d'attaque (+ fuite, respiration quand elle dort) ... 2026-12-14 · 2926b33
+  [-] Sons : bruissements, souffle, cri d'attaque (+ fuite, respiration quand elle dort) ... 2026-12-14 · eb00ba9
         [x] fiche (sons.md)  — dessin  [x] jeu  [x] test (test_sons)
 
   INTERFACE
 
-  [x] Jauges finales en pixel art (les icônes cœur, pain, goutte sont gardées) ...... 2026-12-06 · f5a8b3d (validé le 2026-12-07)
+  [x] Jauges finales en pixel art (les icônes cœur, pain, goutte sont gardées) ...... 2026-12-06 · 34f1ad2 (validé le 2026-12-07)
         [x] fiche (jauges_survie.md)  [x] dessin  [x] jeu  [x] test
-  [x] Fenêtre de fabrication (onglet « Fabriquer » du sac) · 2026-12-07 · 0cd4e73
+  [x] Fenêtre de fabrication (onglet « Fabriquer » du sac) · 2026-12-07 · 2a79df6
         2026-12-14 : le clic choisit la recette, le survol ne fait que l'entourer (le bouton fabriquait la dernière survolée).
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
-  [x] Cliquer ou toucher un objet à portée = Action dessus · 2026-12-14 · 06c3be3
+  [x] Cliquer ou toucher un objet à portée = Action dessus · 2026-12-14 · 855ed4a
         [x] fiche (clic_objets.md)  — dessin  [x] jeu  [x] test
   [ ] Écran de mort (à la place du fondu noir provisoire), écran de chargement
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Police libre (licence OFL) à la place de la police maison 3 × 5 (décidé le 2026-12-07)
         [ ] fiche (choix de la police, noté dans audio/CREDITS.md)  — dessin  [ ] jeu  [ ] test
-  [x] Écran titre « Clairsève » (logo, lierre, lucioles ; sans sous-titre) 2026-12-14 (avant : Orivaryn · Hushwild, f83bfdd)
+  [x] Écran titre « Clairsève » (logo, lierre, lucioles ; sans sous-titre) 2026-12-14 (avant : Orivaryn · Hushwild, 7aed1c3)
         [x] fiche (titre.md)  [x] dessin  [x] jeu  [x] test
 
   EFFETS VISUELS
 
   [ ] Instinct : bord d'écran qui s'assombrit, pulsation
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Halo de la torche et du feu, nuit teintée · 2026-12-07 · d411839
+  [x] Halo de la torche et du feu, nuit teintée · 2026-12-07 · 1111843
         [x] fiche (feu_de_camp.md, cycle_jour_nuit.md, torche.md)  [x] dessin  [x] jeu  [x] test
   [~] Particules : feu, éclaboussures, poussière de roulade, feuilles
         [x] fiche (feu_de_camp.md, eau.md)  [~] dessin  [~] jeu  [~] test
         Fait : étincelles et fumée du feu, éclaboussures du gué. Reste : roulade, feuilles.
-  [x] Impact de frappe, flash quand on est touché (recul, arrêt sur image, tremblement, bord rouge, chute) · 2026-12-07 · b7d359c
+  [x] Impact de frappe, flash quand on est touché (recul, arrêt sur image, tremblement, bord rouge, chute) · 2026-12-07 · badfb2c
         [x] fiche (impact.md)  [x] dessin  [x] jeu  [x] test
 
   AUDIO  (CC0 / CC-BY seulement, tout noté dans audio/CREDITS.md au moment de l'ajout)
 
-  [x] Ambiances : forêt de jour, forêt de nuit, grotte ........... 2026-12-14 · 2926b33
+  [x] Ambiances : forêt de jour, forêt de nuit, grotte ........... 2026-12-14 · eb00ba9
         [x] fiche (sons.md)  — dessin  [x] jeu  [x] test (test_sons)
   [ ] Musique calme d'exploration
         [ ] fiche  — dessin  [ ] jeu  [ ] test
   [~] Instinct : battement de cœur, tension qui monte
         [x] fiche (sons.md)  — dessin  [~] jeu  [~] test
-        Fait : le cœur, avec la vibration (2926b33). Reste : la tension (ambiance qui baisse, son qui monte).
+        Fait : le cœur, avec la vibration (eb00ba9). Reste : la tension (ambiance qui baisse, son qui monte).
   [~] Pas (herbe, pierre, eau), récolte, coupe, cueillette
         [x] fiche (sons.md)  — dessin  [~] jeu  [~] test
-        Fait : les pas selon le sol (herbe, terre, pierre, eau ; 2926b33). Reste : récolte, cueillette.
+        Fait : les pas selon le sol (herbe, terre, pierre, eau ; eb00ba9). Reste : récolte, cueillette.
   [~] Boire, manger, fabriquer, feu qui crépite
         [x] fiche (sons.md)  — dessin  [~] jeu  [~] test
-        Fait : le feu qui crépite (2926b33). Reste : boire, manger, fabriquer.
+        Fait : le feu qui crépite (eb00ba9). Reste : boire, manger, fabriquer.
   [~] Frappe, roulade, dégât, mort
         [x] fiche (impact.md)  — dessin  [~] jeu  [~] test
         Fait : les chocs (bois, pierre, coups, feuillage ; Kenney CC0). Reste : roulade, mort.
@@ -371,7 +371,7 @@ RÉSUMÉ
 
   [ ] Falaises et dénivelés vus en 3/4 (bords, angles, escaliers naturels)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Entrée de grotte ................................................ 2026-12-13 · ba12005
+  [x] Entrée de grotte ................................................ 2026-12-13 · 6d43176
         [x] fiche (passage_grotte.md)  [x] dessin (generer_entree_grotte.py)  [x] jeu  [x] test (test_passage)
   [ ] Ruines anciennes : dalles, murets écroulés, colonnes, débris
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -380,7 +380,7 @@ RÉSUMÉ
 
   [ ] Arbre mort
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Arbre-refuge (on peut y grimper) : reconnaissable sans être trop évident ... 2026-12-07 · 80cf7ce
+  [x] Arbre-refuge (on peut y grimper) : reconnaissable sans être trop évident ... 2026-12-07 · d197b22
         [x] fiche (arbre_refuge.md)  [x] dessin  [x] jeu  [x] test
   [ ] Souche (arbre coupé), jeune pousse, arbre qui repousse
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -399,9 +399,9 @@ RÉSUMÉ
   [~] Fibres : branches souples de saule (osier) → cordes, bandages, paniers, sacs
         [~] fiche (recolte.md)  [ ] dessin  [ ] jeu  [ ] test
         Fait : fibres des roseaux et herbes hautes. Reste : l'osier du saule.
-  [x] Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre) · 2026-12-07 · 0cd4e73
+  [x] Écorce de bouleau (allume-feu, récoltée sans abattre l'arbre) · 2026-12-07 · 2a79df6
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
-  [x] Champignons comestibles ET toxiques (à apprendre à reconnaître) ..... 2026-12-14 · 8e8c44d
+  [x] Champignons comestibles ET toxiques (à apprendre à reconnaître) ..... 2026-12-14 · 54bbd34
         [x] fiche (recolte.md, gueule.md)  [x] dessin  [x] jeu  [x] test (test_gueule_contenu)
         Champignon de la bûche (surface) ; dans la Gueule : pied-pâle (comestible) et luisant (toxique, même grillé).
   [ ] Pommes de pin (tombent au pied des pins ; petit combustible)
@@ -409,32 +409,32 @@ RÉSUMÉ
 
   OBJETS FABRIQUÉS  (icône 16 × 16, sprite tenu en main si besoin, recette dans game/data/recettes.json)
 
-  [x] Gourde (transporter de l'eau) · 2026-12-07 · 94285b8
+  [x] Gourde (transporter de l'eau) · 2026-12-07 · de2a42c
         [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test   (3 gorgées, remplie à la rivière, bouillie au feu)
-  [x] Torche (lumière, éloigne les loups et l'ours, s'use) · 2026-12-07 · d411839
+  [x] Torche (lumière, éloigne les loups et l'ours, s'use) · 2026-12-07 · 1111843
         [x] fiche (torche.md, fabrication.md)  [x] dessin  [x] jeu  [x] test   (allumée à un feu, ou fabriquée à la main)
-  [x] Hache (couper le bois) ....................................... 2026-12-07 · 9eeab27
+  [x] Hache (couper le bois) ....................................... 2026-12-07 · aff41ae
         [x] fiche (hache.md, etabli.md)  [x] dessin  [x] jeu  [x] test (test_hache)
-  [x] Bâton / lance (la frappe) · 2026-12-07 · 7d8e3e0
+  [x] Bâton / lance (la frappe) · 2026-12-07 · 1d6fc6d
         [x] fiche (fabrication.md, chasse.md)  [x] dessin  [x] jeu  [x] test
-        Bâton taillé (frappe à 2 cases) · 0cd4e73 ; lance (3 cases, dégâts 4, à l'établi).
+        Bâton taillé (frappe à 2 cases) · 2a79df6 ; lance (3 cases, dégâts 4, à l'établi).
 
 --------------------------------------------------------------------------------
   ZONE : SOUS-SOL — Grotte 1 : la Gueule (sombre, peu profonde, torche indispensable)
 --------------------------------------------------------------------------------
 
-  [x] La Gueule : la grotte elle-même (plan, entrée, sortie) ............... 2026-12-14 · 6cb57b0
+  [x] La Gueule : la grotte elle-même (plan, entrée, sortie) ............... 2026-12-14 · 936892c
         [x] fiche (gueule.md)  [x] dessin  [x] jeu  [x] test (test_passage, test_gueule_decor, _contenu)
-        Fait : le plan (game/data/zone_gueule.txt, ≈ 60 × 37 cases), entrée et sortie (2026-12-13 · ba12005).
-        Fait : décor et obscurité (2026-12-13 · 73c0745), ce qu'on y trouve (2026-12-14 · 8e8c44d).
-  [x] Décor de grotte : sol, murs, bords, entrée vue de l'intérieur ........ 2026-12-13 · 73c0745
+        Fait : le plan (game/data/zone_gueule.txt, ≈ 60 × 37 cases), entrée et sortie (2026-12-13 · 6d43176).
+        Fait : décor et obscurité (2026-12-13 · bf92241), ce qu'on y trouve (2026-12-14 · 54bbd34).
+  [x] Décor de grotte : sol, murs, bords, entrée vue de l'intérieur ........ 2026-12-13 · bf92241
         [x] fiche (gueule.md)  [x] dessin (sol_grotte.gd, generer_grotte.py)  [x] jeu  [x] test (test_gueule_decor)
-  [x] Obscurité : le décor n'est visible qu'à la lumière ................... 2026-12-13 · 73c0745
+  [x] Obscurité : le décor n'est visible qu'à la lumière ................... 2026-12-13 · bf92241
         [x] fiche (gueule.md)  — dessin  [x] jeu  [x] test (test_gueule_decor)
         Halo du héros, lucioles farouches, bassins qui luisent, jour par l'ouverture.
-  [x] Stalagmites, flaques, eau souterraine ............................... 2026-12-14 · 8e8c44d
+  [x] Stalagmites, flaques, eau souterraine ............................... 2026-12-14 · 54bbd34
         [x] fiche (gueule.md)  [x] dessin  [x] jeu  [x] test (test_gueule_decor, test_gueule_contenu)
-        Stalagmites, flaques, bassins (73c0745) ; l'eau des bassins est propre, bue ou en gourde (8e8c44d).
+        Stalagmites, flaques, bassins (bf92241) ; l'eau des bassins est propre, bue ou en gourde (54bbd34).
 
   LE RÉCIT DE LA DÉMO (cadres : intrigue.md, epreuves_enigmes.md, validés le 2026-12-14)
 
@@ -469,8 +469,8 @@ RÉSUMÉ
 
   [~] Dormir au feu de camp (passer la nuit)
         [x] fiche (cabane.md)  [x] dessin  [~] jeu  [~] test
-        Fait : dormir dans la cabane · 8a31b6a. Reste : au feu de camp (à décider).
-  [x] Fabriquer (animation courte) · 2026-12-07 · 0cd4e73
+        Fait : dormir dans la cabane · ff06831. Reste : au feu de camp (à décider).
+  [x] Fabriquer (animation courte) · 2026-12-07 · 2a79df6
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
   [ ] Animations d'ambiance : bâillement, regarder autour (reprendre la mascotte)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -478,7 +478,7 @@ RÉSUMÉ
   SYSTÈMES
 
   [x] Cabane bâtie par étapes (sol, charpente, murs, toit, cheminée) : refuge, dormir, coffre, réapparition ;
-      démontable · 2026-12-07 · 8a31b6a
+      démontable · 2026-12-07 · ff06831
         [x] fiche (cabane.md)  [x] dessin  [x] jeu  [x] test   (l'intérieur en vue de côté : mise à jour 1.1)
   [ ] Progression : ressource rare → nouvelle zone
         [ ] fiche  — dessin  [ ] jeu  [ ] test
@@ -489,10 +489,10 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Fin du jeu, générique
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Options : volume, vibration, taille de l'interface, commandes · 2026-12-07 · b7d359c
+  [x] Options : volume, vibration, taille de l'interface, commandes · 2026-12-07 · badfb2c
         [x] fiche (parametres.md, impact.md)  [x] dessin  [x] jeu  [x] test
         Le volume des effets et le tremblement de l'écran s'ajoutent avec les premiers sons.
-  [x] PC : changer les touches du clavier (fenêtre Touches des Paramètres) ......... 2026-12-07 · dc808da
+  [x] PC : changer les touches du clavier (fenêtre Touches des Paramètres) ......... 2026-12-07 · 5ab029a
         [x] fiche (parametres.md)  [x] dessin  [x] jeu  [x] test
   [ ] Équilibrage dans les fichiers de données
         — fiche  — dessin  [ ] jeu  [ ] test
@@ -508,17 +508,17 @@ RÉSUMÉ
 
   [ ] Pioche (casser la pierre, accès à la ressource rare)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [x] Corde (fibres) · 2026-12-07 · 0cd4e73
+  [x] Corde (fibres) · 2026-12-07 · 2a79df6
         [x] fiche (fabrication.md)  [x] dessin  [x] jeu  [x] test
-  [x] Bandage (soigne la vie) · 2026-12-07 · 94285b8
+  [x] Bandage (soigne la vie) · 2026-12-07 · de2a42c
         [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test
   [~] Repas cuits au feu : baies cuites, champignons grillés, viande, poisson
         [x] fiche (cuisine_soins.md)  [x] dessin  [~] jeu  [~] test
-        Fait : viande, champignons, baies, ver (au feu de camp et à la cheminée) · 94285b8. Reste : le poisson.
+        Fait : viande, champignons, baies, ver (au feu de camp et à la cheminée) · de2a42c. Reste : le poisson.
   [~] Canne à pêche, piège ou arc simple
         [x] fiche (arc.md, pieges.md)  [x] dessin  [~] jeu  [~] test
-        Fait : arc · 4c7fd8a ; pièges (collet, assommoir, fosse, mâchoires) · 7e09e5d. Reste : la canne à pêche.
-  [x] Eau bouillie (marmite ou gourde chauffée au feu) · 2026-12-07 · 94285b8
+        Fait : arc · 559b518 ; pièges (collet, assommoir, fosse, mâchoires) · bbf0910. Reste : la canne à pêche.
+  [x] Eau bouillie (marmite ou gourde chauffée au feu) · 2026-12-07 · de2a42c
         [x] fiche (cuisine_soins.md)  [x] dessin  [x] jeu  [x] test
   [ ] Lanterne (lumière durable)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -571,15 +571,15 @@ RÉSUMÉ
 
   FAUNE ET HABITANTS
 
-  [x] Cerfs (fuient quand le héros approche) · 2026-12-07 · 4a706b4
+  [x] Cerfs (fuient quand le héros approche) · 2026-12-07 · a7beef9
         [x] fiche (cerf.md)  [x] dessin  [x] jeu  [x] test
-  [x] Loups : meute, hurlement, grognement, charge ; feu, torche, coups la repoussent · 2026-12-07 · 9e98c81
+  [x] Loups : meute, hurlement, grognement, charge ; feu, torche, coups la repoussent · 2026-12-07 · fcc90d1
         [x] fiche (loup.md)  [x] dessin  [x] jeu  [x] test
-  [x] Ours : défend son coin, fausse charge, charge ; feu, torche, recul le calment · 2026-12-07 · 2b44b64 (plus agressif : 215c220)
+  [x] Ours : défend son coin, fausse charge, charge ; feu, torche, recul le calment · 2026-12-07 · f598a46 (plus agressif : 71d712d)
         [x] fiche (ours.md)  [x] dessin  [x] jeu  [x] test
-  [x] Moutons : enclos, apprivoiser, tondre (laine → corde), bêlent ; les loups peuvent en tuer un · 2026-12-07 · e69866e
+  [x] Moutons : enclos, apprivoiser, tondre (laine → corde), bêlent ; les loups peuvent en tuer un · 2026-12-07 · 06f1c03
         [x] fiche (mouton.md)  [x] dessin  [x] jeu  [x] test
-  [x] Oiseaux qui s'envolent quand le héros approche (l'indice de Mitis est retiré) · 2026-12-07 · 3362512
+  [x] Oiseaux qui s'envolent quand le héros approche (l'indice de Mitis est retiré) · 2026-12-07 · 3f017be
         [x] fiche (oiseau.md)  — dessin  [x] jeu  [x] test
   [ ] Papillons, lucioles la nuit, poissons
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
@@ -587,7 +587,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Chasse (lapin, cerf) et pêche
         [x] fiche (chasse.md)  [x] dessin  [~] jeu  [~] test
-        Fait : vie des bêtes, loup, cerf, ours, mouton tuables, dépeçage au couteau · 7d8e3e0. arc et flèches · 4c7fd8a. Reste : la pêche.
+        Fait : vie des bêtes, loup, cerf, ours, mouton tuables, dépeçage au couteau · 1d6fc6d. arc et flèches · 559b518. Reste : la pêche.
   [ ] Sanglier (Bois-Noir) : charge en ligne droite, on l'esquive par une roulade
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
@@ -597,7 +597,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [~] Viande (chasse), poisson (pêche)
         [x] fiche (chasse.md)  [x] dessin  [~] jeu  [~] test
-        Fait : viande, peaux, bois de cerf, graisse au dépeçage · 7d8e3e0. Reste : le poisson.
+        Fait : viande, peaux, bois de cerf, graisse au dépeçage · 1d6fc6d. Reste : le poisson.
   [ ] Eau du marais (non potable : à faire bouillir)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
 
