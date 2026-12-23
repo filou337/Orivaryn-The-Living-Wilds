@@ -14,7 +14,8 @@ extends Node2D
 ## un outil (« outil : hache », pas retiré). Un objet « à poser » (établi, feu de camp) : bouton « Poser ».
 ## Le contenu vient de EtatJoueur.sac. Fiches : docs/fiches/recolte.md, docs/fiches/jauges_survie.md
 
-const COLONNES := 4
+const COLONNES := 4            # le sac : 2 rangées de 4
+const COLONNES_RECETTES := 6   # les recettes : plus large et moins haut, pour tenir dans les 180 pixels de l'écran
 const CASE := 20        # taille d'une place, en pixels
 const ECART := 2
 const MARGE := 6
@@ -53,7 +54,9 @@ func _process(_delta: float) -> void:
 		_agir()
 	if ouvert:
 		# Collée au bord droit, sous l'horloge : le héros, au centre de l'écran, reste visible.
-		position = Vector2(get_viewport_rect().size.x - _taille().x - 6, 24 * Parametres.echelle_interface()).round()
+		# Si elle est trop haute, elle remonte : son bas (le bouton « Fabriquer ») ne sort jamais de l'écran.
+		var ecran := get_viewport_rect().size
+		position = Vector2(ecran.x - _taille().x - 6, minf(24 * Parametres.echelle_interface(), ecran.y - _taille().y)).round()
 		queue_redraw()
 
 
@@ -61,8 +64,8 @@ func _input(evenement: InputEvent) -> void:
 	if not ouvert:
 		return
 	if evenement is InputEventKey and evenement.pressed and not evenement.echo:
-		var chiffre: int = evenement.physical_keycode - KEY_1   # touches 1 à 8 (rangée du haut)
-		if chiffre >= 0 and chiffre < _nombre_cases():
+		var chiffre: int = evenement.physical_keycode - KEY_1   # touches 1 à 9 (rangée du haut)
+		if chiffre >= 0 and chiffre < mini(9, _nombre_cases()):   # (pas plus : les lettres suivent, Q choisirait la 17e)
 			_choisie = chiffre
 	if evenement is InputEventScreenTouch and evenement.pressed:
 		for i in _onglets().size():
@@ -71,13 +74,13 @@ func _input(evenement: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 	if evenement is InputEventScreenTouch and evenement.pressed and veut_action() \
-			and _rect_bouton_manger().has_point(evenement.position - position):
+			and _zone_doigt(_rect_bouton_manger()).has_point(evenement.position - position):
 		_agir()
 		get_viewport().set_input_as_handled()
 		return
 	if evenement is InputEventScreenTouch and evenement.pressed and place_placable() != -1:
 		for main in ["gauche", "droite"]:
-			if _rect_bouton_main(main).has_point(evenement.position - position):
+			if _zone_doigt(_rect_bouton_main(main)).has_point(evenement.position - position):
 				EtatJoueur.placer_en_main(_choisie, main)
 				get_viewport().set_input_as_handled()
 				return
@@ -185,6 +188,11 @@ func _rect_bouton_main(main: String) -> Rect2:
 	return Rect2(x, taille.y - MARGE - 8, largeur, 10)
 
 
+## Un bouton du sac ne fait que 10 pixels de haut : au doigt, on accepte aussi un peu autour, surtout dessous.
+func _zone_doigt(bouton: Rect2) -> Rect2:
+	return bouton.grow_individual(1, 1, 1, 5)
+
+
 ## « Manger » / « Poser » (sur la ligne du nom) ou « Fabriquer » (sur la dernière ligne).
 func _rect_bouton_manger() -> Rect2:
 	var taille := _taille()
@@ -205,24 +213,29 @@ func _texte_bouton() -> String:
 	return "Poser" if _a_poser() else "Manger"
 
 
+func _colonnes() -> int:
+	return COLONNES if onglet == "Sac" else COLONNES_RECETTES
+
+
 func _rangees() -> int:
-	return ceili(_nombre_cases() / float(COLONNES))
+	return ceili(_nombre_cases() / float(_colonnes()))
 
 
 ## Sac : la grille, le nom, la ligne des mains. Recettes : la grille, puis assez de lignes pour la recette la
-## plus longue (nom, ingrédients, outils) et le bouton.
+## plus longue (nom, ingrédients, outils) ; le bouton est à droite de la dernière ligne.
 func _taille() -> Vector2:
 	var grille := MARGE * 2 + 9 + _rangees() * CASE + (_rangees() - 1) * ECART
+	var largeur := MARGE * 2 + _colonnes() * CASE + (_colonnes() - 1) * ECART
 	if onglet == "Sac":
-		return Vector2(MARGE * 2 + COLONNES * CASE + (COLONNES - 1) * ECART, grille + 10 + 12)   # + 12 : les mains
+		return Vector2(largeur, grille + 10 + 12)   # + 12 : les mains
 	var lignes := 1
 	for recette in _recettes():
 		lignes = maxi(lignes, 1 + recette.ingredients.size() + recette.get("outils", {}).size())
-	return Vector2(MARGE * 2 + COLONNES * CASE + (COLONNES - 1) * ECART, grille + 4 + lignes * 8 + 12)
+	return Vector2(largeur, grille + 4 + lignes * 8 + 2)
 
 
 func _coin_place(i: int) -> Vector2:
-	return Vector2(MARGE + (i % COLONNES) * (CASE + ECART), MARGE + 9 + (i / COLONNES) * (CASE + ECART))
+	return Vector2(MARGE + (i % _colonnes()) * (CASE + ECART), MARGE + 9 + (i / _colonnes()) * (CASE + ECART))
 
 
 func _place_sous(point: Vector2) -> int:

@@ -177,16 +177,12 @@ func _draw() -> void:
 		match bouton.action:
 			"courir":
 				for decalage in [-3, 2]:  # deux chevrons « >> »
-					var pointe := centre + Vector2(decalage + 2, 0)
-					draw_line(pointe + Vector2(-3, -4), pointe, Color(PAPIER, 0.9), 1.0)
-					draw_line(pointe + Vector2(-3, 4), pointe, Color(PAPIER, 0.9), 1.0)
+					_dessiner_chevron(centre + Vector2(decalage + 2, 0), 4)
 			"action":
 				draw_texture(_icone_main, (centre - Vector2(4, 4)).round())
 			"dash":
 				for decalage in [-4, 0, 4]:  # trois petits chevrons « >>> »
-					var pointe := centre + Vector2(decalage + 2, 0)
-					draw_line(pointe + Vector2(-2, -3), pointe, Color(PAPIER, 0.9), 1.0)
-					draw_line(pointe + Vector2(-2, 3), pointe, Color(PAPIER, 0.9), 1.0)
+					_dessiner_chevron(centre + Vector2(decalage + 1, 0), 3)
 			"frapper":   # un poing : le dos de la main et trois doigts repliés
 				var c := centre.round()
 				draw_rect(Rect2(c + Vector2(-4, -3), Vector2(8, 6)), Color(PAPIER, 0.9), false, 1.0)
@@ -196,3 +192,9 @@ func _draw() -> void:
 			"inventaire":
 				var i := Parametres.echelle_interface()
 				draw_texture_rect(_icone_sac, Rect2((centre - Vector2(7, 7) * i).round(), Vector2(14, 14) * i), false)
+
+
+## Un chevron « > », la pointe à droite, pixel par pixel : une ligne oblique de 1 pixel ne s'affichait pas.
+func _dessiner_chevron(pointe: Vector2, taille: int) -> void:
+	for i in range(-taille, taille + 1):
+		draw_rect(Rect2((pointe + Vector2(-absi(i), i)).round(), Vector2.ONE), Color(PAPIER, 0.9))

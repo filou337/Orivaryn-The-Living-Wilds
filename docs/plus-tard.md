@@ -37,3 +37,4 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
     Une forêt plus sauvage : plus d'arbres et d'herbes hautes, d'où un loup peut surgir par surprise.
   - **Grottes** : murs plus détaillés ; une sortie par une sorte de cascade ; des chauves-souris.
 - (2026-12-14) Le jeu a changé de tournure : plus de créature cachée (Mitis et ses idées retirées d'ici).
+- (2026-12-23) **Après la fin** : refaire l'aventure avec une contrainte choisie (sans torche, une seule nuit, sans tuer).

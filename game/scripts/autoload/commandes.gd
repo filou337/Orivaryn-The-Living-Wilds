@@ -44,8 +44,11 @@ func _ready() -> void:
 	_ajouter("entree", [KEY_ENTER, KEY_KP_ENTER])  # ouvre les paramètres ; dedans, valide la ligne choisie
 	_ajouter("plein_ecran", [KEY_F11])
 	_ajouter("onglet", [KEY_R])  # dans le sac : onglet « Sac » ↔ « Fabriquer » (fiche docs/fiches/fabrication.md)
-	_ajouter("accelerer_temps", [KEY_T])  # outil de test
-	_ajouter("effacer_sauvegarde", [KEY_F9])  # outil de test : nouvelle partie
+	# Outils de test : dans le jeu publié, ces commandes existent toujours mais n'ont aucune touche
+	# (sinon F9 effacerait la partie d'un joueur d'un seul appui).
+	var essai := OS.is_debug_build()
+	_ajouter("accelerer_temps", [KEY_T] if essai else [])
+	_ajouter("effacer_sauvegarde", [KEY_F9] if essai else [])   # nouvelle partie
 
 
 ## Remet toutes les touches par défaut.

@@ -190,6 +190,10 @@ func _ready() -> void:
 	_indications = Node2D.new()
 	_indications.top_level = true
 	_indications.z_index = 100
+	# Ni la nuit ni la grotte ne les assombrissent : messages, icône main et cercle restent lisibles.
+	var sans_ombre := CanvasItemMaterial.new()
+	sans_ombre.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_indications.material = sans_ombre
 	_indications.draw.connect(_dessiner_indications)
 	add_child(_indications)
 	_icone_main = load("res://assets/interface/main.png")
@@ -820,6 +824,8 @@ func _ramasser(objet: Recoltable) -> void:
 
 
 func _afficher_message(texte: String, couleur: Color) -> void:
+	for ancien in _messages:
+		ancien.pos.y -= 9.0   # les messages d'avant montent d'une ligne : deux à la suite restent lisibles
 	_messages.append({"texte": texte, "pos": global_position + Vector2(0, -20), "age": 0.0, "couleur": couleur})
 
 

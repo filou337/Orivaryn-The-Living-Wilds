@@ -87,6 +87,7 @@ RÉSUMÉ
         [x] fiche (mort_reapparition.md)  — dessin  [x] jeu  [x] test
         Fait : au feu, à la mort, reprise automatique au lancement ; reprise sur place quand le téléphone
         interrompt le jeu (2026-12-13 · 5de7faf). Reste : la vérifier sur téléphone.
+        2026-12-23 (non commité) : écriture sûre, fichier illisible gardé, état des objets du baluchon (test_sauvegarde_sure).
   [x] Nouvelle partie (deux touches pour confirmer, F9 au PC) .. 2026-12-06 · 58183f8, 5125295
         [x] fiche (parametres.md)  — dessin  [x] jeu  [x] test
   [x] Menu Paramètres (pause, difficulté, gaucher, boutons, plein écran, interface, horloge, vibrations)   2026-12-06 · 5125295
@@ -110,6 +111,7 @@ RÉSUMÉ
         [x] fiche (cycle_jour_nuit.md)  [x] dessin  [x] jeu  [x] test
   [x] Commandes tactiles : joystick, Courir, Main, Sac ......... 2026-12-06 · 168d30f, eefc23b
         [x] fiche (deplacement_heros.md, recolte.md)  [x] dessin  [x] jeu  [x] test
+        2026-12-23 (non commité) : chevrons de Courir et Élan visibles ; recettes de l'établi dans l'écran (test_sac_tactile).
   [x] Écran qui s'assombrit à la mort (provisoire) ............. 2026-12-06 · f5a8b3d
         [x] fiche (jauges_survie.md)  — dessin  [x] jeu  [x] test
 
@@ -440,6 +442,7 @@ RÉSUMÉ
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] La première épreuve (fin du premier chapitre) et les premières énigmes
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+        2026-12-23 : quatre énigmes proposées (enigmes_demo.md), fiche à valider.
 
 --------------------------------------------------------------------------------
   TES TÂCHES — DÉMO

@@ -13,6 +13,7 @@ class_name Sauvegarde
 
 const CHEMIN := "user://sauvegarde.json"
 const CHEMIN_REPRISE := "user://reprise.json"
+const CHEMIN_ABIMEE := "user://sauvegarde_abimee.json"
 ## Ce qui n'appartient à aucune zone dans un fichier de version 1.
 const CLES_GLOBALES := ["version", "joueur", "temps", "heros", "zone_actuelle", "zones"]
 
@@ -33,12 +34,29 @@ static func partie_existe() -> bool:
 	return existe() or reprise_existe()
 
 
-static func ecrire(donnees: Dictionary, chemin := CHEMIN) -> void:
-	var fichier := FileAccess.open(chemin, FileAccess.WRITE)
-	if fichier == null:
+## Écrit d'abord un fichier à côté (.tmp), puis lui donne le nom de la sauvegarde : si le jeu est coupé au milieu
+## (batterie vide, disque plein), l'ancienne sauvegarde est encore entière. Renvoie faux si l'écriture a raté.
+static func ecrire(donnees: Dictionary, chemin := CHEMIN) -> bool:
+	var a_cote := chemin + ".tmp"
+	var fichier := FileAccess.open(a_cote, FileAccess.WRITE)
+	var ecrit := fichier != null and fichier.store_string(JSON.stringify(donnees, "\t"))
+	if fichier:
+		fichier.flush()
+		ecrit = ecrit and fichier.get_error() == OK
+		fichier.close()
+	if not ecrit or _renommer(a_cote, chemin) != OK:
 		push_error("Impossible d'écrire la sauvegarde : %s" % chemin)
-		return
-	fichier.store_string(JSON.stringify(donnees, "\t"))
+		return false
+	return true
+
+
+static func _renommer(de: String, vers: String) -> Error:
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(de), ProjectSettings.globalize_path(vers))
+
+
+## Une sauvegarde illisible est gardée sous un autre nom : le prochain feu ne l'écrase pas, on peut tenter de la réparer.
+static func mettre_de_cote() -> void:
+	_renommer(CHEMIN, CHEMIN_ABIMEE)
 
 
 ## Change seulement la difficulté dans la sauvegarde existante (sans sauvegarder le reste de la partie :

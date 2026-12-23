@@ -281,7 +281,9 @@ func point_de_reapparition() -> Vector2:
 ## et l'heure. Une reprise plus ancienne ne sert plus.
 func sauvegarder() -> void:
 	Sauvegarde.zones[nom] = etat_zone()
-	Sauvegarde.ecrire(Sauvegarde.partie(nom))
+	if not Sauvegarde.ecrire(Sauvegarde.partie(nom)):
+		EtatJoueur.message.emit("Sauvegarde impossible", Color("F0BE86"))
+		return
 	Sauvegarde.effacer_reprise()
 	EtatJoueur.message.emit("Partie sauvegardée", Color("E3CD8B"))
 

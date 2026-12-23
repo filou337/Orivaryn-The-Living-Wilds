@@ -5,6 +5,9 @@ quand c'est réglé. (Les idées nouvelles vont dans `plus-tard.md`, pas ici.)
 
 ## À regarder en jouant (lancer le jeu)
 - [ ] Le jeu se lance et s'affiche bien (lancé le 2026-12-15, aucune erreur au démarrage, image non vue par Claude).
+- [ ] **Établi au doigt** (corrigé le 2026-12-23) : les recettes tiennent dans l'écran, « Fabriquer » se touche bien.
+- [ ] **Boutons Courir et Élan** : leurs chevrons se voient sur le téléphone.
+- [ ] **Messages** : lisibles la nuit et dans la grotte, deux à la suite ne se recouvrent plus.
 - [ ] **Coup mortel** : nourri et désaltéré, un coup de l'ours qui met la vie à 0 te tue bien (corrigé le 2026-12-15).
 - [ ] **Loups et héros immobile** : de nuit, reste sur place 30 s devant la meute → le plus proche s'avance et
       gronde ; tiens bon → ils repartent ; fuis (course, roulade) → ils chargent.
@@ -21,6 +24,12 @@ quand c'est réglé. (Les idées nouvelles vont dans `plus-tard.md`, pas ici.)
 - [ ] Herbes hautes : gardent-elles un rôle de cachette contre les loups ?
 - [ ] Fiche `docs/fiches/menu_principal.md` : toujours « à valider ».
 - [ ] **Avant la démo** : une partie neuve commence 2 min avant le soir (réglage de test) ; la remettre au matin.
+
+## À décider (analyse du 2026-12-23, `docs/beta_test/2026-12-23.md`, partie 2)
+- [ ] Fiche `docs/fiches/enigmes_demo.md` : quatre énigmes, difficulté du moyen, 5 questions.
+- [ ] Mourir remplit la faim et la soif : garder, ou passer à 50 ?
+- [ ] Changer de difficulté en pleine partie : garder ?
+- [ ] « G » et « D » sur les mains alors que les touches sont G et H.
 
 ## À faire à la main
 - [ ] Nom « Clairsève » : registres de marques INPI, TMview, EUIPO (Claude ne peut pas les lire).

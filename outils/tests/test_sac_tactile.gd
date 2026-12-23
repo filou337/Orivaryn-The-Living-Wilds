@@ -5,6 +5,7 @@ var h; var e; var inv; var z; var ct
 var toucher_pos
 func _initialize():
 	change_scene_to_file("res://scenes/main.tscn")
+func R(): return root.get_node("Reglages")
 func touche(pos, appuye):
 	var t := InputEventScreenTouch.new()
 	t.index = 0; t.pressed = appuye; t.position = root.get_final_transform() * pos
@@ -34,11 +35,34 @@ func _process(_d) -> bool:
 		print("sac ouvert : boutons tactiles ", ct._boutons().map(func(b): return b.action), "  joystick lâché ", ct._doigt_joystick == -1)
 		toucher_pos = inv.position + inv._rect_bouton_manger().get_center()
 		print("bouton Fabriquer à ", toucher_pos, " (écran ", root.get_visible_rect().size, ")  texte ", inv._texte_bouton())
+		# Le bouton doit être dans l'écran, avec l'interface normale et grande, pour toutes les recettes.
+		for taille in ["normale", "grande"]:
+			root.get_node("Parametres").valeurs.taille_interface = taille
+			for nom in ["Fabriquer", "Établi"]:
+				inv._changer_onglet(nom)
+				inv._process(0.0)
+				var fenetre := Rect2(inv.position, inv._taille())
+				if not root.get_visible_rect().encloses(fenetre):
+					print("ÉCHEC   ", nom, " (", taille, ") sort de l'écran : ", fenetre)
+				var ligne_bas: float = inv._rect_bouton_manger().position.x
+				for r in inv._recettes():
+					var lignes: int = r.ingredients.size() + r.get("outils", {}).size()
+					if fenetre.size.y < 6 + 9 + inv._rangees() * 22 + 2 + lignes * 8 + 7:
+						print("ÉCHEC   la recette ", r.id, " dépasse du panneau")
+					for id in r.ingredients:
+						var texte := "20/%d %s" % [int(r.ingredients[id]), R().objet(id).get("pluriel", id)]
+						if 8 + Texte.largeur(texte) > ligne_bas:
+							print("ÉCHEC   ", texte, " passe sous le bouton")
+		root.get_node("Parametres").valeurs.taille_interface = "normale"
+		inv._changer_onglet("Établi"); inv._choisie = 4; inv._process(0.0)
+		toucher_pos = inv.position + inv._rect_bouton_manger().get_center() + Vector2(0, 7)   # un peu sous le bouton : accepté
 	if f == 16: touche(toucher_pos, true)
 	if f == 18: touche(toucher_pos, false)
 	if f == 60:
 		print("après 0,7 s : fabrique ", not h._fabrication.is_empty(), "  élan ", h.get("_dash_reste"), "  sac fermé ", not inv.ouvert, "  boutons revenus ", ct._boutons().size())
 	if f == 240:
 		print("couteau : ", e.quantite("couteau"))
+		if e.quantite("couteau") != 1:
+			print("ÉCHEC   le couteau n'est pas fabriqué au toucher")
 		quit()
 	return false

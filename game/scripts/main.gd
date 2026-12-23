@@ -57,8 +57,10 @@ func _lire_partie() -> String:
 	if Sauvegarde.reprise_existe():
 		donnees = Sauvegarde.lire(Sauvegarde.CHEMIN_REPRISE)
 		Sauvegarde.effacer_reprise()
-	elif Sauvegarde.existe():
+	if donnees.is_empty() and Sauvegarde.existe():   # pas de reprise, ou une reprise illisible
 		donnees = Sauvegarde.lire()
+		if donnees.is_empty():
+			Sauvegarde.mettre_de_cote()
 	Sauvegarde.memoriser(donnees)
 	if donnees.is_empty():
 		return "lisiere"

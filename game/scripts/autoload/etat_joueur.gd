@@ -175,7 +175,9 @@ func vider_sac_a_la_mort() -> Array:
 		var garde := ceili(int(place.quantite) * part)
 		var perdu := int(place.quantite) - garde
 		if perdu > 0 and recuperable:
-			laisse.append({"id": place.id, "quantite": perdu})
+			var perdue := place.duplicate()   # avec son état : ce qui reste à la torche, l'eau de la gourde
+			perdue.quantite = perdu
+			laisse.append(perdue)
 		if garde == 0:
 			sac[i] = {}
 		else:
@@ -221,6 +223,7 @@ func reinitialiser() -> void:
 	malade = 0.0
 	vie_max = JAUGE_MAX
 	malus_reste = 0.0
+	soin_reste = 0.0
 	dernier_feu = ""
 	zone_feu = "lisiere"
 	en_vie = true
@@ -237,6 +240,8 @@ func vers_dict() -> Dictionary:
 
 
 func depuis_dict(donnees: Dictionary) -> void:
+	soin_reste = 0.0   # un bandage commencé dans la partie d'avant ne continue pas dans celle-ci
+	instinct = 0.0
 	vie = float(donnees.get("vie", JAUGE_MAX))
 	faim = float(donnees.get("faim", JAUGE_MAX))
 	soif = float(donnees.get("soif", JAUGE_MAX))
