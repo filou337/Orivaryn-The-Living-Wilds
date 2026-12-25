@@ -4,6 +4,7 @@ Toute nouvelle idée arrive ici, pas dans le jeu. On la relit après la V1.
 
 - Vue de côté (mise à jour 1.1) : grottes, intérieurs, falaises, sous l'eau.
   Dont **l'intérieur de la cabane** : une fois construite (V1), y entrer passe en vue de côté (demandé le 2026-12-07).
+  Fiche `fiches/vue_de_cote.md` (validée), étapes dans le kanban, après la démo (2026-12-25).
 - Garde (se protéger) contre une attaque d'animal.
 - Grizzly (on lui échappe en grimpant à l'arbre-refuge).
 - Construction de refuge, plusieurs biomes, saisons (le pitch d'origine du README).

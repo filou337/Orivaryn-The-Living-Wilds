@@ -24,8 +24,9 @@ date de l'ancien jeu, avec la créature : le 2026-12-14, le jeu a pris une autre
 
 ## Périmètre V1
 
-- **Vue de dessus en 3/4** (style Eastward) : tri par Y (`y_sort_enabled`) pour passer devant/derrière les décors. La vue de côté est prévue pour la mise à jour 1.1 : ne pas l'implémenter,
-  mais ne rien faire qui l'empêche.
+- **Vue de dessus en 3/4** (style Eastward) : tri par Y (`y_sort_enabled`) pour passer devant/derrière les décors. La vue de côté commence
+  **après la démo**, à des endroits précis (fiche `docs/fiches/vue_de_cote.md`) : ne pas la coder avant, mais ne rien
+  faire qui l'empêche.
 - Survie : vie, faim, soif + **instinct** (gardé pour les animaux dangereux, loup et ours : fiche à faire).
 - **Pas de créature cachée** (Mitis retirée le 2026-12-14). Le jeu repose sur la survie, l'exploration, une
   intrigue écrite avec soin, peut-être des énigmes, l'ombre et la lumière, la nature (sons des animaux, des

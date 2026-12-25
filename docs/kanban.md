@@ -23,6 +23,15 @@ Une seule tâche par session, choisie la veille.
 - [ ] Énigme 3 : l'eau qui pèse (moyen ; demande la salle ouverte par la 2 et la page de la 4)
 - [ ] L'aide au joueur bloqué, selon la difficulté
 
+**La vue de côté, après la démo** (fiche `vue_de_cote.md`, validée le 2026-12-25)
+- [x] Valider la fiche avec le porteur (2026-12-25)
+- [ ] La cabane de côté : marcher, sauter, grimper, tomber, ressortir ; la jouer, puis décider si on continue
+- [x] Valider la fiche `meubles_cabane.md` : paillasse, lit, boîte de rangement, porte-outils (2026-12-25)
+- [ ] La cabane complète : dormir, coffre, feu, torche, meubles
+- [ ] Un point de vue dehors : un objet caché derrière un arbre
+- [ ] Les herbes hautes et leurs bêtes
+- [ ] Une énigme qui demande de changer de vue
+
 **Semaine 1**
 - [ ] Retoucher les bases du héros (face, dos) dans LibreSprite
 - [ ] Réécrire `docs/vision.md` avec tes mots

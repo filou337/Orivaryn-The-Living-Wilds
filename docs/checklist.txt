@@ -663,7 +663,7 @@ RÉSUMÉ
 ################################################################################
   PARTIE 5 — MISE À JOUR 1.1 : LA VUE DE CÔTÉ                             0 / 8 faits
   Grottes, intérieurs, falaises, sous l'eau ; nouveau contrôleur, second tileset. (+120–170 h)
-  Rien à faire avant : seulement ne rien coder qui l'empêche (l'état du joueur reste dans EtatJoueur).
+  La cabane commence juste après la démo (fiche vue_de_cote.md). Avant la démo, seulement ne rien coder qui l'empêche (l'état du joueur reste dans EtatJoueur).
 ################################################################################
 
 --------------------------------------------------------------------------------
@@ -671,7 +671,7 @@ RÉSUMÉ
 --------------------------------------------------------------------------------
 
   [ ] Nouveau contrôleur du héros (vue de côté : saut, escalade…)
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+        [x] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Héros dessiné de côté (toutes ses animations)
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
   [ ] Second tileset (vue de côté)
@@ -690,8 +690,8 @@ RÉSUMÉ
 
   [ ] Grottes en vue de côté
         [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
-  [ ] Intérieurs en vue de côté
-        [ ] fiche  [ ] dessin  [ ] jeu  [ ] test
+  [ ] Intérieurs en vue de côté   (la cabane ; ses meubles : meubles_cabane.md)
+        [x] fiche  [ ] dessin  [ ] jeu  [ ] test
 
 --------------------------------------------------------------------------------
   ZONE : SOUS L'EAU
@@ -720,7 +720,7 @@ RÉSUMÉ
   DÉCISIONS DÉJÀ PRISES
 ================================================================================
 
-  Vue de dessus en 3/4 (comme Eastward) ; vue de côté en mise à jour 1.1.
+  Vue de dessus en 3/4 (comme Eastward) ; vue de côté après la démo, la cabane d'abord (décidé le 2026-12-25).
   Marche + course · faune paisible et personnages secondaires en V1 · ressources qui repoussent ·
   champignons toxiques · torche qui s'use ·
   dormir au feu de camp · carte et boussole · inventaire qui s'agrandit · météo en V1 · chasse et pêche ·

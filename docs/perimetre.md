@@ -10,7 +10,7 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 | **Démo itch.io** | 1 zone extérieure + 1 grotte sombre + le début de l'histoire. Graphismes finaux, sauvegarde, 15–20 min. | ~220–300 h | Les joueurs ont envie de continuer l'histoire ; la grotte et la nuit créent de la tension. |
 | **V1 PC** | 1 biome, 3 zones extérieures, 3 grottes/intérieurs, 10–15 recettes, une fin. 1–2 h de jeu. | ~480–720 h | Jeu complet sans bug bloquant ; 12 testeurs Android identifiés. |
 | **Play Store** | Tactile, interface adaptée, test fermé (12 testeurs × 14 j), publication. | ~550–850 h | Test fermé réussi ; tactile validé sur 3 téléphones. |
-| **Mise à jour 1.1** | Vue de côté : grottes, intérieurs, falaises, sous l'eau, nouveau contrôleur, second tileset. | +120–170 h | — |
+| **Mise à jour 1.1** | Vue de côté (la cabane commence juste après la démo, fiche vue_de_cote.md) : grottes, intérieurs, falaises, sous l'eau, nouveau contrôleur, second tileset. | +120–170 h | — |
 
 ## Dans la V1
 
@@ -47,4 +47,5 @@ Toute idée hors de ce périmètre va dans [plus-tard.md](plus-tard.md), sans ex
 ## Hors V1
 
 Construction libre, monde procédural, multijoueur, combats élaborés, créatures cachées,
-plusieurs biomes, saisons, durabilité des outils, quêtes à dialogues ramifiés, vue de côté.
+plusieurs biomes, saisons, durabilité des outils, quêtes à dialogues ramifiés, vue de côté (sauf les endroits de
+la fiche vue_de_cote.md, après la démo).

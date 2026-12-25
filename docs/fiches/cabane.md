@@ -4,7 +4,8 @@
 
 **Type** : construction + système
 **Statut** : validée (2026-12-07)
-**Étape** : V1 (2026-12-07). L'intérieur visible (vue de côté) attend la 1.1 (docs/plus-tard.md).
+**Étape** : V1 (2026-12-07). Après la démo : l'intérieur en vue de côté (vue_de_cote.md) et les meubles à fabriquer,
+qui remplaceront la paillasse et le coffre donnés avec le toit (meubles_cabane.md). D'ici là, rien ne change.
 Liée à : etabli.md, feu_de_camp.md, torche.md, mitis.md, instinct.md, mort_reapparition.md, hache.md,
 pioche_pelle.md, jauges_survie.md.
 
